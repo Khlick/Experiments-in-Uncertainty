@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UCLA payroll · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/pay.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion pay">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>What did a typical UCLA employee earn?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A colleague hands you 50 entries from UCLA’s annual payroll. Would you use their mean or median to describe a typical year’s earnings? Before you answer, decide whether a person who worked one week belongs in the comparison.</p></section>
+<div class="lesson-links"><a href="#explore">Explore payroll</a><a href="#math">Center</a><a href="#what-if">Inclusion</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section><h2>Start with the whole record</h2>
+<p>In the <a href="clt.html">sampling experiment</a> we knew the population because we built it. Here we have a complete published file for one reporting location. We can check a sample against the answers calculated from that file.</p>
+<p>Each entry represents reported earnings during calendar year 2025. <strong>Base pay</strong> is the reported base component. <strong>Gross pay</strong> includes additional compensation such as overtime and other pay, before deductions. Neither field tells us what someone took home or what they would earn in twelve months at full time.</p>
+<p>Draw several samples. In each one, inspect the largest amounts. How far can one record move the sample mean? Now lower the upper limit to $200,000 and compare both population summaries.</p>
+<p>Data · <a href="#sources">University of California annual wages</a>, Los Angeles reporting location, 2025. All 75,286 entries are included initially. ASUCLA is a separate reporting location.</p></section></div>
+<div class="lab" id="explore"><div class="bar"><button id="payDraw" class="primary">Draw 50</button><button id="allPay">Full range</button><label>Measure <select id="field"><option value="3">Gross pay</option><option value="2">Base pay</option></select></label><button class="expand"></button></div>
+<div class="bar"><label>Minimum ($) <input type="range" id="low" aria-label="Minimum included pay"><input type="number" id="lowPay" aria-label="Exact minimum dollars" step="1"></label><label>Maximum ($) <input type="range" id="high" aria-label="Maximum included pay"><input type="number" id="highPay" aria-label="Exact maximum dollars" step="1"></label></div>
+<div class="pair"><figure><svg id="payPlot" viewBox="0 0 530 290" role="img" aria-label="Histogram of included payroll entries with mean and median markers"></svg><figcaption>Teal bars count records within equal dollar intervals. The separate gray bar collects the upper tail when needed. The dashed orange line marks the mean and the neutral line marks the median. Each orange dot inside a bin is one sample entry, stacked for counting separately from bar height. The dot above the chart tracks the selected bin.</figcaption></figure>
+<aside><h3>One random sample</h3><div id="payDots"></div><div id="payTip" aria-live="polite"></div>Hover, tap or focus a dot to inspect a record. Read left to right, starting at the top.</aside></div>
+<div id="payLegend">Loading the 2025 payroll…</div><div class="results" id="payStats"></div></div>
+<div class="lesson-text"><section id="math"><h2>Why are the two centers so far apart?</h2>
+<p>The file contains $6,710,186,013 in gross pay. Divide that by 75,286 entries to get the mean, about $89,129. Sort the records and average the two middle amounts to get the median, $66,026.50. A few very large amounts pull the mean upward. Their exact sizes matter little to the median while they remain above the middle.</p>
+<p>For a payroll budget, the mean multiplied by the count recovers the total. If the question is where half the entries fall below and half above, use the median. Neither identifies the most frequent amount.</p></section>
+<section id="what-if"><h2>What if we leave some records out?</h2>
+<p>Both endpoints are inclusive. Use the sliders for broad changes and the number fields for exact dollars. Slider steps widen at higher amounts. Each range change draws a fresh sample without replacement from the included entries. With 50 or fewer, you see all of them. Switching pay measures restores the full range.</p>
+<p>Set the minimum to $50,000. The new median describes entries meeting that threshold. It cannot tell us the median for full-time employees. These fields do not distinguish a short appointment from a low annual rate. Switching from gross to base pay also changes which entries meet a given cutoff.</p></section>
+<section id="evaluate"><h2>Which uncertainty remains?</h2>
+<p>We know the mean of the published file exactly to the precision reported. A random sample of 50 estimates it with sampling error. Neither calculation answers what UCLA will pay next year or how much two employees with comparable hours earn.</p>
+<p>What can we say about uncertainty when we have only one sample and no complete file to check it against? <a href="uncertainty.html">Uncertainty in a measurement →</a></p></section>
+<section id="sources"><h2>Data and references</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://ucop.edu/institutional-research-academic-planning/content-analysis/employees/compensation-reporting.html">University of California Office of the President · 2025 employee compensation</a>. Records from the <a target="_blank" rel="noopener noreferrer" href="https://wages.ucinvestments.info/methodology">UC Wage Explorer archive</a>, <a target="_blank" rel="noopener noreferrer" href="https://github.com/ucinvestments/UC-wages/blob/8c0c72d516335d286d8c3aef2b8b23213f516a73/data/Los_Angeles/wages_2025.json">Los Angeles 2025 source snapshot</a>.</p>
+<p>The <a href="src/data/ucla-2025.json">local teaching file</a> preserves the source order. Each row stores published name, title index, base pay and gross pay in nominal dollars. We joined the name fields, indexed the titles and removed dollar grouping commas. We kept 767 zero gross amounts and five negative base amounts. The 17,128 masked names remain withheld. Totals count records without deduplication. No annualization or inflation adjustment was applied.</p>
+</section><a data-back href="./#sampling">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/pay.js"></script>
+</body></html>

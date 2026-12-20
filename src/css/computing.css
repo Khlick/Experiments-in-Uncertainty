@@ -41,23 +41,21 @@
 #bits>div:nth-child(3)>div {display:grid;grid-template-columns:repeat(13,1fr)}
 @media(max-width:600px){#bits b {font-size:.84em;padding:.28em .26em}}
 
-#hardware {font-variant-numeric:tabular-nums}
-#modes,#registers {display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin:1em}
-#modes span {font:600 clamp(.7rem,1.4vw,1rem) Consolas,monospace;text-align:center;color:var(--muted);border-bottom:3px solid var(--grid);padding:.55em 0}
-#modes .lit {color:var(--teal);background:var(--panel);border-color:currentColor}
-#registers {grid-template-columns:repeat(16,minmax(0,1fr));background:#10242a;padding:1em;border-radius:.5em;gap:.3em}
-#registers button {display:grid;justify-items:center;gap:.6em;padding:.6em 0;border:1px solid #426163;background:#163237;color:#e2fafa;font:600 clamp(.78rem,1.1vw,1rem) Consolas,monospace}
-#registers small {color:#bad6d7;letter-spacing:0}
-#registers i {width:1.15em;height:1.15em;background:#263332;border:1px solid #75867d;border-radius:50%;box-shadow:0 0 1em rgba(255,185,50,var(--heat))}
-#registers i:after {content:'';display:block;background:#ffcb50;width:100%;height:100%;border-radius:50%;opacity:var(--heat)}
-#registers span {display:block;width:1.25em;height:2.2em;border-radius:.2em;background:#081820;padding:2px}
-#registers span:after {content:'';display:block;background:#bcc9c9;height:50%;border-radius:.12em;transform:translateY(100%)}
-#registers [aria-pressed=true] span:after {transform:none;background:#86e3c5}
-#registers [aria-pressed=true] {border-color:#86e3c5}
-#registers button:hover {outline:2px solid #ffcb50}
-#logic,#registerInfo,#cellMath {margin:1em 1.3em;font-size:.92em}
-#cellMath {color:var(--teal);font-family:Consolas,monospace}
-@media(max-width:760px){#registers {grid-template-columns:repeat(8,1fr);padding:.45em;margin:.4em;gap:.2em}#modes {margin:.6em;gap:.15em}}
-@media(prefers-reduced-motion:no-preference){
- #registers i:after,#registers span:after,#modes span {transition:opacity .14s,transform .14s,background-color .14s,color .14s}
-}
+#heatLab {font-variant-numeric:tabular-nums}
+#heatLab .bar {flex-wrap:wrap}
+#heatLab .bar label {flex-wrap:wrap;white-space:normal}
+#heatLab output {min-width:4.2em}
+#heatState {color:var(--teal)}
+.rodView {max-width:960px;margin:auto;padding:1em}
+#rodProfile {width:100%;display:block;cursor:crosshair;font-size:14px}
+#rod {display:grid;grid-template-columns:repeat(25,minmax(0,1fr));margin:.65em .95% .8em 4.1%;gap:1px}
+#rod button {border:0;border-radius:2px;padding:0;min-width:0;height:42px;opacity:1}
+#rod button[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:2px;z-index:1}
+#rod button:hover:not(:disabled) {box-shadow:inset 0 0 0 2px white}
+.heatKey {display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center;font-size:.84em}
+.heatKey span:before {content:'';display:inline-block;width:1.6em;margin-right:.45em;vertical-align:middle;border-top:3px solid var(--teal)}
+.heatKey span+span:before {border-top:3px dashed var(--orange)}
+#heatNote {background:var(--panel);padding:1em 1.25em;border-top:1px solid var(--grid)}
+#heatValues {display:block;color:var(--teal)}
+@media(max-width:650px){.rodView{padding:.6em}#rod{margin-inline:9.5% 2.8%}}
+@media(prefers-reduced-motion:no-preference){#rod button{transition:background-color .15s}}

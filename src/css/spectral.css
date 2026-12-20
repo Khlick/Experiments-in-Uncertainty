@@ -1,0 +1,23 @@
+.spectral .pairCharts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.spectral .pairCharts figure {margin:0;padding:1em;width:100%;min-width:0}
+.spectral .pairCharts figure+figure {border-left:1px solid var(--grid)}
+.spectral .lab svg {max-height:40vh;width:100%;display:block}
+.spectral .lab svg text {font-size:15px}
+.spectral .lab figcaption {font-size:.9em;margin-top:.65em}
+.spectral .readout {padding:.85em 1.25em;border-top:1px solid var(--grid);background:var(--panel);font-size:.92em;font-variant-numeric:tabular-nums}
+.spectral .readout strong {color:var(--teal)}
+.spectral .formula {text-align:center;background:var(--panel);font-family:Georgia,serif;padding:.85em;border-left:3px solid var(--teal)}
+.spectral .bar label {flex-wrap:wrap}
+.spectral .bar select {max-width:100%}
+.spectral .bar label:has(select) {min-width:0}
+.spectral .lab .wide {width:100%;padding:1em;margin:0;max-width:none}
+.spectral .lab .wide svg {max-height:52vh}
+#components,#mountain {cursor:crosshair}
+.spectral .swatch {display:inline-block;width:.7em;height:.7em;margin:0 .3em 0 .6em;border-radius:50%;background:var(--teal)}
+@media(max-width:825px){
+ .spectral .pairCharts {grid-template-columns:1fr}
+ .spectral .pairCharts figure+figure {border-left:0;border-top:1px solid var(--grid)}
+ .spectral .pairCharts figure,.spectral .lab .wide {padding:.65em}
+ .spectral .lab svg text {font-size:18px}
+ .spectral .bar label {max-width:100%}
+}

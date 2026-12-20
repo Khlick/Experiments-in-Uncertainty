@@ -47,6 +47,7 @@ export const parts = [
         question: 'How much would an estimate change if we repeated the study?',
         lessons: [
           { title: 'The central limit theorem', href: 'clt.html' },
+          { title: 'What did a typical UCLA employee earn?', href: 'pay.html' },
           { title: 'Uncertainty in a measurement', href: 'uncertainty.html' },
           { title: 'Who was at risk?', href: 'snow.html' }
         ]
@@ -85,8 +86,15 @@ export const parts = [
     title: 'Space and time',
     question: 'What changes when observations are close together in space or time?',
     chapters: [
-      planned('time-series','Spectral analysis of time series',
-        'Which peaks in a Fourier spectrum remain significant when we account for autocorrelation?'),
+      {
+        id:'time-series',title:'Spectral analysis of time series',
+        question:'Which peaks in a Fourier spectrum remain significant when we account for autocorrelation?',
+        lessons:[
+          {title:'Is there a clock inside the day?',href:'fourier.html'},
+          {title:'Where does the power go between bins?',href:'welch.html'},
+          {title:'Which peaks rise above the noise?',href:'fuji.html'}
+        ]
+      },
       planned('spatial','Spatial statistics',
         'How can we estimate uncertainty in an image when neighboring pixels are correlated?'),
       planned('spatiotemporal','Spatial and temporal clustering',

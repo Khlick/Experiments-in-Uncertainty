@@ -26,7 +26,7 @@
   <section class="predict"><h2>What would you expect?</h2>
     <p>A wind sensor reports a speed every second for one minute. Your file has 61 rows of numbers. A colleague insists there should be 60. Before deleting a row, what would you look at?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Wind record</a><a href="#math">Arrays and loops</a><a href="#what-if">Debugging</a><a href="#cards">State and cycles</a><a href="#evaluate">Evaluate</a><a href="#controller">Heat controller</a></div>
+  <div class="lesson-links"><a href="#explore">Wind record</a><a href="#math">Arrays and loops</a><a href="#what-if">Debugging</a><a href="#cards">State and cycles</a><a href="#evaluate">Evaluate</a><a href="#controller">Heat diffusion</a></div>
   <div class="lesson-text">
     <h2>Read the record before writing the loop</h2>
     <p>The first time stamp is 0 s. The last is 60 s. Both matter. Two neighboring readings enclose one interval, so 61 readings give us 60 intervals. Each row of the <a href="src/data/wind_timeseries.csv">CSV file</a> holds a time t in seconds and a wind speed v in metres per second.</p>
@@ -102,29 +102,46 @@ for i from first + 1 through last
       <p>The <strong>state</strong> includes the ordered deck and the contents of every pile. At the start of a round the piles are empty. Comparing complete deck orders then is enough. Finish small deck B and inspect rounds 3 and 5. Starting from an identical state, the same rules must reproduce every subsequent move. We can stop with proof of a cycle.</p>
       <p>Reaching the 1,000-move limit gives a different result. It means we stopped looking. It proves neither a cycle nor a win.</p>
     </section>
-    <section id="controller"><h2>Who tells the cells when to change?</h2>
-      <p>In solitaire, the exposed cards determine the next move. On a field-programmable gate array (FPGA), a <strong>finite-state machine</strong> can decide when to copy inputs, when to calculate and when to wait. The controller remembers one of five states. A separate set of registers stores the numbers.</p>
-      <p>Start with switches 7 and 8 on. Choose <strong>Load</strong>, then <strong>Latch switches</strong>. Each on switch writes 255, each off switch writes zero. Now choose <strong>Step</strong>. Has anything changed in memory? Choose <strong>Write cells</strong> and watch the two bright cells share heat with their neighbors.</p>
-      <p class="source">Data · Simulated from the author’s Basys 3 heat bar. The lights represent 16 unsigned eight-bit values, in counts rather than degrees.</p>
+    <section id="controller"><h2>What happens when we turn off the heat?</h2>
+      <p>Heat one spot on a thin rod and remove the heater. Will its neighbors keep warming even as the hot spot cools? What changes if the heater stays on?</p>
+      <p>Choose a point on the colored rod. Press <strong>Step</strong> once to see the dashed prediction become the new temperature profile. Then press <strong>Run</strong>. Compare a single pulse with a heater that holds the selected point at a fixed temperature.</p>
+      <p class="source">Data · Simulated conduction along a 24 cm rod with 25 equally spaced points. Both ends start insulated. The sides are insulated and the assumed thermal diffusivity is 1 cm²/s.</p>
     </section>
   </div>
-  <div class="lab" id="hardware">
-    <div class="bar"><button data-command="LOAD">Load</button><button data-command="STEP">Step</button><button id="tick" class="primary">Clock</button><button id="runBoard">Run</button><button id="resetBoard">Reset</button>
-      <label>Speed <input id="boardSpeed" type="range" min=".25" max="4" step=".25" value="1"><output id="boardRate">1×</output></label><button class="expand"></button></div>
-    <div id="modes" aria-label="Controller states"></div>
-    <p id="logic" aria-live="polite"></p>
-    <div id="registers" role="group" aria-label="Heat bar switches and stored cell values"></div>
-    <div id="registerInfo"></div><div id="cellMath"></div>
+  <div id="hardware"></div>
+  <div class="lab" id="heatLab">
+    <div class="bar"><button id="heatRun" class="primary">Run</button><button id="heatPrev">Previous</button><button id="heatNext">Step</button><button id="heatReset">Reset</button>
+      <label>Playback <input id="heatRate" data-speed type="range" min=".25" max="8" step=".25" value="1"><output id="heatRateOut"></output></label>
+      <strong id="heatState"></strong><button class="expand"></button></div>
+    <div class="bar"><label>Source <select id="heating"><option value="pulse">Pulse · heat once</option><option value="held">Hold temperature</option></select></label>
+      <label>Temperature <input id="heatTemp" type="range" min="30" max="120" step="5" value="100"><output id="tempOut"></output></label>
+      <label>Time step <input id="heatDt" type="range" min=".05" max=".45" step=".05" value=".25"><output id="dtOut"></output></label></div>
+    <div class="bar"><label>Left end <select id="end0"><option value="sealed">Insulated</option><option value="fixed">Fixed temperature</option><option value="air">Ambient cooling</option></select></label>
+      <label id="set0" style="display:none">Left °C <input type="range" id="temp0" min="20" max="120" step="5" value="20"><output id="out0"></output></label><label>Right end <select id="end24"><option value="sealed">Insulated</option><option value="fixed">Fixed temperature</option><option value="air">Ambient cooling</option></select></label>
+      <label id="set24" style="display:none">Right °C <input type="range" id="temp24" min="20" max="120" step="5" value="20"><output id="out24"></output></label></div>
+    <div class="rodView">
+      <svg id="rodProfile" role="img" aria-label="Current temperature and next predicted profile over 24 centimetres"></svg>
+      <div id="rod" role="group" aria-label="Select a point to heat"></div>
+      <div class="heatKey"><span>Current</span><span>Next step</span> Select a hot spot on the rod or inspect a point on the graph.</div>
+    </div>
+    <div class="bar"><label>Hot spot <input id="hotSite" type="range" min="0" max="24" value="12"><output id="hotSiteOut"></output></label>
+      <label>Inspect <input id="probeHeat" type="range" min="0" max="24" value="12"><output id="probeOut"></output></label></div>
+    <div id="heatNote"><strong id="heatValues"></strong><span id="heatMath"></span></div>
   </div>
   <div class="lesson-text">
-    <p>Each interior cell adds a fraction λ of <em>left − 2 × center + right</em> to its stored value. Both end cells keep their loaded values. All 14 calculations use the same old row. Updating an array in place from left to right would let a cell read its neighbor’s future.</p>
-    <p>Turn on switch 0 after loading. The stored value at the end stays put, but switches 1 and 0 now select λ. Try Run, then Pause. Reloading restores the switch pattern and preserves the counters. Reset clears the counters and memory.</p>
-    <p>The signed right shift rounds down. For a difference of −1 and λ = ⅛ the change is −1, while a difference of +1 gives zero. We will revisit the <a href="diffusion.html#explore">heat equation</a> with finer precision. First, how much information can a computer keep in a number?</p>
+    <h3>One step changes every point</h3>
+    <p>At the center the first pulse gives 100 + 0.25 × (20 − 2 × 100 + 20) = 60 °C. Each neighbor goes from 20 to 40 °C. Every calculation reads the same old profile. Only after calculating all the new temperatures do we replace the old row.</p>
+    <p>In <strong>Hold temperature</strong> mode the source stays at its set temperature, supplying whatever heat is needed. This differs from a heater delivering constant power. Hold the left end at 100 °C and fix the right at 20 °C. What shape do you expect after a long wait? Now insulate the right end. Where can the heat escape?</p>
+    <p>Each end represents half as much material as an interior point, so its temperature responds twice as fast to a given heat flow. An insulated end exchanges heat only with its neighbor. Ambient cooling also connects it to 20 °C air with one tenth the conductance of that neighbor. Selecting a fixed end as the hot spot releases its clamp. Fixing it again moves the heater one point inward.</p>
+    <h3>Two clocks and three states</h3>
+    <p>The <strong>time step</strong> determines how much simulated time passes per update. The coefficient in the <a href="diffusion.html#math">heat equation</a> is r = α Δt / Δx². Here α = 1 cm²/s and Δx = 1 cm, so a 0.25 s step gives r = 0.25. Compare profiles at the same simulated time when changing Δt. Playback speed changes only how quickly the steps appear.</p>
+    <p>Like solitaire, this experiment has rules for what happens next. The <strong>finite-state machine</strong> starts ready, repeats the update while running and keeps the current profile when paused. Changing the hot spot, temperature, source mode, end conditions or time step returns it to the initial condition. Moving the inspection point leaves the simulation alone.</p>
+    <p>The display rounds the readings, but the calculation keeps more digits. How many can a computer store?</p>
     <a href="precision.html">Where did the last digit go? →</a>
     <section id="sources"><h2>Data and references</h2>
       <p>Khris Griffis, <a href="src/data/wind_timeseries.csv">wind time series</a>. The 61 speeds agree to rounding with v(t) = 6 + 2 sin(πt/60) for integer seconds 0 through 60. This illustrative record is used to test a calculation. The energy model excludes conversion losses and generator behavior.</p>
       <p><a href="https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook" target="_blank" rel="noopener noreferrer">U.S. Department of Energy, Small Wind Guidebook</a> · Power in the wind and the power coefficient. See also <a href="integration.html#math">numerical integration</a> for the trapezoid rule.</p>
-      <p>Khris Griffis, <em>Basys 3 heat bar</em>. This adaptation follows the controller, switch loader, parallel cell updates and simulated time increments. It starts in IDLE after reset. Run shows one enabled update per tick and omits clock division, button conditioning and real-time catch-up bursts. Mode 11 uses the same arithmetic as 01.</p>
+      <p>The rod is a constructed example of a state machine for a numerical loop. See Driscoll and Braun, <a href="https://fncbook.com/methodlines/" target="_blank" rel="noopener noreferrer">The method of lines</a>, for the spatial discretization behind the update.</p>
       <p>Perpetual solitaire adapts the author’s four-pile demonstration. The decks use reproducible shuffles, with seeds 1 and 7 for the small decks and 1 and 2 for the full decks. The examples illustrate stopping conditions and do not estimate win probabilities.</p>
     </section>
     <a data-back href="./#programming">← Back to the chapter</a>
@@ -132,5 +149,5 @@ for i from first + 1 through last
 </main>
 <script type="module" src="src/js/lesson.js"></script>
 <script type="module" src="src/js/computing.js"></script>
-<script type="module" src="src/js/heat-board.js"></script>
+<script type="module" src="src/js/heat-lesson.js"></script>
 </body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windowing and spectral power · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Where does the power go between bins?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>The same rhythm measures 0.32 °C in one spectrum and about 0.16 °C in another. Only the window changed. Did the oscillation really get weaker?</p></section>
+<div class="lesson-links"><a href="#explore">Step through windows</a><a href="#math">Amplitude and power</a><a href="#what-if">Leakage</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="explore"><h2>Make several estimates from one record</h2>
+<p>A Fourier transform implicitly repeats its segment end to end. When the endpoints fail to meet, the repeating waveform has a jump. Many frequencies contribute to that jump. This spreading of a component across bins is <strong>spectral leakage</strong>.</p>
+<p>A rectangular window weights every sample equally. A periodic <strong>Hann window</strong> tapers the edges toward zero. It suppresses distant leakage but broadens the central peak. Welch’s method slides a window through the record, computes a power spectrum for each segment and averages those spectra at matching frequencies.</p>
+<p>Begin with the noise set to zero and inspect 3 cycles/day. Compare raw and corrected amplitudes with the Hann window on. Then select power density, add noise and press Play. The current segment is orange below. Watch the teal average change as more segments contribute.</p>
+<p>Data · Same eight-day, 512-point mixture as the <a href="fourier.html#explore">Fourier experiment</a>. The middle tone starts at 3 cycles/day. The noise is a stationary Gaussian autoregressive process with lag-one correlation 0.5 and the selected marginal SD. The same noise realization is reused until you choose New noise.</p></section></div>
+<div class="lab" id="windows"><div class="bar"><button id="newNoise">New noise</button><button class="expand"></button></div>
+<div class="bar"><label>Segment <select id="length"><option value="128">2 days</option><option selected value="256">4 days</option><option value="512">8 days</option></select></label>
+<label><input type="checkbox" id="taper" checked> Hann window</label><label><input type="checkbox" id="overlap" checked> 50% overlap</label>
+<label>Display <select id="units"><option value="raw">Raw amplitude</option><option value="corrected">Corrected amplitude</option><option value="power">Welch power density</option></select></label></div>
+<div class="bar"><label>Middle tone (cycles/day) <output id="frequencyOut">3</output><input type="range" id="frequency" min="2.5" max="3.5" step="0.025" value="3"></label><label>Noise SD (°C) <output id="noiseOut">0</output><input type="range" id="noise" min="0" max="0.8" step="0.05" value="0"></label></div>
+<div class="pairCharts"><figure><svg id="record" viewBox="0 0 520 275" role="img" aria-label="Teal shading marks the current segment of the full record. Advance one step and watch how far the window moves."></svg><figcaption>Teal shading marks the current segment of the full record. Advance one step and watch how far the window moves.</figcaption></figure><figure><svg id="segment" viewBox="0 0 520 275" role="img" aria-label="Gray is the selected segment in local time. Orange is the waveform multiplied by the window."></svg><figcaption>Gray is the selected segment in local time. Orange is the waveform multiplied by the window.</figcaption></figure></div>
+<div id="binNote" class="readout"></div>
+<figure class="wide"><svg id="estimate" viewBox="0 0 520 275" role="img" aria-label="One-sided segment amplitudes or Welch power spectral density"></svg><figcaption>Each dot is a Fourier bin. Lines connect adjacent values to guide the eye. Compare the units and vertical scale when switching displays.</figcaption></figure>
+<div id="welchNote" class="readout"></div><div class="results" id="welchStats"></div></div>
+<div class="lesson-text"><section id="math"><h2>Two different corrections</h2>
+<p>Let L denote samples per segment, wₙ its weights, and Wₖ the FFT of wₙxₙ. The periodic Hann weights are ½[1 − cos(2πn/L)]. Their mean is ½ and their mean square is 3/8. The two numbers answer different questions.</p>
+<h3>How tall is one oscillation?</h3>
+<p>For an isolated, bin-centered sinusoid away from DC and Nyquist, the window scales the coherent amplitude by its mean. Dividing the raw one-sided amplitude by the mean window weight restores the peak amplitude.</p>
+<p class="formula">Raw = 2|Wₖ| / L &nbsp; · &nbsp; Corrected = 2|Wₖ| / Σwₙ</p>
+<p>At 3 cycles/day the Hann window changes 0.32 °C to 0.16 °C before correction. This is a peak amplitude measured from the center of the sine wave. Its peak-to-peak swing is twice as large.</p>
+<h3>How much variation is in a band?</h3>
+<p>Power here means mean square, in °C². An isolated sinusoid of amplitude A contributes A²/2 over whole cycles. A power spectral density (PSD) expresses that quantity per unit frequency. Normalize each segment by its window energy.</p>
+<p class="formula">Pₖ = 2|Wₖ|² / (fₛ Σwₙ²) &nbsp; · &nbsp; Δf = fₛ / L</p>
+<p>In both formulas omit the factor of two at DC and Nyquist. Summing all one-sided PSD bins times Δf gives Σ(wₙxₙ)² / Σwₙ² by Parseval’s identity. This is a window-weighted mean square. For stationary noise the normalization preserves expected power. It need not reproduce the unweighted power of any particular segment.</p>
+<p>Welch averages these normalized periodograms. Averaging complex FFT coefficients instead could cancel components that have different phases. Overlap lets a reading near one window’s edge contribute more near the next window’s center. Overlapping estimates share data, so their count overstates the number of independent repeats.</p></section>
+<section id="what-if"><h2>What if a peak falls halfway between bins?</h2>
+<p>Set a four-day window and the middle tone to 3.125 cycles/day. The bins are 0.25 cycles/day apart. Compare the two nearest samples with and without tapering. Correcting the window gain cannot move the peak onto a bin. With eight days the tone fits exactly, but there is only one segment to average.</p>
+<p>When comparing different segment lengths, a taller PSD peak can simply be narrower. Compare integrated power over a common band. Zero-padding would sample the spectral curve more densely without observing additional cycles.</p></section>
+<section id="evaluate"><h2>Which spectrum would you report?</h2>
+<p>Report sampling rate, record length, preprocessing, window, segment length, overlap and units. To compare the strength of a resolved tone use amplitude. To describe distributed variation use power density. To test for an unexpectedly large peak, we need a model of what noise alone could produce.</p>
+<p><a href="fuji.html">Which peaks rise above the noise? →</a></p></section>
+<section id="sources"><h2>Data and references</h2>
+<p>The signal and noise are constructed for this windowing experiment. This extends the full-record transform in Griffis, Mistry, Islam, Cutler, Colwell and Garfinkel (2022), <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/34983274/">Circadian and ultradian rhythms in normal mice and in a mouse model of Huntington’s disease</a>, <em>Chronobiology International</em>.</p>
+<p>Welch (1967), <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1109/TAU.1967.1161901">The use of fast Fourier transform for the estimation of power spectra</a> · SciPy, <a target="_blank" rel="noopener noreferrer" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html">Welch’s method</a> and <a target="_blank" rel="noopener noreferrer" href="https://docs.scipy.org/doc/scipy/tutorial/signal.html#spectral-analysis">Spectral analysis and scaling</a>.</p>
+</section><a data-back href="./#time-series">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/welch.js"></script>
+</body></html>

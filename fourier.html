@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fourier analysis of rhythms · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Is there a clock inside the day?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A mouse’s core temperature rises and falls over a day. Inside each night you notice smaller rises about eight hours apart. Are you seeing a second rhythm, or could one daily cycle produce both features?</p></section>
+<div class="lesson-links"><a href="#study">The mice</a><a href="#explore">Separate rhythms</a><a href="#math">FFT and IFFT</a><a href="#what-if">Analytic signal</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="study"><h2>Why keep the timestamps?</h2>
+<p>Shuffle temperature readings and the histogram stays exactly the same. The distinction between a warm night and a warm afternoon disappears. Time gives the observations an order and a distance. We need both to measure a rhythm.</p>
+<p>In <a href="#sources">Griffis et al. (2022)</a>, implanted telemetry devices recorded core body temperature, activity and heart rate in mice. The study followed five-day records summarized in 20-second averages under a 12-hour light, 12-hour dark schedule. The investigators interpolated gaps linearly and subtracted the mean before Fourier analysis. Filling gaps makes an evenly spaced transform possible, but long gaps can suppress rapid variation.</p>
+<p>A <strong>circadian</strong> rhythm lasts about a day. An <strong>ultradian</strong> rhythm repeats in less than a day. In young wild-type mice, the authors found a prominent eight-hour component expressed mainly at night. The day–night distinction weakened with age and in the Huntington’s disease model. The young wild-type spectra also showed peaks around 12, 6–6.4 and 4.8 hours. How many of those peaks need a separate biological clock?</p></section>
+<section id="explore"><h2>Listen for one frequency at a time</h2>
+<p>Imagine laying a transparent cosine wave over a recording. Multiply their heights at each time and add the products. If crests and troughs line up, both contribute positively. An unrelated frequency tends to cancel. A matching rhythm shifted by a quarter cycle can also cancel, so do the same thing with a sine wave.</p>
+<p>Data · The next two experiments use the same constructed starting mixture. One day contains 64 samples. The first experiment repeats the same day exactly and uses only that day to compute the matches.</p></section></div>
+<div class="lab" id="project"><div class="bar"><label>Test frequency <output id="testOut">3</output><input type="range" id="test" min="1" max="6" step="1" value="3"> cycles/day</label>
+<label>Turn reference <output id="angleOut">0</output><input type="range" id="angle" min="0" max="360" step="15" value="0">°</label><button class="expand"></button></div>
+<div class="pairCharts"><figure><svg id="reference" viewBox="0 0 520 275" role="img" aria-label="A temperature trace overlaid with a test cosine"></svg><figcaption>Teal is the temperature deviation in °C. Orange is a unit cosine on the same numerical scale.</figcaption></figure>
+<figure><svg id="products" viewBox="0 0 520 275" role="img" aria-label="Products of each temperature reading with the reference"></svg><figcaption>Each stem represents one multiplication. Teal adds to the sum and orange subtracts. Opposite signs can cancel.</figcaption></figure></div>
+<div class="readout" id="matchNote"></div><div class="results" id="matchStats"></div></div>
+<div class="lesson-text"><section><h2>Rebuild the record from its parts</h2>
+<p>Choose the 3 cycles/day peak. Rotate its phase through 90°. Watch the cosine and sine contributions trade places. Then remove the selected pair and see what changes in the time plot.</p>
+<p>Data · Constructed deviations in °C, sampled 64 times a day for eight days. The starting amplitudes are 0.65, 0.32 and 0.14 °C at 1, 3 and 5 cycles/day. These are teaching signals, separate from the animal recordings.</p></section></div>
+<div class="lab" id="explore"><div class="bar"><label>Reconstruct <select id="filter"><option value="solo">Selected frequency</option><option value="remove">Everything except selection</option><option value="all">All frequencies</option></select></label>
+<label>Inspect <output id="binOut">24</output><input type="range" id="bin" min="1" max="64" step="1" value="24"></label><label><input type="checkbox" id="square" > Daily square wave only</label><button class="expand"></button></div>
+<div class="bar"><label>24 h amplitude (°C) <output id="dailyOut">0.65</output><input type="range" id="daily" min="0" max="1" step="0.05" value="0.65"></label><label>8 h amplitude (°C) <output id="fastOut">0.32</output><input type="range" id="fast" min="0" max="0.6" step="0.02" value="0.32"></label><label>8 h phase (°) <output id="phaseOut">0</output><input type="range" id="phase" min="0" max="360" step="15" value="0"></label></div>
+<div class="pairCharts"><figure><svg id="mixed" viewBox="0 0 520 275" role="img" aria-label="Teal is the first 48 hours of the mixture. Orange is the inverse transform of the retained coefficients."></svg><figcaption>Teal is the first 48 hours of the mixture. Orange is the inverse transform of the retained coefficients.</figcaption></figure><figure><svg id="components" viewBox="0 0 520 275" role="img" aria-label="Select a stem or use the slider. Orange marks the inspected frequency. The spectrum uses all eight days and shows the first eight cycles/day."></svg><figcaption>Select a stem or use the slider. Orange marks the inspected frequency. The spectrum uses all eight days and shows the first eight cycles/day.</figcaption></figure></div>
+<div id="fitNote" class="readout"></div><div id="fitStats" class="results"></div></div>
+<div class="lesson-text"><section id="math"><h2>What does the FFT actually return?</h2>
+<p>For N equally spaced samples xₙ, frequency bin k fits k complete cycles into the record. At sampling rate fₛ the frequency is kfₛ/N. Here N = 512, so adjacent bins are 0.125 cycles/day apart. Bin 24 means 24 cycles in eight days, or three per day. Its period is 24/3 = 8 hours.</p>
+<p class="formula">Xₖ = Σₙ xₙ exp(−i 2πkn/N) <br>xₙ = (1/N) Σₖ Xₖ exp(i 2πkn/N)</p>
+<p>The first sum is the discrete Fourier transform (DFT). Both sums run from 0 through N − 1. Euler’s identity packs two comparisons into one complex number. The real part measures alignment with cosine. The negative imaginary part measures alignment with sine.</p>
+<p>The <strong>fast Fourier transform</strong> (FFT) computes that sum efficiently. For these power-of-two lengths it combines shorter transforms in stages, reusing the same calculations. The <strong>inverse FFT</strong> (IFFT) uses the opposite sign and divides by N. Keep all complex coefficients and the samples come back to numerical precision. Amplitudes alone lose the timing.</p>
+<p>For a real signal, bins k and N − k are complex conjugates. Keep both when reconstructing a real oscillation. For a positive interior bin, the coefficients of a cosine plus a sine are</p>
+<p class="formula">a = 2 Re(Xₖ)/N &nbsp; · &nbsp; b = −2 Im(Xₖ)/N<br>A = √(a² + b²) = 2|Xₖ|/N</p>
+<p>That factor of two collects both sides. The mean at k = 0 and the Nyquist bin at k = N/2 each occur only once. The Nyquist frequency here is 32 cycles/day. Faster rhythms can masquerade as slower ones after sampling, a problem called <strong>aliasing</strong>.</p></section>
+<section id="what-if"><h2>What if there is only one clock?</h2>
+<p>Switch on the daily square wave above. The two levels alternate every 12 hours. There is no additional clock in that rule, yet a peak appears at 3 cycles/day. A sharp daily shape needs odd multiples of the fundamental to reproduce its corners. These are <strong>harmonics</strong>. A peak alone cannot establish an independent biological oscillator.</p>
+<p>Now consider a different explanation. An eight-hour oscillation may grow stronger at night. Multiplying a 3 cycles/day carrier by a smoothly varying daily envelope creates additional frequencies at 3 − 1 and 3 + 1 cycles/day. These <strong>sidebands</strong> have periods of 12 and 6 hours. The paper explored a day–night gate. The smoother model below makes the three components easy to isolate.</p>
+<h2>When is the eight-hour rhythm strongest?</h2>
+<p>The <strong>Hilbert transform</strong> supplies a quadrature partner, a quarter-cycle shift for a positive-frequency sinusoid. Together the original signal s and its partner form the complex <strong>analytic signal</strong>.</p>
+<p class="formula">z(t) = s(t) + i H{s}(t) &nbsp; · &nbsp; envelope = |z(t)|</p>
+<p>Use the FFT to select a band. Within it double positive frequencies, discard negative frequencies and leave any retained DC and Nyquist coefficients unchanged. Apply the complex IFFT. The real part recovers the selected waveform. The imaginary part is its Hilbert transform. Taking the magnitude measures the radius of that rotating pair.</p>
+<p>Data · A simulated daily cosine of amplitude 0.65 °C plus A(t) cos(2π·3t), with t in days. The envelope A(t) = 0.35[1 + d cos(2π(t − t₀))] °C peaks at hour 6 plus the selected shift. Shading marks the first 12 hours of each day as darkness.</p></section></div>
+<div class="lab" id="analytic"><div class="bar"><label>Retain <select id="pass"><option value="band">Carrier and sidebands · 2–4/day</option><option value="narrow">Carrier only · 3/day</option><option value="full">Full mixture</option></select></label>
+<label>Modulation d <output id="depthOut">0.9</output><input type="range" id="depth" min="0" max="1" step="0.05" value="0.9"></label><label>Shift (h) <output id="offsetOut">0</output><input type="range" id="offset" min="-12" max="12" step="1" value="0"></label><button class="expand"></button></div>
+<div class="pairCharts"><figure><svg id="phases" viewBox="0 0 520 275" role="img" aria-label="Teal is the real part and orange is its Hilbert partner. Compare their zero crossings."></svg><figcaption>Teal is the real part and orange is its Hilbert partner. Compare their zero crossings.</figcaption></figure><figure><svg id="amplitude" viewBox="0 0 520 275" role="img" aria-label="The teal magnitude follows the gray oscillation. Dashed orange shows the planted envelope. Compare the dark and light halves."></svg><figcaption>The teal magnitude follows the gray oscillation. Dashed orange shows the planted envelope. Compare the dark and light halves.</figcaption></figure></div>
+<div class="readout" id="analyticNote"></div><div class="results" id="analyticStats"></div></div>
+<div class="lesson-text"><section id="evaluate"><h2>How good is our interpretation?</h2>
+<p>Keep the carrier alone. The daily modulation vanishes because the sidebands carried that information. Now keep the full mixture. The analytic magnitude includes interaction between rhythms. Interpreting it as the amplitude of one oscillator requires a defensible band and separation between the carrier and modulation. The FFT also treats the record as periodic, so mismatched ends can distort the envelope.</p>
+<p>We made the example fit an exact number of cycles. An animal’s rhythm need not line up with the clock that stops the recording. <a href="welch.html">Where does the power go between frequency bins? →</a></p></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Griffis, Mistry, Islam, Cutler, Colwell and Garfinkel (2022), <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/34983274/">Circadian and ultradian rhythms in normal mice and in a mouse model of Huntington’s disease</a>, <em>Chronobiology International</em>. See Methods and Figures 1, 3 and 5 for the recordings, observed peaks and competing waveform explanations. Both labs use original synthetic signals. The Hilbert analysis is an extension of the biological question.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://numpy.org/doc/stable/reference/routines.fft.html">NumPy · DFT conventions</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.hilbert.html">SciPy · Analytic signal and Hilbert transform</a>.</p>
+</section><a data-back href="./#time-series">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/fourier.js"></script>
+</body></html>
