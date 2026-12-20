@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numerical linear algebra · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/linear.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion algebra">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Where will the springs settle?</h1>
+<section class="predict"><h2>What would you expect?</h2>
+<p>Three blocks slide on a frictionless rail. The first two are pulled to the right and the third to the left. The net applied load points right. Does every block move that way? Sketch where you expect each block to settle before solving anything.</p></section>
+<div class="lesson-links"><a href="#assembly">Assembly</a><a href="#explore">Spring rig</a><a href="#eliminate">Elimination and LU</a><a href="#sweeps">Iteration</a><a href="#what-if">Conditioning</a><a href="#evaluate">Evaluate</a></div>
+<figure class="drawing" id="assembly">
+<div class="sheetTitle"><span>Linear spring chain</span><span>MECH / 03</span></div>
+<div class="views">
+<svg viewBox="0 0 540 285" role="img" aria-label="Three sliders linked by four springs between two fixed walls. The applied loads are five and two newtons right, three newtons left.">
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path class="fine" d="M0 7L7 0"/></pattern>
+<marker id="arrow" markerWidth="7" markerHeight="6" orient="auto" refX="6" refY="3"><path fill="var(--orange)" d="M0 0L7 3L0 6Z"/></marker>
+</defs>
+<text class="viewName" x="20" y="27">01   ASSEMBLY / LOAD CASE A</text>
+<path class="centerline" d="M18 150H522"/>
+<path fill="url(#hatch)" d="M32 100H52V196H32ZM488 100H508V196H488Z"/>
+<path class="heavy" d="M52 100V196M488 100V196M52 181H488"/>
+<path class="heavy" d="M52 150h10l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9h10"/>
+<path class="heavy" d="M175 150h10l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9h10"/>
+<path class="heavy" d="M298 150h10l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9h10"/>
+<path class="heavy" d="M421 150h10l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9h10"/>
+<g transform="translate(147 0)">
+<rect x="-27" y="123" width="55" height="55" class="part"/><text y="155" text-anchor="middle">1</text>
+<path class="fine" d="M0 120V75"/><path class="bent" d="M0 81h72" marker-end="url(#arrow)"/>
+<text class="load" y="66" text-anchor="middle">+5 N</text></g>
+<g transform="translate(270 0)">
+<rect x="-27" y="123" width="55" height="55" class="part"/><text y="155" text-anchor="middle">2</text>
+<path class="fine" d="M0 120V75"/><path class="bent" d="M0 81h34" marker-end="url(#arrow)"/>
+<text class="load" y="66" text-anchor="middle">+2 N</text></g>
+<g transform="translate(393 0)">
+<rect x="-27" y="123" width="55" height="55" class="part"/><text y="155" text-anchor="middle">3</text>
+<path class="fine" d="M0 120V75"/><path class="bent" d="M0 81h-46" marker-end="url(#arrow)"/>
+<text class="load" y="66" text-anchor="middle">−3 N</text></g>
+<text x="86" y="127" text-anchor="middle">kL</text><text x="209" y="127" text-anchor="middle">k₁₂</text><text x="332" y="127" text-anchor="middle">k₂₃</text><text x="455" y="127" text-anchor="middle">kR</text>
+<text x="270" y="220" text-anchor="middle">Positive displacement →</text>
+<text class="note" x="28" y="260">Fixed ends · unloaded positions · schematic</text>
+</svg>
+<svg viewBox="0 0 350 285" role="img" aria-label="Free body diagram for block two. Applied force points right, with assumed spring pulls to the left and right.">
+<text class="viewName" x="18" y="27">02   ISOLATE BLOCK 2</text>
+<rect class="part" x="134" y="102" width="76" height="76"/><text x="172" y="145" text-anchor="middle">2</text>
+<path d="M134 145H32M210 145H317" class="heavy"/>
+<path d="M31 145L45 139V151ZM318 145L304 139V151Z"/>
+<path d="M172 100V71H249" class="bent" marker-end="url(#arrow)"/>
+<text class="load" x="193" y="60">f₂</text>
+<text x="78" y="129" text-anchor="middle">k₁₂(u₂−u₁)</text>
+<text x="271" y="129" text-anchor="middle">k₂₃(u₃−u₂)</text>
+<text x="175" y="218" text-anchor="middle">ΣFₓ = 0</text>
+<text class="note" x="175" y="259" text-anchor="middle">Arrows assume positive extension</text>
+</svg></div>
+<figcaption>Illustrative assembly · A positive force points right. Each spring responds to the relative motion of its ends. A negative spring force reverses the assumed arrow. We study static equilibrium and leave out the transient motion.</figcaption>
+</figure>
+<div class="lesson-text"><section id="math">
+<h2>One balance for each block</h2>
+<p>Let u₂ be the displacement of the middle block from its unloaded position. If both ends of its left spring move equally, the spring does not stretch. That is why Hooke’s law uses the difference u₂ − u₁. Balancing forces on block 2 gives</p>
+<p class="formula">f₂ − k₁₂(u₂ − u₁) + k₂₃(u₃ − u₂) = 0</p>
+<p>Gather the terms by displacement. The middle block gets the sum of the two attached stiffnesses. Each neighbor gets the negative of the stiffness it shares with block 2.</p>
+<p class="formula">−k₁₂u₁ + (k₁₂ + k₂₃)u₂ − k₂₃u₃ = f₂</p>
+<p>The three balances form <strong>Ku = f</strong>. A single stiffness is a scalar. The three displacements form a column vector u. The matrix K maps that vector to the three loads needed to hold the blocks there. Each row takes a dot product with u. Which entries should change if you stiffen just the spring between blocks 1 and 2?</p></section></div>
+<p class="source">Constructed system · From left to right, stiffnesses are 2.75, 2.75, 1 and 1.25 N/m. Applied forces are 5, 2 and −3 N. All springs are ideal and linear. The drawing rescales displacements to fit.</p>
+<div class="lab" id="chain">
+<div class="bar" id="explore"><button id="restore">Original system</button><button id="soft">Soften wall springs</button><button class="expand"></button></div>
+<div class="split"><figure>
+<svg id="rig" viewBox="0 0 610 240" role="img" aria-label="Equilibrium positions relative to the three unloaded positions"></svg>
+<figcaption>Dashed lines mark the original positions. Teal marks displacement and orange arrows show applied loads. The highlighted equation corresponds to the chosen block.</figcaption>
+<div class="matrices" id="system" aria-label="Stiffness matrix times displacement vector equals applied loads"></div>
+<p id="balance"></p>
+</figure><div class="panel">
+<label>Inspect balance<select id="node"><option value="0">Block 1</option><option value="1" selected>Block 2</option><option value="2">Block 3</option></select></label>
+<label>Left wall (N/m) <output></output><input type="range" min=".05" max="6" step=".05" id="k0" value="2.75"></label>
+<label>Blocks 1–2 (N/m) <output></output><input type="range" min=".05" max="6" step=".05" id="k1" value="2.75"></label>
+<label>Blocks 2–3 (N/m) <output></output><input type="range" min=".05" max="6" step=".05" id="k2" value="1"></label>
+<label>Right wall (N/m) <output></output><input type="range" min=".05" max="6" step=".05" id="k3" value="1.25"></label>
+<label>Force 1 (N) <output></output><input type="range" id="f0" min="-6" max="6" step=".5" value="5"></label>
+<label>Force 2 (N) <output></output><input type="range" id="f1" min="-6" max="6" step=".5" value="2"></label>
+<label>Force 3 (N) <output></output><input type="range" id="f2" min="-6" max="6" step=".5" value="-3"></label>
+</div></div></div>
+<div class="lesson-text">
+<h2>How do we untangle three unknowns?</h2>
+<p>Restore the original system. The third block moves left even though the sum of applied forces is positive. To see why, keep the three loads and write them beside the stiffness matrix. The vertical rule separates the coefficients from the loads.</p>
+<p><strong>Gaussian elimination</strong> replaces one equation by a combination of equations that has the same solutions. The first pivot is 5.5. To remove −2.75 below it, add half of row 1 to row 2. The new middle equation is 2.375u₂ − u₃ = 4.5. Do the same to clear the entry below the second pivot.</p>
+</div>
+<p class="source">Linked experiment · Uses the current <a href="#chain">spring settings</a>. Select Next to change one row at a time. Previous restores the prior step.</p>
+<div class="lab" id="eliminate">
+  <div class="bar"><button class="expand"></button></div>
+  <div class="split"><figure>
+    <div id="augmented" class="matrices"></div><p id="partial"></p><p id="operation" aria-live="polite"></p>
+  </figure><div class="panel">
+    <strong id="stepTitle"></strong>
+    <label><input id="reverse" type="checkbox"> Reverse equation order</label>
+    <label><input id="pivot" type="checkbox" checked> Partial pivoting</label>
+    <p>Reverse the rows, turn off pivoting and try Finish. Which division would fail?</p>
+  </div></div>
+  <details><summary>Inspect the LU factors for this system</summary>
+    <div id="factors" class="matrices"></div><p id="permutation"></p>
+  </details>
+</div>
+<div class="lesson-text">
+<h3>Why exchange rows?</h3>
+<p>In reverse order the first coefficient is zero because blocks 1 and 3 share no spring. Dividing by zero would stop elimination even though the physical problem is unchanged. Partial pivoting moves the largest available absolute entry in the current column into the pivot position. It also helps avoid large multipliers from tiny pivots.</p>
+<p>After elimination, the last equation has one unknown. Solve for u₃ and work upward. This is <strong>back substitution</strong>. In the default system u ≈ (1.729, 1.640, −0.604) m. Multiply by the original K to check the loads.</p>
+<h3>What if the next test uses different loads?</h3>
+<p>Save the elimination multipliers below the diagonal in L and the triangular result in U. A permutation matrix P records row exchanges. For the original row ordering, PK = LU. To solve for another load vector, first solve the lower triangular system from top to bottom and then the upper one from bottom to top.</p>
+<p class="formula">Ld = Pf &nbsp; then &nbsp; Uu = d</p>
+<p>Change only a force in the <a href="#chain">spring rig</a>. The LU factors stay the same. Change a stiffness and the matrix must be factored again. For a dense n × n matrix, factorization takes order n³ operations. Each extra right-hand side takes order n². This chain has a further advantage. Its only nonzeros lie on three diagonals, so a specialized solver can store and process just those bands.</p>
+<h2>Could we balance one block at a time?</h2>
+<p>Begin with all displacements zero. Hold the neighboring displacements fixed and solve the middle equation for u₂. Apply the same idea at each block.</p>
+<p class="formula">u₂ ← (f₂ + k₁₂u₁ + k₂₃u₃)/(k₁₂ + k₂₃)</p>
+<p><strong>Jacobi</strong> uses a snapshot from the start of each sweep. <strong>Gauss–Seidel</strong> immediately uses each freshly calculated displacement as it moves left to right. Before pressing Play, predict which method will reduce the force imbalance faster.</p>
+</div>
+<p class="source">Same spring model · Both methods start at zero. Each plotted point follows one complete sweep, with the initial imbalance at sweep zero.</p>
+<div class="lab" id="sweeps"><div class="bar"><button class="expand"></button></div>
+<div class="split"><figure><svg id="trend" viewBox="0 0 590 315" role="img" aria-label="Log residual norm over sweeps for Jacobi and Gauss–Seidel"></svg>
+<figcaption>Teal is Jacobi. Orange is Gauss–Seidel. Each horizontal interval between grid lines on the vertical scale represents a factor of 1,000. Values below 10⁻¹⁶ N appear at the floor.</figcaption></figure>
+<div class="panel"><strong id="sweepNumber"></strong><p>Jacobi</p><strong id="jacobi"></strong><p>Gauss–Seidel</p><strong id="seidel"></strong><p>Displacements in metres, followed by residual norm in newtons.</p></div></div></div>
+<div class="lesson-text">
+<section id="what-if"><h2>What if the walls barely hold the chain?</h2>
+<p>The residual r = f − Ku is the load left unbalanced by a trial displacement. Its Euclidean norm is √(r₁² + r₂² + r₃²). Try Finish with the original springs. Then <a href="#chain">soften the wall springs</a> and repeat. Both methods can take many more sweeps to move the chain as a whole.</p>
+<p>Add the same displacement c to every block. The two internal springs feel no change. Only the walls respond. With both wall springs at 0.05 N/m, moving the entire chain one metre changes the load vector by just (0.05, 0, 0.05) N. A small force residual can coexist with a substantial position error.</p>
+<p>Remove both wall springs entirely in thought. The vector (1, 1, 1) now maps to zero. If the applied forces sum to zero, infinitely many translated configurations satisfy equilibrium. If the sum is nonzero, no static solution exists. With positive wall springs and connected blocks the solution is unique.</p>
+</section>
+<section id="evaluate"><h2>Would the structure balance?</h2>
+<p>Check the local residuals and a separate global balance. The walls exert −kL u₁ and −kR u₃ on the chain. The internal spring forces cancel in pairs, so wall reactions plus applied forces should sum to zero. A global check alone can miss two equal and opposite local errors.</p>
+<p>So far the loads were known. Now cover the middle force gauge and read the three positions instead. What if they disagree about the missing force?</p>
+<a href="least-squares.html">What force produced these readings? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>All stiffnesses, forces and load cases are illustrative. The diagrams assume static balance, one translational degree of freedom per slider and fixed wall displacements. See <a href="https://vtechworks.lib.vt.edu/bitstream/handle/10919/102306/Ch15_Direct_Stiffness_Method.pdf" target="_blank" rel="noopener noreferrer">Virginia Tech, Direct stiffness method, chapter 15</a> for assembly.</p>
+<p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/lu/" target="_blank" rel="noopener noreferrer">LU factorization</a>, <a href="https://fncbook.com/pivoting/" target="_blank" rel="noopener noreferrer">row pivoting</a> and <a href="https://fncbook.com/condition-number/" target="_blank" rel="noopener noreferrer">conditioning of linear systems</a>.</p>
+<p>Barrett et al., <a href="https://netlib.org/templates/templates.html" target="_blank" rel="noopener noreferrer">Templates for the Solution of Linear Systems</a>, stationary iterative methods.</p>
+</section><a data-back href="./#linear-algebra">← Back to the chapter</a></div>
+</main><script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/linear.js"></script></body></html>

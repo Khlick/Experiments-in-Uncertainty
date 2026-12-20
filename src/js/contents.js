@@ -91,8 +91,14 @@ export const parts = [
     title: 'Computation',
     question: 'How do we calculate an answer and judge its accuracy?',
     chapters: [
-      planned('programming','Scientific computing and numerical error',
-        'How can we tell whether a surprising measurement comes from the sensor or the calculation?'),
+      {
+        id:'programming', title:'Scientific computing and numerical error',
+        question:'How can we tell whether a surprising measurement comes from the sensor or the calculation?',
+        lessons:[
+          {title:'How much energy passed the rotor?',href:'computing.html'},
+          {title:'Where did the last digit go?',href:'precision.html'}
+        ]
+      },
       {
         id:'approximation', title:'Interpolation and numerical calculus',
         question:'How much of a robot’s motion can we recover from a few position readings?',
@@ -102,8 +108,14 @@ export const parts = [
           {title:'How far did it travel?',href:'integration.html'}
         ]
       },
-      planned('linear-algebra','Numerical linear algebra and least squares',
-        'How do we estimate the loads on a spring system when the measurements disagree?'),
+      {
+        id:'linear-algebra',title:'Numerical linear algebra and least squares',
+        question:'How do we estimate the loads on a spring system when the measurements disagree?',
+        lessons:[
+          {title:'Where will the springs settle?',href:'linear-algebra.html'},
+          {title:'What force produced these readings?',href:'least-squares.html'}
+        ]
+      },
       {
         id:'roots', title:'Iteration and nonlinear equations',
         question:'Why can two starting points lead to different roots, a cycle or no solution?',
@@ -114,10 +126,22 @@ export const parts = [
         question:'How does the lightest feasible beam change as we tighten the limit on deflection?',
         lessons:[{title:'How light can we make a beam?',href:'optimization.html'}]
       },
-      planned('ode','Numerical methods for differential equations',
-        'How finely must we divide space and time to predict the cooling of a metal plate?'),
-      planned('simulation','Monte Carlo methods',
-        'How do we judge the accuracy of an estimate when successive simulations are correlated?')
+      {
+        id:'ode', title:'Numerical differential equations',
+        question:'How finely must we divide space and time to predict the cooling of a metal plate?',
+        lessons:[
+          {title:'Can a cooling part get hotter?',href:'cooling.html'},
+          {title:'How fast does the center cool?',href:'diffusion.html'}
+        ]
+      },
+      {
+        id:'simulation', title:'Monte Carlo methods',
+        question:'How much can we learn from a simulation when successive samples depend on each other?',
+        lessons:[
+          {title:'What if the clock is uncertain?',href:'monte-carlo.html'},
+          {title:'How much information is in a chain?',href:'mcmc.html'}
+        ]
+      }
     ]
   }
 ];

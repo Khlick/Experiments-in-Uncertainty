@@ -27,7 +27,10 @@ const web=playback('explore',i=>{
     +'<clipPath id="webBox"><rect x="78" y="48" width="506" height="252"/></clipPath><g clip-path="url(#webBox)">'
     +path(grid(0,6,180).map(t=>[x(t),y(map(t))]),teal)+path(pts,orange)+dot(...pts.at(-1),5,orange)+'</g>'
     +dot(x(turn),y(turn),5,teal);
-  const t=orbit[i];
+  const t=orbit[i],prior=orbit[i-1];
+  get('webGuide').textContent=i===0?'Start on the horizontal axis. Choose Next to read the teal curve.':
+    'From '+fmt(prior)+' s, '+(get('reflect').checked?'reflect across the turning time':'add λ × velocity = '+fmt(number('gain'))+' × ('+fmt(velocity(prior))+')')+
+    ' to get '+fmt(t)+' s. '+(t<0||t>6?'This leaves the plotted trip.':'The horizontal segment carries this value to the diagonal.');
   summary('webResults',[['Update',i],['Time (s)',fmt(t)],['Velocity (m/s)',fmt(velocity(t))],
     ['Behavior',t<0||t>6?'Left the trip':Math.abs(t-turn)<1e-6?'Near the turn':i>=2 && Math.abs(t-orbit[i-2])<1e-12?'Repeating':'Iterating']]);
 });
@@ -84,24 +87,32 @@ function geometry(r){
     shape+=line(x(u),y(c.m*(u-r.x)),x(v),y(c.m*(v-r.x)),orange)+seg(c.x,c.y,orange);
     if(c.old!=null) shape+=seg(c.old,f(c.old)[0],orange);
   }else if(method==='secant') shape+=seg(r.a,f(r.a)[0],teal);
-  let curve='';
-  for(let j=1;j<data.length;j++){
-    const [a,u]=data[j-1],[b,v]=data[j];
-    if(Number.isFinite(u)&&Number.isFinite(v)) curve+=line(x(a),y(u),x(b),y(v),teal);
+  let curve='',pen='M';
+  for(const [t,value] of data){
+    if(!Number.isFinite(value)){pen='M';continue;}
+    curve+=pen+x(t)+' '+y(value);
+    pen='L';
   }
+  curve='<path d="'+curve+'" stroke="'+teal+'" fill="none"/>';
   get('construction').innerHTML=ink+'<clipPath id="viewport"><rect x="77" y="47" width="508" height="254"/></clipPath><g clip-path="url(#viewport)"><g stroke-width="2">'+curve+'</g>'+shape+seg(r.x,r.y,orange)+dot(x(r.x),y(0),5,orange)+'</g>';
 }
 const solver=playback('solver',i=>{
   const r=run.rows[i];
   get('state').textContent=i===run.rows.length-1||!r?run.status:'Iteration '+i+' · '+(i?'in progress':'initial estimate');
   if(!r){
-    for(const id of ['construction','progressPlot','steps','results','update']) get(id).textContent='';
+    for(const id of ['construction','progressPlot','steps','results','update','rootGuide']) get(id).textContent='';
     return;
   }
   geometry(r);history(run.rows,i);
   const c=r.construction;
   get('update').textContent=method==='bisect'?'('+fmt(r.a)+' + '+fmt(r.b)+') / 2 = '+fmt(r.x):
     c?fmt(c.x)+' − ('+fmt(c.y)+') / ('+fmt(c.m)+') = '+fmt(r.x):'Start at '+fmt(r.x)+'. Step once to draw the line.';
+  const next=run.rows[i+1];
+  get('rootGuide').textContent=(method==='bisect'?
+    'The orange point tests the midpoint. '+(next?'Keep the '+(next.a===r.a?'left':'right')+' half because the endpoint signs differ there.':''):
+    c?'The '+(method==='secant'?'line through two guesses':'tangent at the last guess')+' crosses the axis at the new x. The vertical gap to teal is the remaining error in f. ':
+    'The orange gap shows how far f(x) is from zero. ')+
+    (!next?'Stop here. Compare the residual with the tolerance below.':'');
   summary('results',[['Iteration',i],['Estimate',fmt(r.x)],['|f(x)|',fmt(Math.abs(r.y))],
     [method==='bisect'?'Half-width':'|Step|',fmt(r.width??r.dx)]]);
 });

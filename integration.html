@@ -49,8 +49,8 @@
 <p>The model reaches 320/27 m and returns. Its distance is 640/27 m, about 23.70 m. Compare with that benchmark after finishing the sum. Use absolute error because a relative error for zero displacement would divide by zero.</p>
 <p>Choose rates from positions and increase the noise. The experiment now uses the <a href="differentiation.html#math">centered estimate</a> with one-sided endpoints. More panels can improve the area calculation while the rate estimates get worse. Which part of your procedure would you change first?</p>
 <p>Return to the <a href="interpolation.html#explore">position record</a> and move one reading. Follow that change through the velocity and distance estimates. Where does its influence stop?</p>
-<p>We used the known turnaround time to check the distance. Suppose all we knew was the velocity equation. How could we locate its zero one guess at a time?</p>
-<a href="roots.html">When does the robot turn around? →</a></section></div>
+<p>We tracked one position through time. What if three positions have to be determined together? Connect three sliding blocks with springs. Moving one block changes the forces on its neighbors.</p>
+<a href="linear-algebra.html">Where will the springs settle? →</a></section></div>
 <div class="lesson-text"><section id="sources"><h2>Data and references</h2>
 <p>Constructed trajectory · Position in metres is s(t) = t(6 − t)(1 + t/10) for 0 ≤ t ≤ 6 seconds. The readings are synthetic. Uneven timing shifts interior times by up to 30% of one regular step. The noise control scales repeatable, bounded offsets by reading index. Manual edits replace individual values.</p>
 <p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/integration/" target="_blank" rel="noopener noreferrer">Numerical integration</a> · <a href="https://dlmf.nist.gov/3.5" target="_blank" rel="noopener noreferrer">NIST Digital Library of Mathematical Functions · Quadrature</a></p>

@@ -1,3 +1,4 @@
+import {playback} from './playback.js';
 import './expand.js';
 import {record,position,velocity,interpolate,slope,panels,distance,eligible,noise} from './calculus.js';
 import {line,path,label,dot,grid,teal,orange} from './plot.js';
@@ -73,7 +74,7 @@ function derivative(){
   const truth=trace(position);
   const g=graph('plot',[0,6],truth.concat(p,d).map(r=>r[1]),'Position (m)');
   const local=d.filter(r=>r[0]>=a && r[0]<=b);
-  g.paint(g.curve(truth,'currentColor')+dots(d,g)+g.curve(p).replace('<polyline','<polyline class="activeSlope" pathLength="1"')
+  g.paint(g.curve(truth,'currentColor')+dots(d,g)+g.curve(p)
     +local.map(([u,w])=>dot(g.x(u),g.y(w),7,teal)).join('')+dot(g.x(t),g.y(v),4,orange));
   el('focusOut').value=fmt(t)+' s';
   el('used').textContent=(!i?'Forward at first reading':i===d.length-1?'Backward at last reading':el('method').selectedOptions[0].text)+' · '+fmt(a)+' to '+fmt(b)+' s';
@@ -116,7 +117,7 @@ function integrate(){
     if(i>=current) return;
     const c=curves[i],color=i===current-1?orange:teal;
     const points=[[a,0],...c,[b,0]].map(([t,v])=>[g.x(t),g.y(v)]);
-    ink+='<polygon class="'+(i===current-1?'activePanel':'')+'" points="'+points.join(' ')+'" fill="'+color+'" fill-opacity=".22" stroke="'+color+'"/>';
+    ink+='<polygon points="'+points.join(' ')+'" fill="'+color+'" fill-opacity=".22" stroke="'+color+'"/>';
   });
   g.paint(ink+g.curve(truth,'currentColor')+dots(d,g));
   const sum=blocks.slice(0,current).reduce((s,v)=>s+v.area,0),last=blocks[current-1];
@@ -168,6 +169,20 @@ el('method').onchange=()=>{
 };
 if(page==='position'){
   const plot=el('plot');
+  const scan=playback('explore',i=>{
+    el('probe').value=i/100;
+    positionPlot();
+  },320,25);
+  function align(){
+    scan(600,Math.round(num('probe')*100));
+  }
+  el('probe').oninput=align;
+  for(const id of ['reset','add']) el(id).addEventListener('click',align);
+  el('explore').addEventListener('input',e=>{
+    if(['count','uneven','noise','height','sample','method'].includes(e.target.id)) align();
+  });
+  plot.addEventListener('pointerdown',align);
+  align();
   const coords=e=>{
     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());
     return [p.x,p.y];
@@ -201,7 +216,7 @@ if(page==='position'){
   plot.onlostpointercapture=()=>{drag=null;draw();};
   el('add').onclick=()=>add(num('probe'),position(num('probe')));
   el('height').oninput=()=>edit(num('sample')-1,state.data[num('sample')-1][0],num('height'));
-  for(const id of ['probe','truth','sample']) el(id).oninput=draw;
+  el('truth').oninput=draw;
   el('degree').oninput=el('cluster').onchange=runge;
   runge();
 }else{

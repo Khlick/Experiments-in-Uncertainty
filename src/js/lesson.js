@@ -25,3 +25,5 @@ const moved = {
 };
 const destination = moved[location.pathname.split('/').pop()]?.[location.hash.slice(1)];
 if (typeof destination==='string') location.replace(destination);
+
+if(document.querySelector('main.motion')) import('./step-motion.js').then(m=>m.enableMotion());

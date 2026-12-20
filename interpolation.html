@@ -25,8 +25,9 @@
 <section class="predict"><h2>What would you expect?</h2><p>A robot rolls away from a wall and comes back. Its sensor logs the distance to the wall once a second. The largest reading comes at three seconds. Did the robot turn around exactly then? Before revealing its path, estimate its position at 3.5 seconds.</p></section>
 <div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
 <p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
+<p>Play moves the check time along the fitted curve in quarter-second steps. Restart returns to the start of the trip. Reset record restores the original readings.</p>
 <div class="lab" id="explore" data-page="position">
-<div class="bar"><h3>Reconstruct the trip</h3><button id="reset">Reset record</button><button class="expand"></button></div>
+<div class="bar"><button id="reset">Reset record</button><button class="expand"></button></div>
 <div class="bar"><label>Readings <output id="countOut"></output><input type="range" id="count" min="3" max="31" value="7" step="1"></label><label>Noise bound <output id="noiseOut"></output><input type="range" id="noise" min="0" max="0.5" value="0" step="0.01"></label><label><input type="checkbox" id="uneven"> Uneven timing</label></div>
 <div class="split"><figure><svg id="plot" viewBox="0 0 630 336" role="img" aria-label="What happened between measurements?"></svg><figcaption>Orange points are readings. Teal shows the interpolant and the chosen time. Drag a point or click an empty spot to add a reading. The dashed path appears when you reveal the model.</figcaption></figure>
 <div class="panel"><label class="wide">Method<select id="method"><option value="linear">Piecewise linear</option><option value="poly">Polynomial · Newton form</option><option value="spline">Natural cubic spline</option><option value="pchip">Shape-preserving · PCHIP</option></select></label>

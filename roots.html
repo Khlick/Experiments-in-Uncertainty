@@ -45,7 +45,7 @@
         <p>Try gains of 0.25, 0.50 and 0.85. Restart shows the initial guess. The trace stops after 30 updates, near the turn or outside the trip.</p>
       </div>
     </div>
-    <div class="results" id="webResults" aria-live="polite"></div>
+    <p class="stepGuide" id="webGuide"></p><div class="results" id="webResults" aria-live="polite"></div>
   </div>
   <div class="lesson-text">
     <h2>Will the next guess be closer?</h2>
@@ -63,7 +63,7 @@
     <div class="split">
       <figure><svg id="construction" viewBox="0 0 620 345" role="img" aria-label="Function and construction of the current root estimate"></svg>
         <figcaption>Horizontal axis · x. Teal shows f(x). Orange marks the estimate on the axis and the function value above or below it. The view rescales with the construction.</figcaption>
-        <p id="update"></p>
+        <p id="update"></p><p id="rootGuide"></p>
       </figure>
       <div class="panel">
         <label>Example<select id="example"></select></label>

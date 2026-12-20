@@ -26,15 +26,12 @@
  .motion .results {font-size:.8em}
 }
 
-@media(prefers-reduced-motion:no-preference){
- .motion .activeSlope {stroke-dasharray:1;animation:drawSlope .18s ease-out}
- .motion .activePanel {animation:fillPanel .18s ease-out}
- @keyframes drawSlope {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
- @keyframes fillPanel {from{opacity:.15}to{opacity:1}}
-}
+.motion .lab polygon {transform-box:fill-box}
 @media(max-width:650px){
  .motion .bar:first-child {gap:.4em}
  .motion .bar:first-child label {order:2}
  .motion .bar:first-child .expand {order:3}
  .motion .split svg text {font-size:20px}
 }
+
+.motion .stepGuide {border-top:1px solid var(--grid);padding:.85em 1.3em;font-size:.92em}

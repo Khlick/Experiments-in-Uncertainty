@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markov chain Monte Carlo · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/monte.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion monte">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How much information is in a chain?</h1>
+<section class="predict"><h2>What would you expect?</h2>
+<p>Two simulations each save 10,000 numbers. One moves freely through the likely values. The other spends hundreds of steps near its starting point. Would you trust their averages equally?</p></section>
+<div class="lesson-links"><a href="#math">The target</a><a href="#explore">Walk the posterior</a><a href="#what-if">Dependence</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="math"><h2>Return to the maize experiment</h2>
+<p>In <a href="bayes.html#maize">Darwin’s 15 early maize pairs</a>, the crossed plant was taller in 13 pairs. Let p be the probability of that outcome in another pair under the same conditions. Assume independent pairs with common p and a uniform prior. The posterior density is proportional to</p>
+<p class="formula">π(p) ∝ p¹³(1 − p)², &nbsp; 0 &lt; p &lt; 1.</p>
+<p>We know the exact answer here. This is a Beta(14, 3) distribution with mean 14/17 ≈ 0.8235. That makes it a useful test before we tackle a posterior whose normalizing integral is hard to compute.</p>
+<p><strong>Markov chain Monte Carlo (MCMC)</strong> generates dependent samples. The current value determines the distribution of the next one. A well-designed chain spends time in different regions in proportion to their target probability once it reaches equilibrium.</p></section>
+<section id="explore"><h2>Decide whether to move</h2>
+<p>Choose Next. From the orange point p, propose a new value y uniformly within one jump radius on either side. The gray marker shows the proposal, pinned to the nearest edge if it falls outside the interval. Reject outside proposals. Inside the interval, compute</p>
+<p class="formula">A = min(1, π(y) / π(p)).</p>
+<p>Move uphill in density every time. Downhill, accept if a fresh uniform draw between 0 and 1 is smaller than A. A rejected move <strong>records p again</strong>. Deleting repeats would change the time spent in each region.</p>
+<p>Data · Simulated random walks targeting the posterior from <a href="#sources">Darwin’s observed height comparisons</a>. Changing the starting point or jump radius generates a new run. Restart replays it. Warm-up excludes an initial segment from the estimates without rerunning the chain.</p></section></div>
+<div class="lab" id="chain" data-experiment>
+<div class="bar"><button data-add="100">+100</button><button data-add="1000">+1,000</button><button data-new>New run</button><button class="expand"></button></div>
+<div class="bar inputs"><label>Start p <input id="start" type="range" min=".01" max=".99" step=".01" value=".4"><output id="startOut"></output></label>
+<label>Jump radius <input id="width" type="range" min=".005" max="1" step=".005" value=".15"><output id="widthOut"></output></label>
+<label>Warm-up <input id="warm" type="range" min="0" max="1000" step="25" value="0"><output id="warmOut">0</output></label></div>
+<div class="charts">
+<figure><svg id="chainPlot" viewBox="0 0 430 286" role="img" aria-label="Teal is the exact density. Orange bars show the density of retained values. The orange dot marks the state after the decision."></svg><figcaption>Teal is the exact density. Orange bars show the density of retained values. The orange dot marks the state after the decision.</figcaption></figure>
+<figure><svg id="chainHistory" viewBox="0 0 430 286" role="img" aria-label="The trace shows up to 100 recent moves, including repeats. The dashed line is the exact posterior mean."></svg><figcaption>The trace shows up to 100 recent moves, including repeats. The dashed line is the exact posterior mean.</figcaption></figure>
+</div><div class="readout" id="chainNote"></div><div class="results" id="chainStats"></div>
+<div class="autocorrelation"><svg id="lags" viewBox="0 0 630 155" role="img" aria-label="Sample autocorrelation of retained states at lags zero through thirty"></svg><p id="batch"></p></div>
+</div>
+<div class="lesson-text"><h2>Why does that rule work?</h2>
+<p>The proposal is symmetric. A jump from p to y is as likely to be proposed as the reverse jump. At equilibrium the probability flow in either direction has the same density, the proposal density times the smaller of π(p) and π(y). This is <strong>detailed balance</strong>. It leaves the target distribution unchanged. It does not tell us how quickly a particular run reaches it.</p>
+<p>The full Metropolis–Hastings rule also works for asymmetric proposals q. The ratio of proposal densities corrects for a move being easier to propose in one direction. The unknown normalizing constant of π cancels.</p>
+<p class="formula">A = min(1, π(y) q(p | y) / [π(p) q(y | p)])</p>
+<section id="what-if"><h2>What if almost every proposal succeeds?</h2>
+<p>Start at 0.4 with a jump radius of 0.005 and add 1,000 moves. The chain can accept nearly every proposal and still travel slowly. Repeat with a radius of 1. Many proposals now miss the interval or land at low density. Try 0.15. Compare the trace, histogram and mean across fresh runs.</p>
+<p>The <strong>autocorrelation plot</strong> measures how closely retained values resemble others k steps later. At lag zero, a varying series correlates perfectly with itself. High positive bars over many lags suggest that each new value adds little independent information about the mean.</p>
+<p>For a stationary, sufficiently well-behaved chain, the <strong>effective sample size</strong> for the mean is approximately n / (1 + 2 Σ ρₖ), summing correlations over positive lags. The displayed bars stop at 30. Simply cutting off the sum there could miss longer dependence.</p>
+<h2>Estimate uncertainty with batches</h2>
+<p>Group the n retained values into consecutive batches of length b = ⌊√n⌋. If the batches are long enough to be roughly independent, the variance of their means, s²<sub>B</sub>, estimates the variability of an average over b steps.</p>
+<p class="formula">Monte Carlo SE ≈ √(b s²<sub>B</sub> / n) <br> ESS ≈ n s² / (b s²<sub>B</sub>)</p>
+<p>Here s² is the variance of the retained states. We use complete batches for the batch variance and all retained values for the mean. These estimates need variation and at least 16 full batches in this display. Slowly mixing chains can make the reported error much too small. A large ESS cannot establish convergence.</p></section>
+<section id="evaluate"><h2>How good is our answer?</h2>
+<p>Run from 0.1 and 0.95. Compare the retained means with 14/17, then change warm-up. Removing the early climb can reduce starting bias but cannot rescue a chain that has barely explored the target. For an unknown target, compare multiple chains, inspect their traces and use diagnostics such as rank-normalized R̂ and effective sample sizes for quantities of interest.</p>
+<p>More steps can reduce uncertainty in our calculation of the posterior mean. They cannot narrow the exact posterior or resolve dependence among plants sharing a pot. That takes better information about the experiment.</p></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Charles Darwin (1876), <a href="https://www.gutenberg.org/files/4346/4346-h/4346-h.htm" target="_blank" rel="noopener noreferrer">The Effects of Cross and Self Fertilisation in the Vegetable Kingdom</a>, chapter VI, Table 6/97. The simulation uses the first paired heights and the illustrative independence model from Bayesian inference.</p>
+<p>Antti Honkela, <a href="https://www.cs.helsinki.fi/u/ahonkela/teaching/compstats1/book/markov-chain-monte-carlo-basics.html" target="_blank" rel="noopener noreferrer">Markov chain Monte Carlo basics</a> · Flegal and Jones, <a href="https://arxiv.org/abs/0811.1729" target="_blank" rel="noopener noreferrer">Batch means and spectral variance estimators</a> · Stan Reference Manual, <a href="https://mc-stan.org/docs/reference-manual/analysis.html" target="_blank" rel="noopener noreferrer">Posterior analysis</a>.</p>
+</section><a data-back href="./#simulation">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/monte.js"></script>
+</body></html>

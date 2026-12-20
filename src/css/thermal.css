@@ -1,0 +1,15 @@
+.thermal .split svg {max-height:48vh}
+.thermal .panel label {min-width:0}
+.thermal .panel select {display:block;width:100%;margin-top:.5em}
+.thermal .panel output {float:none;display:block}
+.thermal .panel p {font-size:.92em}
+.thermal .readout {padding:.8em 1.3em;border-top:1px solid var(--grid);font-size:.9em}
+.thermal .formula {font-family:Georgia,serif;text-align:center;padding:.7em;background:var(--panel);border-left:3px solid var(--teal)}
+.thermal .views {grid-template-columns:1fr 1fr}
+@media(max-width:760px){.thermal .views {grid-template-columns:1fr}}
+@media(max-width:460px){.thermal .split svg text {font-size:17px}.thermal .panel {gap:.8em}}
+
+.thermalPlots {display:grid;grid-template-columns:35% 65%;align-items:center} @media(max-width:1050px){.thermalPlots{grid-template-columns:1fr}.thermalPlots #field{max-height:220px}}
+
+.thermal .readout div {margin-top:.35em;font-variant-numeric:tabular-nums}
+.thermal .readout strong {color:var(--teal)}

@@ -1,0 +1,26 @@
+/* Static engineering plates use the same inks as the design lab. */
+.drawing {width:100%;max-width:1060px;margin:1.8em auto 2.5em;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.sheetTitle {display:flex;justify-content:space-between;align-items:center;padding:.8em 1.25em;border-bottom:1px solid var(--line);font:600 .82em Consolas,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);background:var(--panel)}
+.views {display:grid;grid-template-columns:54fr 35fr;align-items:center;background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px),linear-gradient(var(--rule) 1px,transparent 1px);--rule:color-mix(in srgb,var(--grid) 32%,transparent);background-size:20px 20px}
+.compareViews {grid-template-columns:52fr 40fr}
+.views svg+svg {border-left:1px solid var(--line)}
+.views text {font:17px Consolas,monospace}
+.views .viewName,.views .note {font-size:14px;letter-spacing:.06em;fill:var(--muted)}
+.views .viewName {fill:var(--teal);font-weight:700}
+.views .load {fill:var(--orange);font-weight:bold}
+.views .heavy,.views .fine,.views .dimension,.views .centerline,.views .cut,.views .bent,.views .boundary,.views .areaCurve,.views .gridline {fill:none;stroke:currentColor;stroke-width:1.8}
+.views .fine,.views .dimension,.views .centerline {stroke:var(--muted);stroke-width:1}
+.views .dimension {marker-start:url(#dimArrow);marker-end:url(#dimArrow)}
+.views .centerline {stroke-dasharray:14 4 2 4}
+.views .cut {stroke-dasharray:8 5}
+.views .part {fill:color-mix(in srgb,var(--teal) 10%,var(--paper));stroke:var(--teal);stroke-width:2}
+.views .bent,.views .areaCurve {stroke:var(--orange);stroke-width:2.5}
+.views .areaCurve {stroke-dasharray:6 4}
+.views .boundary {stroke:var(--teal);stroke-width:2.8}
+.views .gridline {stroke:var(--grid);stroke-width:1}
+.drawing figcaption {border-top:1px solid var(--line);padding:1em 1.25em;font-size:.86em}
+@media(max-width:760px){
+ .views {grid-template-columns:1fr}
+ .views svg+svg {border-left:0;border-top:1px solid var(--line);max-height:390px}
+ .sheetTitle {font-size:.7em;letter-spacing:.03em}
+}

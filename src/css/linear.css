@@ -1,0 +1,23 @@
+.algebra .matrices {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7em;margin:1.3em 0;font-family:Consolas,monospace}
+.matrix {border-collapse:collapse;border-inline:2px solid currentColor;font: .95em/1.6 Consolas,monospace}
+.matrix td {padding:.28em .56em;text-align:right}
+.activeRow {color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+#augmented td:last-child {border-left:1px solid var(--line);color:var(--orange)}
+.algebra .bar strong {font-weight:500;color:var(--teal)}
+.algebra .panel label {min-width:0}
+.algebra .panel label input[type=number] {display:block;width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--grid);font:inherit;padding:.35em}
+.algebra .lab details {border-top:1px solid var(--grid);padding:1em;font-size:.9em}
+.algebra .split figure {min-width:0}
+.algebra #scatter {cursor:crosshair}
+#operation,#partial,.algebra #balance {text-align:center;overflow-wrap:anywhere}
+#jacobi,#seidel {overflow-wrap:anywhere}
+#chain .panel {gap:.48em}
+#jacobi {color:var(--teal)}
+#seidel {color:var(--orange)}
+.algebra .views text {font-size:16px}
+.algebra .views .viewName {font-size:14px}
+@media(max-width:750px){
+ .algebra .matrices {font-size:clamp(10px,3vw,14px);gap:.4em}
+ .algebra .matrix td {padding:.4em}
+ #factors {display:grid;justify-items:center}
+}

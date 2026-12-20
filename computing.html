@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientific computing · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/computing.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion compute">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>How much energy passed the rotor?</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>A wind sensor reports a speed every second for one minute. Your file has 61 rows of numbers. A colleague insists there should be 60. Before deleting a row, what would you look at?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Wind record</a><a href="#math">Arrays and loops</a><a href="#what-if">Debugging</a><a href="#cards">State and cycles</a><a href="#evaluate">Evaluate</a><a href="#controller">Heat controller</a></div>
+  <div class="lesson-text">
+    <h2>Read the record before writing the loop</h2>
+    <p>The first time stamp is 0 s. The last is 60 s. Both matter. Two neighboring readings enclose one interval, so 61 readings give us 60 intervals. Each row of the <a href="src/data/wind_timeseries.csv">CSV file</a> holds a time t in seconds and a wind speed v in metres per second.</p>
+    <p>The power available in wind passing through an area A is ½ρAv³, where ρ is air density. Here ρ = 1.225 kg/m³ and A = 2 m². At 6 m/s the available power is 264.6 watts. A real turbine extracts only a fraction of that power.</p>
+    <p>Take one step at a time. The highlighted row closes the current interval. Watch the shaded area accumulate as the program adds each contribution to the energy total.</p>
+  </div>
+  <p class="source">Constructed wind record · <a href="#sources">61 one-second samples</a> from a smooth gust. The reported energy is for the wind crossing the area.</p>
+  <div class="lab" id="explore">
+    <div class="bar"><button class="expand"></button></div>
+    <div class="split"><figure>
+      <svg id="power" viewBox="0 0 610 316" role="img" aria-label="Available wind power over time and accumulated trapezoids"></svg>
+      <table><thead><tr><th>Row</th><th>t (s)</th><th>v (m/s)</th><th>P (W)</th><th>Pass?</th></tr></thead><tbody id="records"></tbody></table>
+      <figcaption>Orange marks the current reading. Teal dots pass the speed threshold within the slice. The table follows the loop. Pass uses the unrounded speeds.</figcaption>
+    </figure><div class="panel">
+      <label>First row <output id="fromOut"></output><input type="range" id="from" min="1" max="60" value="1"></label>
+      <label>Last row <output id="toOut"></output><input type="range" id="to" min="2" max="61" value="61"></label>
+      <label>Threshold <output id="thresholdOut"></output><input type="range" id="threshold" min="6" max="8" step=".1" value="7.5"></label>
+      <p id="maskResult"></p>
+      <label>Loop version<select id="bug"><option value="none">Use both endpoints</option><option value="skip">Stop one row early</option><option value="repeat">Read left endpoint twice</option></select></label>
+      <label>Trace <output id="cursorOut"></output><input type="range" id="cursor" min="0" max="60" value="1"></label>
+    </div></div>
+    <div id="trace"></div><div class="results" id="windResults" aria-live="polite"></div>
+  </div>
+  <div class="lesson-text">
+    <section id="math"><h2>Which numbers belong together?</h2>
+      <p>A table keeps named columns together. Each numeric column is a one-dimensional <strong>array</strong> with an ordered entry for each time. The row number is an index. We count rows from one here, so row 12 describes second 11. A language that counts from zero would use index 11 for the same reading.</p>
+      <p>Set the first row to 11 and the last to 21. This contiguous <strong>slice</strong> contains eleven readings and spans ten seconds. A <strong>logical mask</strong> asks a yes-or-no question of each entry. For example, v ≥ 7.5 selects the faster readings. The mask highlights them without changing the time integral. Removing slow readings and joining the gaps would change the experiment.</p>
+      <h3>One calculation, two ways to organize it</h3>
+      <p>Compute each power independently by applying the same function to every speed. This is an elementwise operation. For energy we also need adjacent pairs. Approximate each interval’s energy by its average endpoint power times the elapsed time. A watt times a second is a joule.</p>
+      <pre class="code">function availablePower(speed)
+    return 0.5 × density × area × speed³
+
+power ← apply availablePower to each speed
+energy ← 0
+for i from first + 1 through last
+    dt ← time[i] − time[i − 1]
+    if dt ≤ 0 then stop and check the times
+    meanPower ← (power[i − 1] + power[i]) / 2
+    energy ← energy + meanPower × dt</pre>
+      <p>This is pseudocode. A script can read the file, check units and draw the plot. Keeping the conversion and accumulation in separate functions lets us test each with a few known inputs. The same sum can also be written as an array of interval widths multiplied element by element by an array of mean powers, then added up.</p>
+    </section>
+    <section id="what-if"><h2>What if the wrong loop gets the right answer?</h2>
+      <p>Select rows 1 through 61 and finish. The reference loop gives 28,876.22 J. Stop one row early and the last 271.65 J disappear. Now read the left endpoint twice. Why does this mistake survive a check of the final total?</p>
+      <details><summary>Find a test that exposes the error</summary>
+        <p>With equal spacing Δt, subtract the trapezoid sum from the left-endpoint sum. The interior terms cancel, leaving Δt(P₁ − Pₙ)/2. Here the first and last speeds match. Set the last row to 31 and finish again. The rising half of the record exposes the error because the endpoint powers now differ.</p>
+        <p>Try a two-row slice to check one iteration by hand. Then test a constant speed. A test can confirm one property of a program while missing another. The reference checks the specified trapezoid algorithm, not whether straight segments describe the true wind.</p>
+      </details>
+    </section>
+    <h2>What if we don’t know when to stop?</h2>
+    <p>The wind loop has a known number of intervals. Other algorithms run <em>while</em> a condition holds. A deck of cards makes the problem visible. Each move follows a fixed rule. Can you tell whether the process will ever finish?</p>
+    <p>Deal one card onto each of four piles. If all four top ranks agree, discard them. Otherwise move matching tops onto the leftmost pile of that rank. Resolve every forced move before dealing again. When the deck runs out, collect piles from left to right, bottom card first, without shuffling.</p>
+  </div>
+  <p class="source">Perpetual solitaire · Deterministic demonstration with four suits per rank. Small decks use A, 2 and 3. The full deck uses all 13 ranks.</p>
+  <div class="lab" id="cards">
+    <div class="bar"><button class="expand"></button></div>
+    <div class="split"><figure>
+      <div class="cardTable"><div class="dealRow"><div><small>Next deal</small><div id="stock"></div></div>
+      <div><small>Discard</small><div id="waste"></div></div></div>
+      <div id="stacks"></div></div>
+      <figcaption>Gold outlines mark matching tops. Read the bottommost visible card as the top of each pile. Up to five cards are shown per pile. The counts include hidden cards.</figcaption>
+    </figure><div class="panel">
+      <label>Initial deal<select id="deal"><option value="3,1">12 cards · A</option><option value="3,7">12 cards · B</option><option value="13,1">52 cards · A</option><option value="13,2">52 cards · B</option></select></label>
+      <label>Move <output id="moveOut"></output><input type="range" id="move" min="0" value="1"></label>
+      <p id="action"></p><strong id="pending" aria-live="polite"></strong>
+      <p>Predict the next action before stepping. Try Finish on each small deck.</p>
+    </div></div>
+    <div class="results" id="cardResults"></div>
+    <details><summary>Compare the last five round starts</summary><div id="rounds"></div></details>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate"><h2>What must stay true after every move?</h2>
+      <p>Deck + piles + discarded must equal the original number of cards. That’s an <strong>invariant</strong>. Check it after a merge and after a discard. It catches a missing card, but it cannot detect a wrong order.</p>
+      <p>The <strong>state</strong> includes the ordered deck and the contents of every pile. At the start of a round the piles are empty. Comparing complete deck orders then is enough. Finish small deck B and inspect rounds 3 and 5. Starting from an identical state, the same rules must reproduce every subsequent move. We can stop with proof of a cycle.</p>
+      <p>Reaching the 1,000-move limit gives a different result. It means we stopped looking. It proves neither a cycle nor a win.</p>
+    </section>
+    <section id="controller"><h2>Who tells the cells when to change?</h2>
+      <p>In solitaire, the exposed cards determine the next move. On a field-programmable gate array (FPGA), a <strong>finite-state machine</strong> can decide when to copy inputs, when to calculate and when to wait. The controller remembers one of five states. A separate set of registers stores the numbers.</p>
+      <p>Start with switches 7 and 8 on. Choose <strong>Load</strong>, then <strong>Latch switches</strong>. Each on switch writes 255, each off switch writes zero. Now choose <strong>Step</strong>. Has anything changed in memory? Choose <strong>Write cells</strong> and watch the two bright cells share heat with their neighbors.</p>
+      <p class="source">Data · Simulated from the author’s Basys 3 heat bar. The lights represent 16 unsigned eight-bit values, in counts rather than degrees.</p>
+    </section>
+  </div>
+  <div class="lab" id="hardware">
+    <div class="bar"><button data-command="LOAD">Load</button><button data-command="STEP">Step</button><button id="tick" class="primary">Clock</button><button id="runBoard">Run</button><button id="resetBoard">Reset</button>
+      <label>Speed <input id="boardSpeed" type="range" min=".25" max="4" step=".25" value="1"><output id="boardRate">1×</output></label><button class="expand"></button></div>
+    <div id="modes" aria-label="Controller states"></div>
+    <p id="logic" aria-live="polite"></p>
+    <div id="registers" role="group" aria-label="Heat bar switches and stored cell values"></div>
+    <div id="registerInfo"></div><div id="cellMath"></div>
+  </div>
+  <div class="lesson-text">
+    <p>Each interior cell adds a fraction λ of <em>left − 2 × center + right</em> to its stored value. Both end cells keep their loaded values. All 14 calculations use the same old row. Updating an array in place from left to right would let a cell read its neighbor’s future.</p>
+    <p>Turn on switch 0 after loading. The stored value at the end stays put, but switches 1 and 0 now select λ. Try Run, then Pause. Reloading restores the switch pattern and preserves the counters. Reset clears the counters and memory.</p>
+    <p>The signed right shift rounds down. For a difference of −1 and λ = ⅛ the change is −1, while a difference of +1 gives zero. We will revisit the <a href="diffusion.html#explore">heat equation</a> with finer precision. First, how much information can a computer keep in a number?</p>
+    <a href="precision.html">Where did the last digit go? →</a>
+    <section id="sources"><h2>Data and references</h2>
+      <p>Khris Griffis, <a href="src/data/wind_timeseries.csv">wind time series</a>. The 61 speeds agree to rounding with v(t) = 6 + 2 sin(πt/60) for integer seconds 0 through 60. This illustrative record is used to test a calculation. The energy model excludes conversion losses and generator behavior.</p>
+      <p><a href="https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook" target="_blank" rel="noopener noreferrer">U.S. Department of Energy, Small Wind Guidebook</a> · Power in the wind and the power coefficient. See also <a href="integration.html#math">numerical integration</a> for the trapezoid rule.</p>
+      <p>Khris Griffis, <em>Basys 3 heat bar</em>. This adaptation follows the controller, switch loader, parallel cell updates and simulated time increments. It starts in IDLE after reset. Run shows one enabled update per tick and omits clock division, button conditioning and real-time catch-up bursts. Mode 11 uses the same arithmetic as 01.</p>
+      <p>Perpetual solitaire adapts the author’s four-pile demonstration. The decks use reproducible shuffles, with seeds 1 and 7 for the small decks and 1 and 2 for the full decks. The examples illustrate stopping conditions and do not estimate win probabilities.</p>
+    </section>
+    <a data-back href="./#programming">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/computing.js"></script>
+<script type="module" src="src/js/heat-board.js"></script>
+</body></html>

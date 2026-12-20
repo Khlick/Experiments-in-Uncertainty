@@ -1,0 +1,23 @@
+.monte .charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.monte .charts figure {padding:1em;width:100%;margin:0}
+.monte .charts figure+figure {border-left:1px solid var(--grid)}
+.monte .charts svg {max-height:43vh}
+.monte .charts text {font-size:14px}
+.monte figcaption {font-size:.87em;margin-top:.6em}
+.monte .readout {padding:1em 1.3em;background:var(--panel);font-size:.92em;font-variant-numeric:tabular-nums}
+.monte .readout strong {color:var(--teal)}
+.monte .formula {text-align:center;padding:.8em;background:var(--panel);font-family:Georgia,serif}
+.monte .autocorrelation {padding:1em;border-top:1px solid var(--line)}
+.monte .autocorrelation svg {max-height:160px}
+.monte .autocorrelation p {font-size:.88em}
+@media(max-width:800px){
+ .monte .charts {display:block}
+ .monte .charts figure+figure {border:0;border-top:1px solid var(--grid)}
+ .monte .charts figure {padding:.7em}
+ .monte .charts text {font-size:16px}
+}
+
+
+.monte .autocorrelation svg {max-height:205px}
+.monte #lags text {font-size:15px}
+@media(max-width:600px){.monte #lags text {font-size:21px}}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numerical error · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/computing.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion compute">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>Where did the last digit go?</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>Suppose an instrument has counted ten billion pulses. One more arrives. Could the instrument register that pulse while the running total on the computer stays exactly the same?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Stored numbers</a><a href="#math">Spacing</a><a href="#sum">Accumulation</a><a href="#what-if">Cancellation</a><a href="#evaluate">Evaluate</a></div>
+  <div class="lesson-text">
+    <h2>Read the number the computer actually stored</h2>
+    <p>We need infinitely many decimal digits to write ⅓ exactly. A computer using base two has the same problem with 0.1. Its binary expansion starts 0.000110011… and keeps repeating. A fixed number of bits forces a choice between nearby values.</p>
+    <p>Compare 0.1 with 0.125, which is exactly ⅛. Switch from single to double precision. Which value changes? A short decimal display can hide the difference.</p>
+  </div>
+  <p class="source">Numerical experiment · Actual binary32 and binary64 bit patterns. Decimal input first passes through the browser’s binary64 conversion. The stored value is displayed to 21 significant digits.</p>
+  <div class="lab" id="explore">
+    <div class="bar"><button data-value="0.1">0.1</button><button data-value="0.125">0.125</button><button data-value="-6.5">−6.5</button><button data-value="10000000001">10¹⁰ + 1</button><button class="expand"></button></div>
+    <div class="split"><figure>
+      <div id="bits"></div><strong id="stored" aria-live="polite"></strong>
+      <figcaption>Each box is one bit. Read from left to right within each group. The exponent sets the scale. The fraction fills in the digits at that scale.</figcaption>
+    </figure><div class="panel">
+      <label>Decimal input<input type="number" id="decimal" step="any" value="0.1"></label>
+      <label>Storage<select id="format"><option value="32">Single · 32 bits</option><option value="64">Double · 64 bits</option></select></label>
+    </div></div>
+    <div id="decoded"></div>
+  </div>
+  <div class="lesson-text">
+    <section id="math"><h2>The gaps grow with the number</h2>
+      <p>Try −6.5. Its magnitude is 110.1 in binary, or 1.101 × 2². The leading one in a normal number is implicit. Single precision stores 23 fraction bits, giving 24 significant binary digits. Double stores 52, giving 53.</p>
+      <p class="formula">Stored value = (−1)ˢ × (1 + fraction) × 2ᵉ</p>
+      <p>The sign bit s is one for negative values. To recover e for normal numbers, read the exponent field as an unsigned integer and subtract 127 for single or 1023 for double. At −6.5 the exponent is 2 in both formats.</p>
+      <p>For positive normal values from 2ᵉ up to the next power of two, the gap to the next larger finite value is 2ᵉ⁻²³ in single precision and 2ᵉ⁻⁵² in double. At 1 the double-precision gap is 2⁻⁵², often called machine epsilon. It is not a universal error tolerance.</p>
+      <details><summary>What happens near zero?</summary><p>An all-zero exponent field uses a leading zero instead of the implicit one and keeps the smallest normal exponent. This represents zero and subnormal values with constant absolute spacing. An all-ones exponent field is reserved for infinities and NaNs.</p></details>
+      <p>This also explains why a direct equality test can surprise us. In binary64, 0.1 + 0.2 gives 0.30000000000000004. Compare approximate results using a tolerance tied to their scale and the accuracy you need. Near zero, include an absolute tolerance.</p>
+    <p class="formula">|a − b| ≤ absolute tolerance + relative tolerance × max(|a|, |b|)</p>
+    <p>Select 10¹⁰ + 1. Near ten billion, adjacent single-precision numbers are 1,024 apart. Adding one is too small to change the stored total. Double precision still distinguishes the two integers.</p>
+    </section>
+    <h2>Can we recover the missing pulses?</h2>
+    <p>Start a counter at 2ᵉ. Add one repeatedly, then subtract the starting value. Compare that with counting the pulses in a separate small batch and adding the batch once. Predict the outcome for 64 pulses at 2²⁴ in single precision.</p>
+  </div>
+  <p class="source">Constructed counter · Each addition rounds in the selected format. The starting values are exact powers of two. All pulse counts here are exact small integers.</p>
+  <div class="lab" id="sum">
+    <div class="bar"><h3>Same additions, different order</h3><button class="expand"></button></div>
+    <div class="split"><figure><svg id="sumPlot" viewBox="0 0 595 306" role="img" aria-label="Recovered counts when adding one by one or in a batch"></svg>
+      <figcaption>Orange adds one at a time. Teal adds a batch. The vertical marker selects the starting scale. Each dot is a separate calculation.</figcaption>
+    </figure><div class="panel">
+      <label>Arithmetic<select id="width"><option value="32">Single</option><option value="64">Double</option></select></label>
+      <label>Exponent e <output id="exponentOut"></output><input type="range" min="19" max="29" id="exponent" value="24"></label>
+      <label>Pulses <output id="nOut"></output><input type="range" min="1" max="100" id="n" value="64"></label>
+      <p id="gap"></p><strong id="totals" aria-live="polite"></strong>
+    </div></div>
+  </div>
+  <div class="lesson-text">
+    <p>At 2²⁴ in single precision, the gap is two. Adding one lands exactly halfway. Rounding to the nearest value with an even last bit returns the starting number. The next pass through the loop encounters exactly the same state. A loop waiting for this counter to reach a larger target could run forever.</p>
+    <p>Try 65 pulses. Grouping them helps, but the final total still has to fit the grid. In an actual counter, choose an integer representation with enough range or retain the small increments separately.</p>
+    <section id="what-if"><h2>What if two formulas disagree?</h2>
+      <p>Consider x² − Bx + 1 = 0 with B larger than 2. We want the smaller root. The quadratic formula subtracts two nearly equal numbers. If the square root has already been rounded, the difference can lose most of its meaningful digits. This is <strong>catastrophic cancellation</strong>.</p>
+      <p class="formula">x = (B − √(B² − 4))/2</p>
+      <p>Multiply top and bottom by B + √(B² − 4). The difference of squares simplifies to 4. The equivalent formula adds two positive quantities instead.</p>
+      <p class="formula">x = 2 / (B + √(B² − 4))</p>
+      <p>Start at B = 10⁴ in single precision. If the direct formula returns zero, substitute it into the equation. What is the residual?</p>
+    </section>
+  </div>
+  <p class="source">Analytic test · B = 10ᵏ. Single precision rounds intermediate results with the browser’s float32 conversion. The reference uses the scaled double-precision expression (2/B)/(1 + √(1 − (2/B)²)).</p>
+  <div class="lab" id="cancellation">
+    <div class="bar"><h3>Which digits survive subtraction?</h3><button class="expand"></button></div>
+    <div class="split"><figure><svg id="errorPlot" viewBox="0 0 590 315" role="img" aria-label="Relative errors in direct and rearranged quadratic formulas"></svg>
+      <figcaption>Orange is the direct formula. Teal is the rearranged formula. The logarithmic scale places zero and errors below 10⁻¹⁶ at the floor. Agreement with the reference does not prove exactness.</figcaption>
+    </figure><div class="panel">
+      <label>Arithmetic<select id="precision"><option value="32">Single</option><option value="64">Double</option></select></label>
+      <label>Exponent k <output id="scaleOut"></output><input id="scale" type="range" min="1" max="10" value="4"></label>
+      <p id="loss"></p>
+    </div></div>
+    <div class="results" id="answers" aria-live="polite"></div>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate"><h2>Was it the sensor or the calculation?</h2>
+      <p>Change B slightly. For large B, the smaller root is close to 1/B, so a 1% increase in B produces roughly a 1% decrease in the root. That sensitivity belongs to the problem. We call it <strong>conditioning</strong>.</p>
+      <p>Now keep B fixed and change only the formula. The large discrepancy in the orange curve comes from how we computed the answer. A <strong>stable algorithm</strong> aims to keep the effects of rounding small relative to the sensitivity of the problem. More digits can postpone the failure of a poor formula.</p>
+      <p>When a result looks suspicious, check a small case by hand, verify the units, substitute the answer back into the model and try an independent calculation. Then perturb the input within its measurement uncertainty. Those checks answer different questions.</p>
+      <p>Even if a sensor recorded each position perfectly, a robot could change direction between readings. What could we infer from one observation per second?</p>
+      <a href="interpolation.html">What happened between measurements? →</a>
+    </section>
+    <section id="sources"><h2>Data and references</h2>
+      <p>All values are constructed arithmetic examples. The diagrams use the selected numeric formats and no measured sensor data.</p>
+      <p>David Goldberg (1991), <a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html" target="_blank" rel="noopener noreferrer">What Every Computer Scientist Should Know About Floating-Point Arithmetic</a>, especially rounding and cancellation. MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON" target="_blank" rel="noopener noreferrer">Number.EPSILON</a>.</p>
+      <p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/conditioning/" target="_blank" rel="noopener noreferrer">Problems and conditioning</a> · <a href="https://fncbook.com/stability/" target="_blank" rel="noopener noreferrer">Stability</a>.</p>
+    </section>
+    <a data-back href="./#programming">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/precision.js"></script>
+</body></html>

@@ -50,14 +50,14 @@ const scalar=playback('explore',i=>{
   if(isGold){
     ink+='<rect x="'+x(r.a)+'" y="40" width="'+(x(r.b)-x(r.a))+'" height="236" fill="'+teal+'" opacity=".13"/>';
     for(const [t,v] of [[r.u,r.fu],[r.v,r.fv]]) ink+=line(x(t),276,x(t),y(v),orange,'4 4')+dot(x(t),y(v),5,orange);
-    get('oneStep').textContent='['+fmt(r.a)+', '+fmt(r.b)+'] · J(u) = '+fmt(r.fu)+' · J(v) = '+fmt(r.fv)+(i===rows.length-1?'':r.fu<=r.fv?' · Keep left':' · Keep right');
+    get('oneStep').textContent='['+fmt(r.a)+', '+fmt(r.b)+'] · J(u) = '+fmt(r.fu)+' · J(v) = '+fmt(r.fv)+(i===rows.length-1?'':r.fu<=r.fv?' · Keep the left portion through v. The lower test value is at u or tied.':' · Keep the right portion from u. The lower test value is at v.');
   }else{
     if(Number.isFinite(r.c)){
       const model=pts.map(([t])=>[x(t),y(r.y+r.d*(t-r.x)+r.c*(t-r.x)**2/2)]);
       ink+='<clipPath id="fitBox"><rect x="74" y="40" width="472" height="236"/></clipPath><g clip-path="url(#fitBox)">'+stroke(model,orange,'6 4')+'</g>';
     }
     if(Number.isFinite(r.next)) ink+=line(x(r.next),40,x(r.next),276,orange,'4 4');
-    get('oneStep').textContent='Slope '+fmt(r.d)+' · curvature '+fmt(r.c)+' · next x '+fmt(r.next);
+    get('oneStep').textContent='Slope '+fmt(r.d)+' · curvature '+fmt(r.c)+(Number.isFinite(r.next)?' · The fitted parabola turns at x − slope / curvature ≈ '+fmt(r.next)+(r.c<0?' (a local maximum of the fit).':'.'):' · No further step.');
   }
   get('onePlot').innerHTML=ink+dot(x(r.x),y(r.y),6,orange);
   metrics('oneResults',[['Current x',fmt(r.x)],['J(x)',fmt(r.y)],isGold?['Width',fmt(r.b-r.a)]:['|Slope|',fmt(Math.abs(r.d))],isGold?['Evaluations',r.calls]:['Update',i]]);
@@ -116,6 +116,10 @@ const travel=playback('land',i=>{
   get('contour').innerHTML=background+(random?'':path(points,orange))
     +points.map(p=>dot(...p,3,orange)).join('')+dot(X(best.x),Y(best.y),8,'currentColor')+dot(X(r.x),Y(r.y),5,orange);
   get('landStatus').textContent=r.status||(i===track.length-1?'Update limit':'Update '+i)+(random?'': ' · step size '+fmt(r.step));
+  const prev=track[i-1];
+  get('landGuide').textContent=!prev?'Choose Next. Each teal contour connects points with equal cost.':
+    (random?'New trial':'Orange move')+' from cost '+fmt(prev.cost)+' to '+fmt(r.cost)+'. '+
+    (r.cost<prev.best?'This is the best point so far.':r.cost>prev.cost?'Cost rose. Compare the orange point with the best location.':'The best cost did not change.');
   metrics('landResults',[['Current (x, y)',fmt(r.x)+', '+fmt(r.y)],['Objective',fmt(r.cost)],['Best seen',fmt(r.best)],['Best location',fmt(best.x)+', '+fmt(best.y)]]);
   history('landHistory',shown.map(p=>random?p.best:p.cost));
 });
@@ -124,7 +128,7 @@ function resetLand(){
   catch(e){
     terrain=null;track=[];travel(0);
     get('landStatus').textContent=e.message;
-    for(const id of ['contour','landResults','landHistory']) get(id).textContent='';
+    for(const id of ['contour','landResults','landHistory','landGuide']) get(id).textContent='';
   }
 }
 function prepareLand(){
