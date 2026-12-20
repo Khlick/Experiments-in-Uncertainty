@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observational evidence · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/studies.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion studies">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Who was at risk?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A neighborhood has twice as many recorded deaths as another. Would you conclude that living there was twice as dangerous? Before drawing an interval around a number, decide which number would answer the question.</p></section>
+<div class="lesson-links"><a href="#explore">Water companies</a><a href="#math">Rates</a><a href="#what-if">Soho</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="explore"><h2>Which water supply would you investigate?</h2>
+<p>During London’s 1854 cholera epidemic, John Snow compared houses supplied by two water companies in South London. Their customers lived on some of the same streets, yet drew water from different sources. This overlap allowed a comparison among neighbors without assigning anyone to a water supply.</p>
+<p>Start with the total deaths. Which row is largest? Now switch to deaths per 10,000 houses. Did the ranking change? The most useful comparison is between the two suppliers. The rest of London covers many different circumstances.</p>
+<p>Data · Snow’s 1855 Table IX, first seven weeks of the 1854 epidemic. Each row counts cholera deaths and houses in a supply category. The bars recalculate the ratios from the counts.</p></section></div>
+<div class="lab" id="water"><div class="bar"><label><input type="checkbox" id="scale" > Show deaths per 10,000 houses</label><button class="expand"></button></div>
+<div class="split"><figure><svg id="suppliers" viewBox="0 0 490 285" role="img" aria-label="Cholera deaths by water supply"></svg><figcaption>The axis rescales to the largest bar in each view. Compare lengths within a view and read the units above the bars.</figcaption></figure>
+<div class="panel"><h3>Follow one row</h3><p>Southwark &amp; Vauxhall supplied 40,046 houses. Divide its 1,263 deaths by that count and multiply by 10,000. About 315 deaths correspond to every 10,000 houses supplied.</p></div></div><div class="noteRow" id="waterNote"></div></div>
+<div class="lesson-text"><section id="math"><h2>What does the denominator represent?</h2>
+<p class="formula">Deaths per 10,000 houses = 10,000 × deaths / houses supplied</p>
+<p>One house can have several occupants and more than one death. This measure describes a burden per house. To estimate an individual’s probability of dying we would need the number of people at risk and a defined observation period. Differences in occupancy or living conditions could affect the comparison.</p>
+<p>A bootstrap of the three rows would treat whole supply categories as interchangeable observations. It could never recover the missing residents or tell us which houses shared exposures. Before resampling, identify what was recorded and which units could reasonably have varied independently.</p></section>
+<section id="what-if"><h2>What if we knew where the deaths occurred?</h2>
+<p>Across the river in Soho, Snow pursued a different question. Had people who died used a particular public pump? The map below starts with death marks and pump locations. Select a pump or click anywhere to select the closest pump to that spot. Reveal which marks lie nearer to it than to any other pump shown.</p>
+<p>Data · A point reconstruction from the author’s Soho teaching graphic based on Snow’s map. The 510 marks and 12 pumps describe that drawing. Counts below refer to symbols, which can be displaced from their addresses for legibility.</p></section></div>
+<div class="lab" id="map"><div class="bar"><button class="expand"></button></div><div class="split"><figure>
+<svg id="soho" viewBox="0 0 460 510" role="img" aria-label="Soho death marks and twelve pumps in the original map orientation"></svg>
+<figcaption>Teal circles mark pumps. The larger circle is selected. The shaded catchment contains the orange marks closest to that pump. Its outer edges stop at the frame. Distances are straight lines on the drawing.</figcaption></figure>
+<div class="panel"><label>Water source<select id="pump"></select></label><label><input type="checkbox" id="nearest" > Reveal nearest marks</label><label><input type="checkbox" id="spokes" > Connect marks to pump</label><p>Would the shortest walk lead to the same pump? Where might someone working away from home get water?</p></div></div><div class="results" id="mapStats"></div></div>
+<div class="lesson-text"><section id="evaluate"><h2>What would you need to measure next?</h2>
+<p>Snow asked about actual water use. A nearby pump is a possible exposure. A death mark alone tells us neither which water someone drank nor how many people nearby stayed well. A dense neighborhood could produce more marks even if every resident faced the same risk.</p>
+<p>In <a href="./#spatial">Spatial statistics</a> we will return to the idea of a catchment, the region assigned to one source. That analysis needs three layers of information about locations, plausible routes and the population at risk.</p>
+<p>In a controlled comparison we can specify the groups before any outcomes are known. Suppose two catalysts differ by three moles in average yield. <a href="comparisons.html">How different are the groups? →</a></p></section>
+<section id="sources"><h2>Data and references</h2>
+<p>John Snow (1855), <em>On the Mode of Communication of Cholera</em>, 2nd edition, Table IX and the Broad Street investigation. See <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7150208/">John Snow, Cholera, the Broad Street Pump</a> and <a target="_blank" rel="noopener noreferrer" href="https://epi-snow.ph.ucla.edu/Stream1_introduction_d9.html">Snow’s account of interviews about pump use</a>. Historical tables contain rounded or inconsistent normalized entries. The figure uses the raw totals.</p>
+<p><a href="src/data/soho.json">Map coordinates</a> are approximate centers extracted from the death and pump layers of the author’s vector graphic. The proximity assignment is a new teaching calculation. It does not reproduce Snow’s walking routes.</p>
+</section><a data-back href="./#sampling">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/snow.js"></script>
+</body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experimental units · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/studies.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion studies">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Are 300 cells 300 replicates?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A biologist gives three animals the same treatment and measures fluorescence in 100 cells from each. A second lab can afford another 100 cell readings. Would you measure more cells from the same animals or recruit another animal?</p></section>
+<div class="lesson-links"><a href="#math">Experimental units</a><a href="#explore">Resample the study</a><a href="#what-if">Shared variation</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="math"><h2>What received the treatment?</h2>
+<p>In the bearing experiment we decided which pieces could receive a lubricant independently. Here a whole animal receives the treatment. Every cell in that animal shares the assignment, its genetic background and much of its environment. A cell is a measurement unit. The animal is the experimental unit, assuming we can assign animals independently.</p>
+<p><strong>Pseudoreplication</strong> occurs when we treat subsamples as independent replicates of a treatment. Here we estimate the mean response of a randomly selected animal in one treatment arm. To estimate a treatment effect we would also need a comparison arm.</p>
+<p>Write a reading as Yᵢⱼ = μ + Aᵢ + εᵢⱼ. Each animal contributes one shared offset Aᵢ. Each cell adds an independent deviation εᵢⱼ. With <em>a</em> independent animals and <em>m</em> cells per animal, the variance of the grand mean is</p>
+<p class="formula">Var(Ȳ) = σ²<sub>animal</sub> / a + σ²<sub>cell</sub> / (am).</p>
+<p>Measuring more cells reduces only the second term. At the initial settings the two terms are 12 and about 0.053 in squared intensity units. Even perfect knowledge of these three animals leaves considerable uncertainty about other animals.</p></section>
+<section id="explore"><h2>Which parts of the study should we repeat?</h2>
+<p>Imagine making copies of the study by sampling its records with replacement. This is a first look at the <a href="uncertainty.html">bootstrap</a>. Choose One draw, then change the highlighted method. The counts beside each row show how many of the copied cells came from that animal. Try +500 to see the spread of the means.</p>
+<p>Data · Simulated fluorescence in arbitrary units. The population mean is 50. Independent normal offsets have the selected animal standard deviation and a cell standard deviation of 4. Changing the design generates a new study. Reset keeps the readings.</p></section></div>
+<div class="lab" id="explore"><div class="bar"><button id="unitOne" class="primary">One draw</button><button id="unitPlay">Play</button><label>Speed <input type="range" min=".25" max="4" step=".25" value="1" id="unitSpeed"><output>1×</output></label><button id="unitMany">+500</button><button id="unitReset">Reset</button><button id="fresh">New study</button><button class="expand"></button></div>
+<div class="bar"><label>Animals <output id="subjectsOut">3</output><input type="range" id="subjects" min="3" max="12" step="1" value="3"></label><label>Cells per animal <output id="cellsOut">100</output><input type="range" id="cells" min="10" max="100" step="10" value="100"></label><label>Animal SD <output id="spreadOut">6</output><input type="range" id="spread" min="0" max="8" step="1" value="6"></label>
+<label>Highlight <select id="highlight"><option value="0">Individual cells</option><option selected value="1">Whole animals</option><option value="2">Animals, then cells</option></select></label></div>
+<div class="pairCharts"><figure><svg id="groupsPlot" viewBox="0 0 485 305" role="img" aria-label="Cell intensities grouped by source animal"></svg><figcaption>Each row is one animal. Teal dots are cells. Orange marks the animal mean.</figcaption></figure>
+<figure><svg id="unitHist" viewBox="0 0 480 305" role="img" aria-label="Three bootstrap distributions of mean intensity"></svg><figcaption>Compare widths on a common intensity axis. Each histogram scales its tallest bin separately. The dashed line is the observed mean. Orange marks the latest resample.</figcaption></figure></div>
+<div id="unitNote" class="noteRow"></div><div class="results" id="unitStats"></div></div>
+<div class="lesson-text"><p><strong>Individual cells.</strong> Draw am cells from one pool. This breaks the grouping. The resulting standard error can be much too small when animal offsets matter.</p>
+<p><strong>Whole animals.</strong> Draw a animals with replacement, keeping all their cells. With equal group sizes this is the same as drawing the animal means. With only three animals there are very few distinct averages to draw.</p>
+<p><strong>Animals, then cells.</strong> Draw animals and independently redraw m cells within each selected copy. This hierarchical bootstrap mimics two sampling stages. Animal means already contain cell noise, so adding another level of resampling can overstate variability. Choose the method to match the study design.</p>
+<section id="what-if"><h2>What if every animal had the same underlying mean?</h2>
+<p>Set animal SD to zero. Compare each bootstrap standard error (SE) with the model SE, the square root of the variance above. Try several new studies. Grouping then buys little for estimating this mean, although treatment assignment still took place at the animal level. Now restore the offsets and compare 3 animals × 100 cells with 10 animals × 30 cells. The reading budget stays fixed.</p></section>
+<section id="evaluate"><h2>What would you report?</h2><p>Give both counts, the level of assignment and the unit of analysis. If the animals shared a treated cage, ask whether the cage was the experimental unit. We will face the same question when adjacent pixels share structure or neighboring times share a signal.</p>
+<p>Once we know what counts as an independent observation, we can ask how its average behaves over repeated studies. <a href="clt.html">Why does the bell curve keep appearing? →</a></p></section>
+<section id="sources"><h2>Data and references</h2><p>The balanced animal and cell model is constructed for this example. No biological measurements were collected.</p>
+<p>Lazic, <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2817684/">Pseudoreplication in neuroscientific studies</a> · Saravanan, Berman and Sober, <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7906290/">Application of the hierarchical bootstrap to multi-level data in neuroscience</a>.</p>
+</section><a data-back href="./#experimental-design">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/units.js"></script>
+</body></html>

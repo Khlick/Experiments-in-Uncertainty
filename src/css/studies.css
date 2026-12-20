@@ -1,0 +1,23 @@
+.studies .panel {font-size:.95em}
+.studies .panel select {width:100%;margin-top:.4em;display:block}
+.studies .panel label {min-width:0}
+.studies .panel output {float:none;display:block}
+.studies .noteRow {padding:.9em 1.25em;border-top:1px solid var(--grid);background:var(--panel);font-size:.91em;font-variant-numeric:tabular-nums}
+.studies .formula {padding:.8em;background:var(--panel);text-align:center;font-family:Georgia,serif}
+.studies .split svg {max-height:55vh}
+.studies .split svg text {font-size:15px}
+.studies .pairCharts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studies .pairCharts figure {margin:0;padding:1em}
+.studies .pairCharts figure+figure {border-left:1px solid var(--line)}
+.studies .pairCharts svg {max-height:42vh}
+.studies .pairCharts figcaption {font-size:.86em}
+.studies .pairCharts text {font-size:15px}
+.studies #soho {touch-action:manipulation;cursor:crosshair}
+.studies .split #soho text {font:600 12px sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.studies .panel p {margin:0}
+@media(max-width:780px){
+.studies .pairCharts {grid-template-columns:1fr}
+.studies .pairCharts figure+figure {border-left:0;border-top:1px solid var(--grid)}
+.studies .split svg text {font-size:18px}
+.studies .panel {grid-template-columns:1fr}
+}

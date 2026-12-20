@@ -29,7 +29,10 @@ export const parts = [
         id: 'experimental-design',
         title: 'Designing experiments',
         question: 'How could we tell whether a treatment worked or the groups differed from the start?',
-        lessons: [{ title: 'Which lubricant would you choose?', href: 'experiments.html' }]
+        lessons: [
+          { title: 'Which lubricant would you choose?', href: 'experiments.html' },
+          { title: 'Are 300 cells 300 replicates?', href: 'units.html' }
+        ]
       }
     ]
   },
@@ -44,7 +47,8 @@ export const parts = [
         question: 'How much would an estimate change if we repeated the study?',
         lessons: [
           { title: 'The central limit theorem', href: 'clt.html' },
-          { title: 'Uncertainty in a measurement', href: 'uncertainty.html' }
+          { title: 'Uncertainty in a measurement', href: 'uncertainty.html' },
+          { title: 'Who was at risk?', href: 'snow.html' }
         ]
       },
       {
@@ -53,6 +57,7 @@ export const parts = [
         question: 'How can we tell a meaningful difference from sampling variation?',
         lessons: [
           { title: 'How different are the groups?', href: 'comparisons.html' },
+          { title: 'Would you change the process?', href: 'decisions.html' },
           { title: 'What counts as one observation?', href: 'design.html' }
         ]
       },
@@ -62,7 +67,9 @@ export const parts = [
         question: 'When can one measurement help us predict another?',
         lessons: [
           { title: 'How well does a straight line fit?', href: 'relationships.html' },
-          { title: 'Can zero correlation hide a relationship?', href: 'nonlinear.html' }
+          { title: 'Can both slopes be positive?', href: 'grouping.html' },
+          { title: 'Can zero correlation hide a relationship?', href: 'nonlinear.html' },
+          { title: 'Will the curve predict a new reading?', href: 'prediction.html' }
         ]
       },
       {
