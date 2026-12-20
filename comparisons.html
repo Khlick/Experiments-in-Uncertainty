@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparing experiments · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>Comparing experiments</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>Would a difference of three moles convince you to switch catalysts? Would it matter which group had the greater spread?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Student and Welch</a><a href="#boxes">Big Box and Two Box</a><a href="#groups">Analysis of variance</a><a href="#what-if">Power</a><a href="#evaluate">How good is our answer?</a></div>
+  <h2 id="explore">Does the cheaper catalyst change yield?</h2>
+  <p class="lead">Imagine running a chemical process with catalyst A or its cheaper alternative B. Each dot in the strip plot represents the yield in moles from one independent run. Dashed marks show sample means. If the more variable catalyst gets fewer runs, how precisely can we estimate the difference?</p>
+  <p class="source">Data · Constructed for illustration. A uses eight equally spaced yields with mean 89.91 mol and sample variance 1.712 mol². B uses squared, equally spaced ranks rescaled to the selected mean and sample variance. These patterns illustrate spread and skew.</p>
+  <div class="lab" id="catalysts">
+    <div class="bar"><h3 id="gap"></h3><button id="originalYield">Restore yields</button><button class="expand"></button></div>
+    <div class="split"><figure><svg id="yields" viewBox="0 0 480 235" role="img" aria-label="Individual yields and means by catalyst"></svg>
+      <figcaption><strong>Student</strong> · <span id="student"></span><br><strong>Welch</strong> · <span id="welch"></span></figcaption></figure>
+      <div class="panel">
+        <label>Runs with B <output></output><input id="sizeB" type="range" min="4" max="24" value="8"></label>
+        <label>Mean B <output></output><input id="meanB" type="range" min="85" max="95" step=".01" value="92.86"></label>
+        <label>Variance B <output></output><input id="varianceB" type="range" min=".1" max="16" step=".001" value="14.965"></label>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section><h2>One difference, two standard errors</h2>
+      <p>Test H₀: μ<sub>B</sub> − μ<sub>A</sub> = 0 against a difference in either direction. Divide the observed mean difference by its estimated standard error to get t. The two-sided p-value is the area beyond ±|t| under the reference t distribution.</p>
+      <h3>Student’s pooled t-test</h3>
+      <p>Assume independent normal observations with a common population variance. Pool the sample variances, weighting each by its degrees of freedom. With ν = n<sub>A</sub> + n<sub>B</sub> − 2, the reference distribution is exact under these assumptions.</p>
+      <p class="formula">sₚ² = [(n<sub>A</sub> − 1)s<sub>A</sub>² + (n<sub>B</sub> − 1)s<sub>B</sub>²] / ν</p>
+      <p class="formula">SE = sₚ √(1/n<sub>A</sub> + 1/n<sub>B</sub>)</p>
+      <h3>Welch’s t-test</h3>
+      <p>Allow each group its own variance. Write vᵢ = sᵢ²/nᵢ for the estimated variance of a group mean. Independence lets us add these contributions. Welch uses an approximate t reference with fractional degrees of freedom.</p>
+      <p class="formula">SE = √(v<sub>A</sub> + v<sub>B</sub>)</p>
+      <p class="formula">ν ≈ (v<sub>A</sub> + v<sub>B</sub>)² / [v<sub>A</sub>²/(n<sub>A</sub> − 1) + v<sub>B</sub>²/(n<sub>B</sub> − 1)]</p>
+      <p>With equal sample sizes both standard errors agree. Why do the p-values still differ? Reduce B to four runs. Pooling now gives the less variable group more weight. Small skewed samples challenge both reference models.</p>
+    </section>
+    <section><h2>Which box should we draw from?</h2>
+      <p>Restore the yields. Choose a center C and calculate Δ = C(B) − C(A). Draw with replacement to the original group sizes, then subtract again. The left histogram asks how unusual Δ would be under a null model.</p>
+      <p><strong>Big Box.</strong> Combine all observations and draw two independent samples from that one box. This Student-like analogy assumes a common distribution, a stronger null than equal means alone. Repeated picks are allowed, unlike a shuffle.</p>
+      <p><strong>Two Box.</strong> Subtract each group’s center and add the pooled center to every observation. Draw from the two shifted boxes separately. The centers now agree while spreads and shapes can differ. This is Welch-like in allowing unequal variances. Both simulations use raw differences rather than t ratios.</p>
+      <p><strong>Effects.</strong> On the right, draw independently from the original, unshifted groups. This estimates the sampling variability of the difference. Switching the null model changes only the left-hand recipe. Changing any input starts a fresh run.</p>
+    </section>
+  </div>
+  <p class="source">Simulation · Resamples of the constructed catalyst yields above.</p>
+  <div class="lab" id="boxes">
+    <div class="bar"><label>Null model <select id="boxMethod"><option>Big Box</option><option>Two Box</option></select></label><label>Center <select id="descriptor"><option>Mean</option><option>Median</option></select></label>
+      <label>Speed <output>1×</output><input id="boxSpeed" type="range" min=".25" step=".25" max="5" value="1"></label><button class="expand"></button></div>
+    <div class="boxPlots">
+      <figure><h3>Null distribution</h3><svg id="nullPlot" viewBox="0 0 480 340" role="img" aria-label="Latest null draw and histogram with two tails"></svg><figcaption id="tail"></figcaption></figure>
+      <figure><h3>Effects distribution</h3><svg id="effectPlot" viewBox="0 0 480 340" role="img" aria-label="Latest bootstrap draw and histogram of estimated differences"></svg><figcaption id="limits"></figcaption></figure>
+    </div>
+    <div class="bar"><button data-draws="1">One draw</button><button id="playBoxes">Play</button><button data-draws="1000">Add 1,000</button><button data-draws="10000">Add 10,000</button><button id="clearBoxes">Reset</button><small id="observedGap" aria-live="polite"></small></div>
+    <p class="alphaKey">After 99 draws, purple hatching marks the estimated two-sided rejection region. Orange counts differences at least as extreme as observed. The interval on the right estimates the effect.</p>
+  </div>
+  <p class="source">Choose One draw to gather A (teal) and B (orange) into the boxes. Watch copies move into the two resamples, converge at each center and combine into one difference. The difference drops into its histogram before the count updates. Reset replays the setup on the next draw. Batch buttons skip the animation. Bars count draws on independently scaled vertical axes. Orange dashes mark the observed effect and, on the left, its reflection. Orange counts include ties in both tails.</p>
+  <div class="lesson-text">
+    <section><h3>Would you adopt B?</h3>
+      <p>Compare the fraction of null draws with |Δ*| ≥ |Δ| to the selected interval from the effects distribution. One estimates a two-sided tail probability. The other is a <a href="uncertainty.html#intervals">bootstrap interval</a> for the population difference. They need not agree exactly. Zero simulated exceedances only means none appeared in this run.</p>
+      <p>Switch to the median. With few observations, repeated values make the bootstrap distribution coarse and its tail estimates unreliable. More draws reduce Monte Carlo noise, but cannot recover missing information. Decide how much yield loss you could tolerate before looking at the results. Failure to detect a difference does not establish equivalence.</p>
+      <p>If the same batch supplied both catalyst tests, <a href="design.html#paired-test">preserve the pairs</a>. What if instead we have three independent groups?</p>
+    </section>
+    <section id="groups">
+      <small>Comparing groups</small>
+      <p>With three groups, choosing the most striking pair after inspecting the data changes the question. Let’s measure separation across all groups together.</p>
+      <h2>Do ants favor a particular sandwich?</h2>
+      <p>Dominic Kelly placed a 3 cm square of sandwich 10 cm from a meat ant nest entrance. After five minutes a glass trapped the ants around the food for counting. Each dot below represents one placement. An observation of 42 means 42 ants in the trap, all contributing to a single response.</p>
+      <p>Kelly used two nearby nests in a park, four breads, three fillings and two butter conditions. We use all 24 placements without added butter, eight per filling. Could the differences among the three average counts be explained by variation from placement to placement?</p>
+      <p class="source">Data · <a href="#sources">Dominic Kelly, The Meat-Ant Experiment, section 3.2</a></p>
+    </section>
+  </div>
+  <p class="lead">Imagine all three fillings share one count distribution. In the <strong>pooled bootstrap</strong>, draw eight counts per filling with replacement from the same 24 placements. A placement can appear repeatedly or disappear. An all-identical draw has undefined F and is redrawn. Watch the copies spread into three rows, then follow F into its histogram. For a <strong>shuffle</strong>, use each placement exactly once. Which source of variation does the shuffle hold fixed?</p>
+  <div id="anova" class="lab">
+    <div class="bar"><h3>One-way analysis of variance</h3><button class="expand"></button></div>
+    <div class="split">
+      <div class="antPlots">
+        <figure><svg viewBox="0 0 480 280" role="img" aria-label="Ant counts grouped by sandwich filling"></svg><figcaption>V = Vegemite, P = peanut butter, H = ham and pickles. Orange ticks mark group means. The dashed line marks the grand mean.</figcaption><p class="alphaKey">After 99 draws, purple hatching marks the estimated upper rejection region. Orange shows the observed tail.</p></figure>
+        <figure><svg id="nullF" viewBox="0 0 480 280" role="img" aria-label="Null distribution of simulated F statistics with the observed upper tail shaded"></svg><figcaption>Each draw adds one F to the histogram. Orange bars count values at least as large as the observed F. The final bin includes all values of 10 or more.</figcaption></figure>
+      </div>
+      <div class="panel">
+        <div id="antMeans"></div>
+        <label>Null model<select id="antMode"><option value="bootstrap">Pooled bootstrap</option><option value="shuffle">Shuffle labels</option></select></label>
+        <button id="playF">Play</button>
+        <label>Speed <output id="speedFValue">1</output><input id="speedF" type="range" min="1" max="5" step=".5" value="1"></label>
+        <button id="mix">One draw</button><button id="batch">Add 999 draws</button><button id="original">Reset</button>
+        <div class="result"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section>
+      <h3>What does F measure?</h3>
+      <p>For each group, square the distance from its mean to the grand mean and multiply by 8. Add the three contributions and divide by 3 − 1 to get the between-group mean square. Within groups, sum each placement’s squared deviation from its group mean and divide by 24 − 3. Both quantities have units of ants squared.</p>
+      <p class="formula">F = MS between / MS within</p>
+      <p>The three means are 30.75, 33.875 and 49.125 ants. The grand mean is 37.92 to two decimals. The observed F is about 5.54. Switch to Shuffle labels. How often does shuffling produce at least that much separation? Press Play and watch how often a shuffle lands in the shaded tail. Then add 999 shuffles. Does the tail fraction settle near the value you guessed?</p>
+      <p class="formula">p̂ = (tail count + 1) / (shuffles + 1)</p>
+      <p>For shuffles, we include ties and count the observed arrangement once alongside the random shuffles. Even if the shaded region is still empty, the estimated p-value stays above zero. For the pooled bootstrap use the fraction of simulated F values at least as large as observed. This approximates a common-distribution null using the empirical pool. The pooled grand mean can vary across draws. An empty tail means no exceedances yet, not proof of a zero probability. A small value challenges the assumption that the counts are exchangeable across fillings. It cannot identify which pair differs.</p>
+      <p>Classical <a href="https://online.stat.psu.edu/stat200/Lesson10" target="_blank" rel="noopener noreferrer">one-way ANOVA</a> uses an F reference distribution under independent normal errors with common variance. The shuffle implements a <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener noreferrer">permutation test</a>. We pool all 24 counts for a simplified comparison. The shuffle ignores bread, nest and trial order. Would foragers returning to the same location make nearby trials dependent? A count after five minutes combines discovery and recruitment. It cannot tell us how many individual ants would choose one filling over another.</p>
+    </section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if we need to detect a one-second slowdown?</h3>
+      <p>Return to the factory. Plan a fresh test of one machine against a 20-second target. Assume independent normal cycle times with known population SD of 5 seconds. Decide before collecting data to flag only increases. Each curve shows the density of the sample mean over repeated tests of n parts. How large should n be for an 80% chance of catching a one-second increase?</p>
+    </section>
+  </div>
+  <p class="source">Data · Theoretical curves for a hypothetical machine with known variability.</p>
+    <div id="power" class="lab">
+    <div class="bar"><h3>False alarms and missed slowdowns</h3><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg viewBox="0 0 480 280" role="img" aria-label="False alarms and missed slowdowns"></svg><figcaption>Flag a slowdown when the mean falls to the right of the dashed line. The shaded right tails show the false alarm probability under the target and power under the slower process.</figcaption><p class="alphaKey">Purple hatching marks the rejection region under the target model. Its probability is the selected false alarm rate α.</p></figure>
+      <div class="panel">
+        <label>Parts per test <output></output><input type="range" min="10" max="300" step="5" value="50" id="size"></label>
+        <label>Slowdown <output></output><input type="range" min=".25" max="3" step=".25" value="1" id="delta"></label>
+        <div aria-live="polite" class="result"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>At α = 5%, the cutoff is 20 + 1.645 × 5/√n seconds. Rejecting at the target is a Type I error. Missing a true increase is a Type II error with probability β. <a href="https://online.stat.psu.edu/stat415/Lesson10" target="_blank" rel="noopener noreferrer">Power</a> is 1 − β at the specified increase. Try 150 parts and then 155. Which crosses 80%?</p>
+      <p>A sufficiently precise test can flag a delay too small to matter. Set a practical threshold before sizing the study. If slow cycles follow one another as a machine heats up, what does the independence assumption cost us? What would change if each machine ran twice, once under each setting?</p>
+      <h3>What would you report?</h3>
+      <p>Write a two-sentence recommendation for the engineer. Name the smallest slowdown that matters, the sample size and the chance of detecting that slowdown. Which operating conditions would a second team need to reproduce?</p>
+      <p>Before counting how many measurements we need, consider how we collect them. If we test two settings on each of 12 machines, should we count 24 separate times or 12 paired differences?</p>
+      <a href="design.html">What counts as one observation? →</a>
+    </section>
+    <section id="sources">
+      <h2>Data and references</h2>
+      <p><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH, Two-Sample t-Test for Equal Means</a> · Bradley Efron and Robert J. Tibshirani (1993), <a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">An Introduction to the Bootstrap</a>, chapters 13 and 16.</p>
+      <p>Kelly, D. “The Meat-Ant Experiment,” section 3 in Mackisack, M. (1994). <a href="https://jse.amstat.org/v2n1/mackisack.supp.html" target="_blank" rel="noopener noreferrer">Favourite Experiments</a>. <i>Journal of Statistics Education</i>, 2(1). We grouped the rows coded −1 for butter by filling. The machine cycles are constructed examples.</p>
+      <p>Tests · <a href="https://online.stat.psu.edu/stat200/Lesson10" target="_blank" rel="noopener noreferrer">Penn State, One-Way ANOVA</a> · <a href="https://online.stat.psu.edu/stat415/Lesson10" target="_blank" rel="noopener noreferrer">Hypothesis Tests and Power</a></p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/comparisons.js"></script>
+
+<script type="module" src="src/box-lab.js"></script>
+</body>
+</html>

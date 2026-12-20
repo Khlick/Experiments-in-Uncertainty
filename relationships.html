@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding relationships · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+  <link rel="stylesheet" href="src/relationships.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>How well does a straight line fit?</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>Two instruments agree on the order of every specimen. Does twice the reading on one imply twice the reading on the other? Could they agree on order while one increasingly compresses the scale?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Correlation and ranks</a><a href="#correlationTest">Test association</a><a href="#calibration">Calibration</a><a href="#slopeTest">Test the slope</a><a href="#resample">Bootstrap fits</a><a href="#olympics">Olympic sprints</a><a href="#evaluate">Evaluate</a></div>
+  <section id="explore"><h2>Compare values, ranks and residuals</h2>
+    <p class="lead">Read across the three plots. The first shows measured pairs and their least-squares line. The second replaces each coordinate with its rank. The third shows each vertical miss, y − ŷ, against x. Try a monotone curve, then look for a fan.</p>
+    <p class="source">Illustrative data · The monotone curve uses 25 equally spaced inputs. The other examples reuse 90 simulated inputs uniform from 1 to 9 and the same standard normal noise. Straight line and Widening fan share the same mean response. Only the fan increases the noise scale with x. U-shaped and Flat use a quadratic and a constant mean, respectively.</p>
+    <div class="lab">
+      <div class="bar"><label>Pattern <select id="example"><option value="Order">Monotone curve</option><option value="Line">Straight line</option><option value="Fan">Widening fan</option><option value="Curve">U-shaped</option><option value="Flat">Flat</option></select></label><span id="coefficients"></span><button class="expand"></button></div>
+      <div class="diagnostics"><figure><h3>Response vs x</h3><svg id="raw" viewBox="0 0 430 255" role="img"></svg></figure><figure><h3>Rank of y vs rank of x</h3><svg id="rankView" viewBox="0 0 430 255" role="img"></svg></figure><figure><h3>Residual vs x</h3><svg id="spread" viewBox="0 0 430 255" role="img"></svg></figure></div>
+    </div>
+  </section>
+  <div class="lesson-text"><section id="math">
+      <h3>From covariance to correlation</h3>
+      <p>Subtract the sample means from each coordinate. A pair above both means contributes a positive product, as does one below both means. Opposite signs contribute a negative product. Add these products to get Sₓᵧ. Dividing by n − 1 gives the sample covariance.</p>
+      <p class="formula">Sₓᵧ = Σ (xᵢ − x̄)(yᵢ − ȳ)<br>r = Sₓᵧ / √(Sₓₓ Sᵧᵧ)</p>
+      <p>Sₓₓ and Sᵧᵧ are the sums of squared deviations for x and y. The denominator removes the units. Swapping x and y leaves r unchanged. You can compute it for any paired sample with nonzero variation in both variables. A particular hypothesis test or confidence interval may require additional assumptions.</p>
+    <h3>Does order tell a different story?</h3>
+    <p>Recall the <a href="seeing-data.html#waitSummary">ordered waits</a>. Rank x and y separately, giving tied values their average position. Two equal readings occupying positions 4 and 5 both get 4.5. Keep the original rows together. <strong>Spearman’s ρₛ</strong> is Pearson’s correlation of those ranks.</p>
+    <p>In the monotone example, every increase in x brings an increase in y. The ranks fall on a straight line even though the values bend. Switch to the U. Why does ranking fail to repair a reversal of direction?</p>
+    <h3>Is the scatter constant?</h3>
+    <p>Compare Straight line and Widening fan. A changing vertical spread at different x values is <strong>heteroscedasticity</strong>. The center can still follow a line. A curved residual pattern instead suggests that the mean function itself needs attention. Neither correlation summarizes these distinctions.</p>
+    </section><section><h2>Could random pairings explain this correlation?</h2>
+    <p>Choose Pearson or Spearman. Under the null of independent coordinates with exchangeable responses, reassign y without replacement. For a two-sided permutation test count |r*| ≥ |r|, including ties. Use (count + 1)/(draws + 1). Apply the same rule to ρₛ after recomputing the ranks.</p>
+    <p>Choose α = 0.05 before testing. Imagine repeating this experiment under independence. The rejection region picks out correlations so extreme that the null would produce them at most about 5% of the time. We estimate its boundary from absolute shuffled correlations and keep ties together. The observed tail gives the p-value. A <a href="uncertainty.html#intervals">confidence interval</a> instead estimates a population quantity.</p>
+    <p>The question on the right is different. Sample intact rows with replacement to estimate how much the coefficient varies across samples of independent pairs. The middle 95% gives a percentile interval. Treat these calculations on fixed illustrative patterns as demonstrations of the algorithms.</p>
+    <label>Correlation <select id="kindR"><option>Pearson</option><option>Spearman</option></select></label>
+    </section></div>
+  <div id="correlationTest" class="lab"></div>
+  <p class="source">Resampled from the selected example. The upper scatterplots show the latest pairs. Bars count coefficients. Orange marks the latest draw and the null tails. Dashed vertical lines mark observed thresholds and, in the effects plot, interval endpoints.</p>
+  <div class="lesson-text"><p>A failure to reject independence with a correlation statistic cannot rule out a relationship. Try the U again. The <a href="nonlinear.html">next lesson</a> uses a statistic sensitive to changes in either direction.</p></div>
+  <section id="calibration">
+    <small>From association to prediction</small>
+    <h2>Can we calibrate a position sensor?</h2>
+    <p class="lead">A linear variable differential transformer (LVDT) converts core movement into an electrical signal. Imagine moving the core to ten known positions and recording the conditioned output. How many millivolts should you expect at 6 mm?</p>
+    <p class="source">Data · Ten supplied calibration pairs for practice, with unverified origin. Instrument settings, collection protocol and measurement uncertainties are unknown. They cannot establish the performance of a particular sensor.</p>
+    <div class="lab">
+      <div class="bar"><h3>Sensor calibration</h3><button class="expand">⛶</button></div>
+      <div class="split">
+        <figure>
+          <svg id="sensor" viewBox="0 0 580 326" role="img"></svg>
+          <svg id="errors" viewBox="0 0 580 158" role="img"></svg>
+          <figcaption id="equation"></figcaption>
+        </figure>
+        <div class="panel">
+          <label>Observation<select id="point"></select></label>
+          <label>Output (mV) <output id="voltageOut"></output><input type="range" min="0" max="10" step=".001" id="voltage"></label>
+          <label>Predict at (mm) <output id="positionOut"></output><input type="range" min="0" max="10" step=".01" value="6" id="position"></label>
+          <label><input type="checkbox" id="segments" checked> Show residual segments</label>
+          <p id="prediction"></p>
+          <button id="restore">Restore original data</button>
+        </div>
+      </div>
+      <div class="metrics">
+        <div>R²<output id="fitR2"></output></div>
+        <div>Fit RMSE<output id="rmse"></output></div>
+        <div>Leave-one-out RMSE<output id="cv"></output></div>
+      </div>
+    </div>
+    <details><summary>Inspect the ten pairs and fitted values</summary>
+      <table><thead><tr><th>mm</th><th>mV</th><th>Fitted mV</th><th>Residual mV</th></tr></thead><tbody id="values"></tbody></table>
+    </details>
+  </section>
+  <div class="lesson-text">
+    <p>The orange line predicts voltage, and the orange point marks the prediction at the selected position. The scatterplot uses displacement as the explanatory variable and voltage as the response. A <strong>residual</strong> is the observed voltage minus the fitted voltage. Find the highlighted observation in both plots. If it sits below the line, where does it appear on the residual plot?</p>
+    <h3>Which line fits best?</h3>
+    <p>Positive and negative residuals can cancel when we add them. Squaring them makes large misses expensive. Ordinary least squares chooses the intercept b₀ and slope b₁ that minimize the sum of squared vertical errors.</p>
+    <p class="formula">SSE = Σ (yᵢ − b₀ − b₁xᵢ)²<br>b₁ = Sₓᵧ / Sₓₓ &nbsp; &nbsp; b₀ = ȳ − b₁x̄</p>
+    <p>For a given slope the best line passes through the point (x̄, ȳ). Substitute that intercept into SSE and differentiate with respect to slope. Setting 2b₁Sₓₓ − 2Sₓᵧ to zero gives the slope above. Here the slope is the fitted sensitivity in millivolts per millimeter.</p>
+    <p>The original data give x̄ = 5.500 mm and ȳ = 5.338 mV. The fitted slope is about 0.952 mV/mm. Predicting displacement from a noisy voltage is an inverse calibration problem. Swapping the axes and refitting generally gives a different line.</p>
+    <section id="slope"><h2>Does the sensor respond to displacement?</h2>
+      <p>Test H₀: β₁ = 0 against a nonzero slope. Under a linear mean with independent, normal errors of common variance, the slope divided by its estimated standard error follows Student’s t under H₀. Estimating the intercept and slope costs two degrees of freedom.</p>
+      <p class="formula">MSE = SSE/(n − 2) &nbsp; · &nbsp; SE(b₁) = √(MSE/Sₓₓ)<br>t = b₁/SE(b₁)</p>
+      <p>For ten readings the 95% interval is b₁ ± 2.306 SE(b₁). Edit a <a href="#calibration">sensor reading</a> and compare the two-sided t result with a permutation test of the same slope under exchangeable errors and a constant mean.</p>
+      <div class="check" id="slopeResult"></div>
+      <p>Shuffle voltages across positions on the left. Resample intact position–voltage rows on the right. Every draw refits the slope in mV/mm. The dashed orange thresholds use the observed magnitude. Orange bars count either tail. A widening fan would undermine exchangeability even under a flat mean.</p>
+    </section></div>
+    <div class="lab" id="slopeTest"></div>
+    <div class="lesson-text">
+    <p>With an intercept and one predictor, b₁ = r sᵧ/sₓ. Shuffling holds both spreads fixed, so the slope and Pearson tests rank permutations identically on the same data. A slope also tells us how many millivolts correspond to a millimeter.</p>
+    <section id="resample"><h2>How much could the line move?</h2>
+      <p>Imagine repeating the calibration. Would we set the same positions again, or would we encounter a new set of positions? These experiments lead to different ways of using the <a href="uncertainty.html#bootstrap">bootstrap</a>.</p>
+      <p><strong>Pairs.</strong> Sample n rows with replacement. Keep each x with its y. A point can be selected more than once, and a high-leverage point can disappear. This represents independent observations of random pairs.</p>
+      <p><strong>Residuals.</strong> Hold the x values fixed. Compute eᵢ = yᵢ − ŷᵢ, sample these residuals with replacement and add each sampled error to the fitted response at its destination. With an intercept, the residuals already average zero.</p>
+      <p class="formula">yᵢ* = β̂₀ + β̂₁xᵢ + eⱼ*</p>
+      <p>Refit both coefficients on each new dataset. Before drawing, predict where the lines will fan out. Try clicking a point far from the others in x. How does the method change the influence of that point?</p>
+    </section>
+  </div>
+  <p class="source">Data · Constructed unitless example. The fan uses 64 simulated inputs drawn uniformly from 1 to 9. We chose a fixed example that shows the widening spread across the full range. The mean response is 2.3 + 0.4x. Uniform noise extends equally above and below that line, widening from ±0.12 at x = 1 to ±4.12 at x = 9. Click either plot to add observations to both, or clear the example to sketch your own.</p>
+  <div class="lab" id="regLab">
+    <div class="bar"><button id="clearFit">Clear points</button><button id="undoFit">Undo point</button><button id="fanFit">Fan example</button><button id="resetFits">Reset fits</button><button class="expand"></button></div>
+    <div class="bar"><button data-fits="1">One draw</button><button id="playFits">Play</button><button data-fits="100">Add 100</button><button data-fits="1000">Add 1,000</button><label>Speed <input id="fitSpeed" type="range" min=".25" max="5" step=".25" value="1"><output id="fitRate">1x</output></label><span id="baseFit"></span></div>
+    <div class="bar"><label><input type="checkbox" id="showDraw" checked> Latest draw</label><label><input type="checkbox" id="showLines" checked> Bootstrap lines</label><label><input type="checkbox" id="showBands" checked> Confidence bounds</label></div>
+    <div class="boxPlots">
+      <figure><h3>Resample pairs</h3><svg id="pairsPlot" viewBox="0 0 490 400" role="img" aria-label="Clickable scatterplot with pairs bootstrap lines"></svg><div class="fitSummary" id="pairsFit"></div>
+        <figcaption id="pairsCoefficients"></figcaption></figure>
+      <figure><h3>Resample residuals</h3><svg id="residualsPlot" viewBox="0 0 490 400" role="img" aria-label="Clickable scatterplot with residual bootstrap lines"></svg><div class="fitSummary" id="residualsFit"></div>
+        <figcaption id="residualsCoefficients"></figcaption></figure>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <p>Teal shows the observations and original fit. Orange rings mark the latest resample. Concentric rings show repeated selections. On the right, follow the vertical segments from the fitted line to the resampled responses. Faint orange lines record earlier fits. A draw with only one distinct x has no unique slope and is omitted. Frequent omissions make the pairs estimate unreliable.</p>
+    <p>The red curves connect the selected interval endpoints for fitted values <em>at each x</em>. Use 1,000 or more draws to stabilize the tails. The display stops at 2,000 attempts. Editing a point clears both runs.</p>
+    <p class="formula">ŷ*(x) = β̂₀* + β̂₁*x</p>
+    <p>Try changing the confidence level while keeping the fitted lines. The default percentile method uses the middle 95%. Pivotal reflects the two endpoints around the original estimate. BCa adjusts the tail probabilities using the bootstrap rank and a leave-one-observation-out fit at each x. We use this case-deletion approximation for both panels, including the fixed-position residual bootstrap. If deleting a point makes the slope undefined, BCa may be unavailable.</p>
+    <p>Each successful fit contributes one slope and one intercept to the histograms. Compare the same coefficient across panels using the shared scales. Bar height counts fits. The teal line marks the original estimate, the orange dots drop into the bins for the latest fit and red marks show the selected interval.</p>
+    <p><strong>Where does the intercept interval appear on the plot?</strong> At x = 0 every fitted value equals its intercept. The red bounds there match the intercept interval. Farther from zero the slope matters more, but a steeper line can also start lower. Combining the separate upper endpoints would lose that relationship.</p>
+    <p>Each intercept travels with its fitted slope. These are approximate <strong>pointwise confidence intervals for the mean response</strong>. They give neither simultaneous coverage of the entire line nor prediction intervals for individual observations. Dashes indicate extrapolation. Even a narrow interval can miss a change in the underlying relationship.</p>
+    <section><h2>When the spread carries information</h2>
+      <p>In the fan example the noise grows with x. This changing conditional variance is <strong>heteroscedasticity</strong>. Pearson correlation compresses the whole cloud into one number. Even a large correlation can conceal uneven precision. Inspect a residual plot for a widening envelope.</p>
+      <p>Pooling residuals assumes independent errors with a common distribution and a well specified mean. It moves large errors into quiet regions. Resampling pairs preserves the observed association between position and spread, but also changes the design. For fixed positions with unequal error variances, neither procedure automatically reproduces the experiment.</p>
+      <p>Try two arms of a V. In the <a href="nonlinear.html#information">mutual information experiment</a>, knowing x can still tell us a great deal about y while a straight line misses both arms. Repeating a fit does not test its shape.</p>
+    </section>
+    <section id="olympics"><h2>How fast can a straight line run?</h2>
+      <p>In 2004, Tatem and colleagues extended straight lines through Olympic 100 m winning times and asked whether the women’s and men’s trends might cross in 2156. Kenneth Rice pointed out what happens if we carry the same reasoning further. Eventually a winning time becomes negative.</p>
+      <p>Each point represents the winning time in one Olympic final, in seconds. These are exceptional performances from successive Games. They are neither independent draws from one fixed sprint population nor a measure of the average runner.</p>
+      <p>Start with the record through Athens 2004. Before adding Beijing, predict which direction the crossing will move. Step forward one Games at a time. Each step refits both lines using only the results available through that edition.</p>
+    </section>
+  </div>
+  <div class="lab" id="sprintLab">
+    <div class="bar"><button id="sprintPlay">Play</button><button id="sprintNext">Next Games</button><button id="sprintReset">Reset</button><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg id="sprintPlot" viewBox="0 0 720 410" role="img" aria-label="Olympic 100 metre winning times with fitted trends and their projected intersection"></svg>
+      <figcaption>Solid lines show the fits through the selected Games. Dashes extend the trends into the future. The large dots mark the newest results.</figcaption></figure>
+      <div class="panel">
+        <label>Results through <output id="edition"></output><input type="range" id="through" min="2004" max="2024" step="4" value="2004"></label>
+        <div aria-live="polite"><small>Projected crossing</small><strong id="crossYear"></strong><span id="shiftYears"></span></div>
+        <div><small>Projected time in 2156</small>
+          <div class="sprintKey">Women <strong id="womenTime"></strong></div>
+          <div class="sprintKey">Men <strong id="menTime"></strong></div>
+        </div>
+        <label><input id="baselineSprint" type="checkbox" checked> Keep 2004 projections dotted</label>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="sprintResults">
+      <p class="source">Data · Historical times transcribed from <a href="https://khlick.github.io/ME3040/src/Lecture%2015.html#/33/0/5" target="_blank" rel="noopener noreferrer">Khris Griffis’s original graphic</a>, starting in 1900 for men and 1928 for women. The author’s five added editions use <a href="#sources">World Athletics results</a>. Tokyo 2020 was held in 2021.</p>
+      <p>The lines intersect where their fitted times agree. Divide the difference in intercepts by the opposite difference in slopes. When the slopes are nearly equal, a small change in either can move that year by decades. Using the plotted times through 2004 gives about 2158, close to the paper’s 2156. Neither year is a scheduled race prediction.</p>
+      <h3>How did the original forecasts hold up?</h3>
+      <p>The table keeps the author’s rounded projections fixed at the 2004 baseline. Compare them with the next five results.</p>
+      <p>Before revealing the results, decide how large a miss would matter in a race timed to hundredths of a second.</p>
+      <button id="revealTimes">Reveal winning times</button>
+      <table><caption>100 m · projected and winning times (s)</caption><thead><tr><th>Games</th><th>Women<br>projected</th><th>Women<br>actual</th><th>Men<br>projected</th><th>Men<br>actual</th></tr></thead>
+      <tbody><tr><th>2008</th><td>10.58</td><td><span hidden>10.78</span></td><td>9.73</td><td><span hidden>9.69</span></td></tr>
+<tr><th>2012</th><td>10.51</td><td><span hidden>10.75</span></td><td>9.68</td><td><span hidden>9.63</span></td></tr>
+<tr><th>2016</th><td>10.44</td><td><span hidden>10.71</span></td><td>9.64</td><td><span hidden>9.81</span></td></tr>
+<tr><th>2020</th><td>10.38</td><td><span hidden>10.61</span></td><td>9.60</td><td><span hidden>9.80</span></td></tr>
+<tr><th>2024</th><td>10.31</td><td><span hidden>10.72</span></td><td>9.55</td><td><span hidden>9.79</span></td></tr></tbody></table>
+      <p>Compare the signs of the forecast errors in each event. What did the model assume about the rate of improvement? How would you check whether a curve or a changing slope predicts later Games better, using only earlier Games to fit each model?</p>
+    </section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if one reading is wrong?</h3>
+      <p>Select the 8.80 mm observation and lower its output to 5 mV. Watch the line rotate. Points far from the mean input have high <strong>leverage</strong>. Restore the data, then lower the 4.60 mm observation from 4.367 to 1.008 mV. Which change shifts the slope more? Check the measurement record before deciding to exclude a point.</p>
+      <h3>What if the fit hides a pattern?</h3>
+      <p>Look along the horizontal zero line of the <strong>residual plot</strong>. A curve suggests the straight line misses part of the response. A widening fan suggests the error spread changes with position. Ten observations provide limited evidence about either pattern.</p>
+      <h3>What if the next position is 10 mm?</h3>
+      <p>Move the prediction slider past 8.80 mm. The dashed segment is extrapolation. A sensor can be nearly linear over the measured range and bend beyond it. Which extra positions would you test before extending this calibration?</p>
+    </section>
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>Compare the fitted line with predicting ȳ for every position. The fraction of squared error removed is R². For ordinary least squares with one predictor and an intercept, R² = r² on the fitting data.</p>
+      <p class="formula">R² = 1 − SSE / Sᵧᵧ<br>RMSE = √(SSE / n)</p>
+      <p>RMSE measures the typical scale of the errors in millivolts. To check prediction, leave one pair out, fit the remaining nine and predict the omitted voltage. Repeat for every pair and take the root mean square of the ten prediction errors.</p>
+      <div class="check"><small>Current calibration</small><p id="checkFit"></p><a href="#calibration">Revisit the data ↑</a></div>
+      <p>Would this be accurate enough for an assembly line? You need a tolerance and independent validation under operating conditions. Neither a high R² nor a low fitting error supplies those.</p>
+      <p>With only one observation at each position, what might change if we repeated the experiment? Resampling entire pairs preserves each input and response together. For fixed calibration positions, repeating measurements at each position would better reflect the original design.</p>
+    </section>
+    <section>
+      <h2>What would change your calibration?</h2>
+      <p>What if the sensor responds to distance from the center regardless of direction? <a href="nonlinear.html">Can zero correlation hide a relationship? →</a></p>
+    </section>
+    <section id="sources"><h2>Data and references</h2>
+      <p><a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">Efron and Tibshirani (1993), An Introduction to the Bootstrap</a>, chapter 9, regression models.</p>
+      <p>A. J. Tatem et al. (2004). <a href="https://www.nature.com/articles/431525a" target="_blank" rel="noopener noreferrer">Momentous sprint at the 2156 Olympics?</a> Nature 431, 525. Kenneth Rice (2004). <a href="https://www.nature.com/articles/432147b" target="_blank" rel="noopener noreferrer">Sprint research runs into a credibility gap</a>. Nature 432, 147.</p>
+      <p>World Athletics · Olympic 100 m finals, first place. Beijing 2008 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxix-olympic-games-6977748/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxix-olympic-games-6977748/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · London 2012 (<a href="https://worldathletics.org/competitions/olympic-games/thexxx-olympic-games-6999193/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxx-olympic-games-6999193/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Rio 2016 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7093747/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7093747/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Tokyo 2020 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxxii-olympic-games-7132391/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://worldathletics.org/competitions/olympic-games/tokyo-2020-7132391/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Paris 2024 (<a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxiii-the-olympic-games-7153115/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7153115/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>).</p>
+      <p>See Penn State’s <a href="https://online.stat.psu.edu/stat501/Lesson01" target="_blank" rel="noopener noreferrer">Simple Linear Regression</a> and <a href="https://online.stat.psu.edu/stat501/Lesson04" target="_blank" rel="noopener noreferrer">Model Assumptions</a>, and NI’s <a href="https://www.ni.com/en/shop/data-acquisition/measuring-position-and-displacement-with-lvdts.html" target="_blank" rel="noopener noreferrer">LVDT measurement guide</a>.</p>
+      <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html" target="_blank" rel="noopener noreferrer">SciPy, Spearman rank correlation</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener noreferrer">Permutation tests for pairings</a>.</p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/relationships.js"></script>
+<script type="module" src="src/regression-lab.js"></script>
+<script type="module" src="src/sprint-chart.js"></script>
+</body>
+</html>

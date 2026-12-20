@@ -1,0 +1,166 @@
+:root {
+  color-scheme: light;
+  --paper:#fcf9f2; --ink:#101829; --teal:#006d69; --orange:#c8510c;
+  --panel:#f3f0e9; --line:#9a9c98; --grid:#d8d8d0; --muted:#535d66;
+  --serif:Georgia,'Times New Roman',serif;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --paper:#091321; --ink:#faf2e3; --teal:#6ceccf; --orange:#ff923d;
+  --panel:#172536; --line:#8190a2; --grid:#344355; --muted:#b7c2d0;
+}
+* {box-sizing:border-box}
+body {margin:auto;width:min(92%,1440px);background:var(--paper);color:var(--ink);font:clamp(16px,1.35vw,21px)/1.5 'Segoe UI',Arial,sans-serif}
+header,nav,.brand,.row,.toolbar {display:flex;align-items:center;gap:1em}
+header,.row {justify-content:space-between}
+header {padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:clamp(28px,3vw,54px)}
+.brand {font:bold clamp(21px,2.35vw,36px)/1.1 var(--serif);letter-spacing:-.04em;gap:.5em;color:inherit}
+.brand svg {width:2.6em;color:var(--teal)}
+nav {gap:2em}
+nav a {color:inherit;font-weight:500}
+a {color:var(--teal);text-decoration:none;font-weight:600}
+a:hover,summary:hover {text-decoration:underline;text-underline-offset:5px}
+:focus-visible {outline:3px solid var(--orange);outline-offset:4px}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3 {font-family:var(--serif);letter-spacing:-.035em;line-height:1.1}
+h1 {font-size:clamp(38px,4.45vw,72px);margin:.22em 0 .25em}
+h2 {font-size:clamp(32px,3vw,48px)}
+h3 {font-size:clamp(22px,2vw,32px)}
+b {color:var(--orange);margin-right:.3em}
+small {color:var(--teal);font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+button,select,.primary {font:inherit;font-weight:600;background:transparent;color:inherit;border:1px solid;border-radius:6px;padding:.46em 1.1em;cursor:pointer;display:inline-block}
+.primary {background:var(--teal);color:var(--paper);border-color:var(--teal)}
+button:hover,.primary:hover {box-shadow:0 0 0 2px var(--teal);text-decoration:none}
+#theme {border-radius:50%;width:40px;height:40px;padding:7px}
+svg {display:block;width:100%;fill:currentColor}
+svg text {font:13px 'Segoe UI',sans-serif}
+svg .axis {font:italic 17px var(--serif)}
+.hero {display:grid;grid-template-columns:1.04fr 1fr;gap:3%;align-items:center;padding-bottom:2vw}
+.hero h1 {font-size:min(4.55vw,71px);line-height:1.02;letter-spacing:-.05em;margin:.27em 0}
+em {color:var(--teal)}
+.hero .primary {margin:1.4em 0}
+.demo {text-align:center}
+#sample {font-size:.88em;color:var(--teal);margin-top:.8em}
+.stories,#about {border-top:1px solid var(--line);padding:1.45em 0 3em}
+.tiles {display:grid;grid-template-columns:repeat(3,1fr);margin-top:1.5em}
+.tiles a {color:inherit;padding:0 1.6vw}
+.tiles a+a {border-left:1px solid var(--grid)}
+.tiles h3 {margin-top:.6em}
+#about h2 {margin:.35em 0 .8em}
+article {display:grid;grid-template-columns:35% 1fr 22%;gap:1em;align-items:center;padding:1.4em 0;border-top:1px solid var(--grid)}
+article span,#status {color:var(--muted);font-size:.85em}
+article:target {background:var(--panel)}
+#about p,details p,ol {max-width:68ch;margin:1em 0}
+.lead {font-size:1.28em;margin-bottom:1.5em}
+#lab {position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) max(23%,255px);background:var(--paper)}
+.plots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;padding:2vw 2vw 1vw;align-items:center}
+figure .row {flex-wrap:wrap;gap:.25em;margin:0 0 .75em .4em}
+output {font: .87em Consolas,monospace;white-space:pre}
+aside {grid-area:1/2/4/3;background:var(--panel);padding:1.7vw;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.55em;font-size:.95em}
+select {display:block;width:100%;padding:.35em .6em;margin-top:.3em;font-weight:400;background:var(--paper)}
+input {accent-color:var(--teal);cursor:pointer}
+input[type=range] {flex:1;min-width:0;height:30px}
+.option {font-size:.9em}
+.toolbar {padding:1em 2vw;border-top:1px solid var(--line);flex-wrap:wrap;font-size:.94em}
+#reset,#expand {font:1.45em/1 'Segoe UI Symbol',sans-serif;padding:.32em .45em}
+#reset {margin-left:auto}
+#status {margin:.7em 0;min-height:1.5em}
+.question {font-weight:400;font-size:clamp(25px,2.5vw,42px);font-style:italic;margin:.7em 0}
+summary {cursor:pointer;color:var(--teal);font-weight:600;list-style:none}
+summary::before {content:'+  ';white-space:pre}
+details[open] summary::before {content:'−  '}
+.formula {font:italic 1.4em var(--serif)}
+
+li {padding-left:.4em;margin-bottom:.9em}
+#lab.full {position:fixed;inset:0;z-index:2;overflow:auto;border-radius:0}
+#lab:fullscreen {overflow:auto}
+#lab:is(.full,:fullscreen) .toolbar {align-self:end}
+@media(max-width:1050px){
+  .plots {grid-column:1/-1;padding:22px}
+  aside {grid-area:auto;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border:0;padding:18px;align-items:center}
+  aside h3 {display:none}
+  .toolbar {grid-column:1/-1}
+  nav {gap:1em}
+}
+@media(max-width:760px){
+  header {flex-direction:column;gap:.8em}
+  nav {justify-content:space-between;width:100%;font-size:15px}
+  .hero,.tiles,article {display:block}
+  .hero h1 {font-size:9.4vw}
+  .demo {margin:1em auto 2em;max-width:480px}
+  .tiles a {display:block;margin:2em auto;max-width:410px}
+  .tiles a+a {border:0}
+  article p {margin:.6em 0}
+  .plots {grid-template-columns:1fr;padding:12px;gap:16px}
+  figure {max-width:445px;width:100%;margin:auto}
+  aside {grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}
+  .option {font-size:.85em}
+  .toolbar {gap:6px;font-size:14px;padding:10px}
+  .toolbar button {padding:.45em .55em}
+  #reset,#expand {padding:.27em}
+  .stories .row a {white-space:nowrap;font-size:14px}
+  .lead {font-size:1.1em}
+}
+
+
+
+
+#steps {text-align:center;color:var(--teal);font-weight:600;padding:.5em;background:var(--panel);font-size:.9em}
+.draw-dot {position:absolute;pointer-events:none;width:11px;height:11px;translate:-50% -50%;border-radius:50%;background:var(--orange)}
+@media(max-width:1050px){#steps {grid-column:1/-1;grid-row:2}}
+
+
+#rate {min-width:5ch;text-align:right}
+
+
+/* Counters follow the order of the contents. Fragments use permanent IDs. */
+#contents {counter-reset:part chapter}
+#contents section {counter-increment:part;padding:1.8em 0;border-top:1px solid var(--line)}
+#contents small::after {content:' ' counter(part,upper-roman)}
+#contents h2 {margin:.25em 0 .7em}
+#contents article {counter-increment:chapter}
+#contents h3 > * {color:inherit;font:inherit}
+#contents h3 > *::before {content:counter(chapter,decimal-leading-zero) '  ';white-space:pre;color:var(--orange)}
+article div a {display:block;font-size:.92em}
+article div a+a {margin-top:.7em}
+.tiles {grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));row-gap:2em}
+.tiles p {font-weight:400;color:var(--muted);margin-top:.5em}
+:target {scroll-margin-top:1em}
+.predict {max-width:76ch;margin:1.25em 0}
+.predict h2,h2#explore {font-size:1.4em;margin-bottom:.3em}
+.lesson-links {display:flex;flex-wrap:wrap;gap:.6em 2em;border-block:1px solid var(--grid);padding:.7em 0;margin:1.5em 0;font-size:.88em}
+.lead {font-size:1.07em;margin-bottom:1em}
+.lesson-text {max-width:68ch;margin:2.5em auto 5em}
+.lesson-text section {border-top:1px solid var(--line);padding:2em 0}
+.lesson-text p {margin:1em 0}
+.lesson-text h3 {margin-top:1.25em}
+.lesson-text .formula {text-align:center;line-height:1.65;color:var(--teal);font-size:clamp(20px,2vw,30px)}
+.lesson-text details {padding:1em 0}
+.lesson-text #what-if {border:0;border-left:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--paper));padding:1.5em;margin:0 0 2em}
+#what-if h2 {font-style:italic;color:var(--orange)}
+.check {background:var(--panel);border-radius:8px;padding:1.35em}
+#comparison {font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .lesson-text #what-if {padding:1em}
+  .lesson-links {gap:.5em 1em}
+  .lesson-text ol {padding-left:1.2em}
+}
+.source {font-size:.85em;color:var(--muted);margin-top:.75em}
+
+.source + .lab,.source + .instrument,.source + #lab {margin-top:.7em}
+
+@media(min-width:801px){
+  .tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles a:nth-child(odd) {border-left:0}
+}
+@media(min-width:1100px){
+  .tiles {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tiles a:nth-child(3) {border-left:1px solid var(--grid)}
+}
+
+#author {border-top:1px solid var(--grid);margin-top:2em;padding-top:1.6em}
+
+/* One control scale across the book, independent of the surrounding prose. */
+body :is(.lab,.instrument,#lab,.presets,.demo) :is(button:not(.expand),label,select),
+body button#sample {font-size:clamp(13px,1.03vw,16px)}
+body :is(.lab,.instrument,#lab) .expand {font-size:18px}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayesian inference · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>What does a positive test tell us?</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>A factory screen catches 99% of defective chips and flags only 1% of working ones. Your chip triggers an alarm. Would you discard it? What else do you need to know?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Screening</a><a href="#math">Bayes’ rule</a><a href="#updating">Updating a distribution</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">How good is our answer?</a></div>
+  <h2 id="explore">Count the ways to get an alarm</h2>
+  <p class="lead">Recall the <a href="chance.html#venn">conditional sample space</a>. Start with 100,000 chips, of which just 100 are defective. Follow each branch, then pool the flags. Raise the defect rate until most flagged chips are defective. Did the test itself improve?</p>
+  <p class="source">Illustrative screening model · Expected counts at fixed sensitivity and specificity of 99%.</p>
+  <div class="lab" id="screening">
+    <div class="bar"><h3>Which chips get flagged?</h3><button class="expand"></button></div>
+    <div class="split"><figure><svg viewBox="0 0 480 270" role="img" aria-label="Expected counts by chip condition and test outcome"></svg><figcaption>The bar conditions on an alarm. Teal represents true positives and orange represents false positives.</figcaption></figure>
+      <div class="panel"><label>Defect rate <output></output><input type="range" id="faults" min=".1" max="5" step=".1" value=".1"></label><div class="result" aria-live="polite"></div></div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="math"><h2>Reverse the conditioning</h2>
+      <p>Let D mean defective and + mean flagged. Sensitivity is P(+ | D). Specificity is P(− | Dᶜ). We want the positive predictive value P(D | +). Write the same joint probability two ways, P(D ∩ +) = P(+ | D)P(D) = P(D | +)P(+). Dividing by the probability of a flag gives <strong>Bayes’ rule</strong>.</p>
+      <p class="formula">P(D | +) = P(+ | D)P(D) / P(+)</p>
+      <p>The <strong>prior</strong> P(D) is the defect rate before the test. The <strong>likelihood</strong> compares how readily each condition produces the observed result. The <strong>evidence</strong> P(+) sums over both conditions.</p>
+      <p class="formula">P(+) = 0.99 × 0.001 + 0.01 × 0.999</p>
+      <p>Of 1,098 expected flags, 99 identify defects. The <strong>posterior</strong> is about 9.02%. An alarm multiplies the prior odds of 1 to 999 by the likelihood ratio 0.99/0.01 = 99. Even that large shift leaves a working chip more likely.</p>
+      <h3>Would a second alarm settle it?</h3>
+      <p>Only multiply by the same likelihood ratio again if the second result has the same conditional rates and is independent of the first given the chip’s condition. A fixture that repeatedly makes poor contact could trigger both alarms. How would you design a second check?</p>
+    </section>
+    <section><h2>When the probability itself is unknown</h2>
+      <p>In <a href="chance.html#mice">Breeding like mice</a> we fixed p = ½ and asked how often at least four of five pups would be female. Now let p vary continuously. Which values remain plausible after seeing four females? Assume independent outcomes with a common probability p.</p>
+      <p>For k females among n pups, the binomial likelihood is proportional to pᵏ(1 − p)<sup>n−k</sup>. The binomial coefficient is constant across p. A Beta(a,b) prior has density proportional to p<sup>a−1</sup>(1 − p)<sup>b−1</sup>. Multiply and normalize by the integral over all p from zero to one. Adding the exponents gives a beta posterior directly.</p>
+      <p class="formula">p | k,n ∼ Beta(a + k, b + n − k)</p>
+      <p>This is a conjugate model. The posterior belongs to the same family as the prior. Its mean (a + k)/(a + b + n) is the predictive probability for one more pup under this model.</p>
+    </section>
+  </div>
+  <p class="source">Illustrative litter counts · Exact beta densities, with no simulation required.</p>
+  <div class="lab" id="updating"><div class="bar"><h3>How much do five observations tell us?</h3><button class="expand"></button></div>
+    <div class="split"><figure><svg viewBox="0 0 480 280" role="img" aria-label="Prior and posterior densities for the female probability"></svg><figcaption>Teal is the prior. Orange is the posterior, with its mean marked. Compare 4 of 5 with 40 of 50. How much does the prior matter in each case?</figcaption></figure>
+      <div class="panel">
+        <label>Prior<select id="prior"><option value="1">Uniform · Beta(1, 1)</option><option value="5">Beta(5, 5)</option><option value="20">Beta(20, 20)</option></select></label>
+        <label>Pups <output></output><input type="range" id="records" min="1" max="50" value="5"></label>
+        <label>Females <output></output><input type="range" id="successes" min="0" max="5" value="4"></label>
+        <div class="result" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="what-if"><h2>What if…?</h2>
+      <p>A uniform prior gives Beta(5, 2) and a predictive probability of 5/7. A 95% credible interval encloses 95% of the posterior area under our assumptions. Compare this with the repeated-sampling interpretation of a <a href="uncertainty.html#coverage">confidence interval</a>. Would you still use this likelihood if you heard about the litter only because it was unusual?</p>
+      <h3>What if someone chooses which outcome you see?</h3>
+      <p>A prize is placed uniformly behind one of three doors. Pick a door. The host knows where the prize is and opens an unchosen empty door, choosing randomly when both are empty. You can stay or switch. Are the two remaining doors equally likely now?</p>
+    </section>
+  </div>
+  <section id="monty">
+    <p class="source">Data · Simulated games using the host rules above.</p>
+    <div class="lab">
+      <div class="bar"><h3>Monty Hall</h3><button class="expand">⛶</button></div>
+      <div class="split">
+        <figure>
+          <div id="doors"></div>
+          <p id="prompt" role="status"></p>
+          <div class="actions">
+            <button id="stay">Stay</button><button class="primary" id="switch">Switch</button>
+            <button id="newRound">New round</button>
+          </div>
+        </figure>
+        <div class="panel">
+          <small>Same rounds, two strategies</small>
+          <p id="rounds"></p>
+          <label>Stay <output id="stayRate"></output><progress id="stayBar" max="1" value="0"></progress></label>
+          <label>Switch <output id="switchRate"></output><progress id="switchBar" max="1" value="0"></progress></label>
+          <button id="simulate">Simulate 1,000 rounds</button><button id="resetGame">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="lesson-text">
+    <details><summary>Why does switching work?</summary>
+      <p>Your first pick wins with probability 1/3. Whenever it is wrong, the host must leave the prize behind the only other closed door. Switching wins in exactly those cases, with probability 2/3. At the end of every round we score both strategies against the same prize placement.</p>
+      <p>We can also use <strong>Bayes’ theorem</strong>. Suppose you chose door 1 and the host opened door 2. If the prize is behind door 1, the host opens door 2 half the time. If the prize is behind door 3, the host must open door 2. Each prize location started with probability 1/3.</p>
+      <p class="formula">P(prize at 3 | opens 2) = (1/3) / (1/6 + 1/3) = 2/3</p>
+      <p>The denominator adds the two ways the host could have opened door 2. The host’s action is twice as likely when door 3 holds the prize.</p>
+      <p>Suppose instead that the host opened an unchosen door at random and happened to reveal an empty door. When you initially picked the prize, this always happens. When you missed, it happens half the time. The weights are now 1/3 and (2/3)(1/2), so conditioning on an empty reveal gives equal chances. The host’s rule matters.</p>
+    </details>
+    <section id="evaluate"><h2>How good is our answer?</h2>
+      <p>Play a few rounds, then simulate 1,000 more. How much variation should you expect if the host follows the stated rule?</p>
+      <div class="check"><small>Switching strategy</small><p id="assessment"></p><a href="#monty">Return to the doors ↑</a></div>
+      <p>Each round produces one win or loss for switching. Across independent rounds the win count follows the same binomial model as the turbine counts, with p = 2/3. The two strategies within a round are perfectly linked. Counting them as two independent experiments would exaggerate how much evidence we have.</p>
+      <p>Agreement with 2/3 checks the simulation against the model. It cannot establish that a real host follows these rules. What would you need to observe to check that assumption?</p>
+    </section>
+    <section id="sources"><h2>Data and references</h2>
+      <p>Chip rates and litter counts are illustrative. Games are simulated using the stated host policy. The game draws on Beth and Frank Chance’s Monty Hall applet.</p>
+      <p><a href="https://online.stat.psu.edu/stat414/Lesson06" target="_blank" rel="noopener noreferrer">Penn State, Bayes’ theorem</a> · <a href="https://www.bookdown.org/kevin_davisross/stat415-handouts/beta-binomial.html" target="_blank" rel="noopener noreferrer">Kevin Ross, Beta-binomial model</a> · <a href="https://mathworld.wolfram.com/MontyHallProblem.html" target="_blank" rel="noopener noreferrer">MathWorld, Monty Hall problem</a></p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/bayes.js"></script>
+</body></html>

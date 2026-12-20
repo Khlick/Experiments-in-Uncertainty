@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designing experiments · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+  <link rel="stylesheet" href="src/experiment.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>Which lubricant would you choose?</h1>
+  <section class="predict">
+    <h2>What would you expect?</h2>
+    <p>The mill has a new lubricant for its bearings. A technician opens a box of six bearings, tests the standard lubricant, then opens a second box and tests the new one. The second group takes more torque to turn. Would you reject the new lubricant?</p>
+    <p>Suppose the boxes came from different production lots. What could we change before the first test to separate a difference between lots from a difference between lubricants?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Assign treatments</a><a href="#math">The mathematics</a><a href="#what-if">Test order</a><a href="#evaluate">Check the design</a></div>
+  <h2 id="explore">Explore</h2>
+  <p class="lead">Our response is peak friction torque in millinewton metres (mN·m) during one run at fixed load, speed and temperature. Lower is better. Each of the twelve bearings receives one treatment, standard (S) or new (N). The standard lubricant is the control. The bearing is the <strong>experimental unit</strong> because we can assign its treatment separately.</p>
+  <p>Start with the true lubricant effect set to zero. Switch individual bearings or let the computer assign them. Can you make the apparent difference disappear without changing the lubricant effect?</p>
+  <p class="source">Data · Constructed for illustration. Each lot has six baseline torques at ±1, ±2 and ±3 mN·m from its center. Lot 1 is centered at 20. The lot gap raises the center of lot 2. The new lubricant adds the same effect to every bearing that receives it.</p>
+  <div class="lab experiment" id="allocation">
+    <div class="bar"><button id="byLot">One lot per treatment</button><button id="randomize">Randomize all</button><button id="blocked">Randomize within lots</button><button class="expand"></button></div>
+    <div class="split">
+      <figure>
+        <div class="observed">Lot 1</div><div class="slots" id="lot1"></div>
+        <div class="theory">Lot 2</div><div class="slots" id="lot2"></div>
+        <svg id="allocationPlot" viewBox="0 0 490 235" role="img" aria-label="Peak torque by lubricant, colored by production lot"></svg>
+        <figcaption>Select a numbered bearing to switch its treatment. Each dot is one run. Teal and orange identify the lots. Dashed ticks mark the treatment means.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Lot gap <output id="lotValue"></output><input id="lotGap" type="range" min="0" max="10" value="6"></label>
+        <label>True effect of N <output id="effectValue"></output><input id="effect" type="range" min="-5" max="5" value="0"></label>
+        <div aria-live="polite">Mean torque, N − S<strong id="contrast"></strong><span id="imbalance"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="math">
+      <h2>The mathematics</h2>
+      <h3>What did the first comparison measure?</h3>
+      <p>With one lot per treatment, knowing the lubricant tells you the lot. Their effects are <strong>confounded</strong>. Even a perfectly calibrated instrument cannot separate them. At the starting settings the apparent penalty is 26 − 20 = 6 mN·m. The entire difference comes from the two production lots.</p>
+      <p>For a bearing with baseline torque b, the standard gives b and the new lubricant gives b + δ. In this model the measured difference is</p>
+      <p class="formula">mean(N) − mean(S) = δ + (b̄<sub>N</sub> − b̄<sub>S</sub>)</p>
+      <p>The last term compares the baseline torques of the assigned groups. In a real single-run experiment, we would never see both outcomes for the same bearing. Here you can set δ to zero to isolate the effect of the assignment.</p>
+      <h3>What does randomization buy us?</h3>
+      <p><strong>Randomize all</strong> gives six randomly chosen bearings N and the remaining six S. Try several allocations. The rule gives every bearing the same chance of receiving N. A particular assignment can still put most of lot 2 in one group.</p>
+      <p><strong>Randomize within lots</strong> treats each lot as a block. Choose three bearings at random for N within each lot. Both treatment groups now contain half of their bearings from lot 2. Move the lot gap from zero to ten. Both means move together. Why can the contrast still differ from δ?</p>
+      <details><summary>Separate the lot effect from individual differences</summary>
+        <p>Let g be the lot gap and q the fraction of each treatment group drawn from lot 2. The contribution of lot to the contrast is g(q<sub>N</sub> − q<sub>S</sub>). Blocking makes this term zero. The individual offsets within each lot can still be unbalanced. An analysis of real results should retain the block labels.</p>
+      </details>
+      <h3>Twelve bearings or twelve readings?</h3>
+      <p>Suppose we record ten readings during each run. That gives 120 readings, twelve bearing-level peaks and twelve assigned units. Denser recording can help locate a peak. It cannot tell us how another bearing would respond. If we instead apply one lubricant to an entire box at once, which unit receives the treatment?</p>
+    </section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if every bearing tries both lubricants?</h3>
+      <p>Now each bearing has two runs. We assign a sequence to each bearing and compare its own N and S torques. The fixed differences between bearings cancel. But what if the test rig warms up and every second reading runs high?</p>
+      <p>Keep the direct lubricant effect at zero. First put S before N on every bearing. Then randomly assign six bearings to each order. Predict the sign of each difference before you look.</p>
+    </section>
+  </div>
+  <p class="source">Data · Constructed crossover experiment with 12 bearings and 24 runs. The second run receives a common torque shift. Any residue from N adds a further shift to S only when N came first. These controls are independent of the first experiment.</p>
+  <div class="lab experiment" id="order">
+    <div class="bar"><button id="fixedOrder">Standard first</button><button id="balancedOrder">Balance the order</button><button class="expand"></button></div>
+    <div class="split">
+      <figure>
+        <svg id="schedule" viewBox="0 0 480 320" role="img" aria-label="Run order and torque difference for each bearing"></svg>
+        <figcaption>Read across each row. A point to the right of zero means the new lubricant took more torque, whichever run came first.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Second-run shift <output id="periodValue"></output><input type="range" id="period" min="-5" max="5" value="3"></label>
+        <label>Residue from N <output id="residueValue"></output><input id="residue" type="range" min="0" max="5" value="0"></label>
+        <div aria-live="polite">Mean paired difference<strong id="pairedResult"></strong><span id="orderCount"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>At the initial shift of 3 mN·m, putting S first makes N look worse by 3. With balanced order, six differences are +3 and six are −3. Their average is zero. Now set residue to 2. In the N-first sequence the second run picks up both shifts. The average difference becomes −1 mN·m. Why would the new lubricant now look better?</p>
+      <p>This is <strong>carryover</strong>. Before using a crossover design, verify that the first treatment can be removed and that testing leaves the bearing suitable for another run. If the first run permanently changes the surface, use separate bearings and block by lot.</p>
+      <h3>How far can the conclusion travel?</h3>
+      <p>In a <a href="https://pubmed.ncbi.nlm.nih.gov/21148220/" target="_blank" rel="noopener noreferrer">randomized commuting study</a>, Jeremy Groves compared his own journeys on two bicycles. Which question can those journeys answer more directly, whether he got to work faster on one bicycle or whether every rider would?</p>
+      <p><strong>Random assignment</strong> helps us compare treatments on the units we have. <strong>Sampling</strong> determines which units we have in the first place. Our two boxes might say little about next year’s production. How would you choose lots if the mill wanted a recommendation for every supplier?</p>
+      <div class="check"><small>Before collecting data</small>
+        <p>Write a test plan another team could follow. Identify the target population, the unit receiving treatment, the control, the assignment rule and the response with units. Specify how you will handle a failed run before seeing its torque. Could the person selecting each peak work from coded treatment labels?</p>
+      </div>
+      <p>We have fixed the design. A fresh set of bearings will still give a different average. How much movement should we expect from one batch to the next?</p>
+      <a href="clt.html">Why does the bell curve keep appearing? →</a>
+    </section>
+    <section id="sources">
+      <h2>Data and references</h2>
+      <p>Both bearing experiments use constructed values and randomized assignments generated in the browser. They make no performance claims about commercial lubricants.</p>
+      <p>NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i> · <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm" target="_blank" rel="noopener noreferrer">Randomized block designs</a>.</p>
+      <p>Penn State · <a href="https://online.stat.psu.edu/stat502/Lesson12" target="_blank" rel="noopener noreferrer">Cross-over repeated measure designs</a> and <a href="https://online.stat.psu.edu/stat505/Lesson09" target="_blank" rel="noopener noreferrer">Repeated measures analysis</a>.</p>
+      <p>Groves, J. (2010). <a href="https://www.bmj.com/content/341/bmj.c6801" target="_blank" rel="noopener noreferrer">Bicycle weight and commuting time: randomised trial</a>. <i>BMJ</i>, 341, c6801.</p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/experiment.js"></script>
+</body>
+</html>

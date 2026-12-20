@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seeing data · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/seeing.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>What can an average hide?</h1>
+  <section class="predict">
+    <h2>What would you expect?</h2>
+    <p>Imagine receiving two tables, each with 142 pairs of measurements. The means, standard deviations and correlations are nearly identical. Would you expect the scatterplots to look alike?</p>
+  </section>
+  <div class="lesson-links">
+    <a href="#explore">Explore</a><a href="#geyser">Old Faithful</a><a href="#math">Descriptive statistics</a><a href="#displays">Comparing groups</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a>
+  </div>
+  <p id="loading" role="status">Loading the observations…</p>
+  <section id="explore">
+    <h2>Explore</h2>
+    <p class="lead">Each point in a <strong>scatterplot</strong> represents one (x, y) pair. These unitless coordinates were deliberately arranged to form different pictures while keeping their summaries nearly unchanged. Press Play and compare the shapes. How much do the numbers below the plots change?</p>
+    <div class="instrument">
+      <div class="pair">
+        <figure>
+          <h3>Datasaurus</h3>
+          <svg id="dino" viewBox="0 0 390 302" role="img" aria-label="A dinosaur drawn with 142 points"></svg>
+          <figcaption id="original"></figcaption>
+        </figure>
+        <figure>
+          <h3 id="pattern"></h3>
+          <svg id="other" viewBox="0 0 390 302" role="img"></svg>
+          <figcaption id="comparison" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+      <div class="controls">
+        <label>Compare with <select id="dataset"></select></label>
+        <button id="cycle" class="primary">▶ Play</button>
+        <button id="next">Next shape →</button>
+        <label class="shape-speed">Speed <input id="shapeSpeed" type="range" min="-2" max="2" value="0"><output id="shapeRate" for="shapeSpeed">1×</output></label>
+        <button class="expand">⛶</button>
+      </div>
+    </div>
+  </section>
+  <p class="source">Data · Alberto Cairo’s Datasaurus and the Datasaurus Dozen by <a href="#sources">Matejka &amp; Fitzmaurice (2017)</a></p>
+  <div class="lesson-text bridge">
+    <h3>How do we describe a scatterplot?</h3>
+    <p>Start with the <strong>direction</strong>. As x increases, does y tend to rise or fall? Trace the <strong>form</strong> of the pattern. Is it straight, curved, or split into groups? Judge its <strong>strength</strong> by how closely the points follow that form. Finally, look for <strong>unusual observations</strong>. Which points would you check against the original measurements?</p>
+    <p>Try the circle. Its correlation is close to zero, yet knowing a point’s horizontal position tells you a great deal about where it can sit vertically. A straight line misses that relationship.</p>
+    <p>Now take away one variable. Where do the remaining values cluster? Where are the gaps? These are questions about the <strong>distribution</strong> of a single measurement.</p>
+  </div>
+  <section id="geyser">
+    <small>Old Faithful · Yellowstone</small>
+    <h2>How long would you expect to wait?</h2>
+    <p class="predict">Observers recorded the wait before each of 299 eruptions at Old Faithful in Yellowstone from August 1 to 15, 1985. The waits are recorded in whole minutes and average about 72 minutes. Is that a typical wait? Use the dot plot, histogram and kernel density estimate to describe the same observations.</p>
+    <div class="instrument">
+      <div class="controls views" aria-label="Display">
+        <button data-view="dots" aria-pressed="true">Dot plot</button>
+        <button data-view="bins" aria-pressed="false">Histogram</button>
+        <button data-view="density" aria-pressed="false">KDE</button>
+        <button id="resetView">Reset</button>
+        <button class="expand">⛶</button>
+      </div>
+      <div class="workspace">
+        <figure>
+          <svg id="waits" viewBox="0 0 810 336" role="img"></svg>
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <div class="settings">
+          <h3>Parameters</h3>
+          <label><input type="checkbox" id="average" checked> Show mean</label>
+          <div id="binControls" hidden>
+            <label>Bin width <output id="widthValue"></output><input type="range" id="width" min="1" max="20" value="5"></label>
+            <label>Bin offset <output id="offsetValue"></output><input type="range" id="offset" min="0" max="4" value="0"></label>
+          </div>
+          <div id="smooth" hidden>
+            <label>Bandwidth <output id="bandValue"></output><input type="range" id="band" min="0.5" max="16" step="0.5" value="3"></label>
+            <label><input type="checkbox" id="overlay" checked> Show histogram</label>
+            <label><input type="checkbox" id="kernels"> Show kernels</label>
+          </div>
+          <label>Window start <output id="startValue"></output><input type="range" id="start" min="40" max="100" value="70"></label>
+          <p id="window" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="source">Data · Old Faithful, August 1985 · <a href="#sources">Azzalini &amp; Bowman (1990)</a></p>
+  <div class="lesson-text">
+    <p class="question">Is a wait near the average especially common?</p>
+    <ol>
+      <li><strong>Dot plot.</strong> Each dot represents one wait. Read its value on the horizontal axis. Repeated values stack vertically. Look at the stack at 78 minutes and compare it with the one at 72. Which wait occurred more often?</li>
+      <li><strong>Histogram.</strong> Choose boundaries, count the waits between each pair of boundaries, then draw one bar per interval. Start with five-minute bins. Widen them to 15 minutes and shift the bin offset. Which peaks survive the change?</li>
+      <li><strong>Kernel density estimate (KDE).</strong> Turn on Show kernels. Each wait contributes a small bell curve. Their sum traces a smooth estimate of the distribution. Increase the bandwidth from 0.5 to 16 minutes. When do two hills become one?</li>
+    </ol>
+    <section id="math">
+      <h2>The mathematics of showing data</h2>
+      <h3>Start with the shape</h3>
+      <p>Trace the distribution from short waits to long ones. A symmetric distribution looks similar on either side of its center. A longer tail toward small values suggests left skew. A longer tail toward large values suggests right skew. At Old Faithful the first feature to describe is the two clusters. At moderate smoothing the two peaks near 50 and 80 minutes give the distribution its <strong>bimodal</strong> shape.</p>
+      <h3>What would you tell a visitor?</h3>
+      <p>Suppose a visitor has 78 minutes to spare. How often would that have been enough? Move the threshold one minute at a time. The upper plot shows the individual waits. Below, the <strong>empirical cumulative distribution function</strong> (ECDF) adds up the dots as you move from left to right.</p>
+      <p class="source">Data · <a href="#sources">Old Faithful, August 1985</a>. The optional omission is a sensitivity check on this display only.</p>
+      <div class="instrument" id="waitSummary">
+        <div class="controls views">
+          <button data-quantile=".25">Q₁ · 25%</button><button data-quantile=".5">Median</button><button data-quantile=".75">Q₃ · 75%</button><button data-quantile=".9">90%</button>
+          <button class="expand"></button>
+        </div>
+        <figure>
+          <svg id="staircase" viewBox="0 0 500 365" role="img" aria-label="Stacked waits above their empirical cumulative distribution"></svg>
+          <figcaption><strong id="fractionWait"></strong> <span id="tiesWait"></span></figcaption>
+        </figure>
+        <div class="controls">
+          <label>Wait <input type="range" id="waitThreshold" min="40" max="110" value="78"><output id="waitValue"></output></label>
+          <label><input type="checkbox" id="omitLongest"> Set aside the 108-minute wait</label>
+        </div>
+        <dl id="summaryValues"></dl>
+      </div>
+      <h3>Read the stairs in both directions</h3>
+      <p>At a time t, count every wait at or below t, including ties. Divide by n to get the height of the step.</p>
+      <p class="formula">F̂(t) = count(xᵢ ≤ t) / n</p>
+      <p>With all 299 waits, 161 lasted less than 78 minutes. Another 17 lasted exactly 78. The step rises by 17/299 to 178/299, or 59.5%. A histogram can hide that jump inside a bin.</p>
+      <p>Read in reverse to find a <strong>quantile</strong>. For a fraction p above zero and at most one, find the first wait where the staircase reaches or exceeds p. The 90th percentile is the 270th ordered wait, 88 minutes. At 88 minutes the step reaches 272/299, or 91.0%. All waits tied at 88 enter together.</p>
+      <details><summary>Why might software give a different quantile?</summary>
+        <p>Write x₍ᵢ₎ for the ith smallest observation. The buttons use the empirical inverse Q(p) = x₍⌈np⌉₎, rounding the rank up. A common interpolated convention uses h = 1 + (n − 1)p. If h = j + g, with integer part j and fractional part g, take x₍ⱼ₎ when g is zero. Otherwise use (1 − g)x₍ⱼ₎ + g x₍ⱼ₊₁₎. These are <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html" target="_blank" rel="noopener noreferrer">types 1 and 7</a>. They agree on the quartiles of the full waiting-time sample.</p>
+      </details>
+      <h3>Three answers to “typical”</h3>
+      <p><strong>Mean.</strong> Balance the dots on a ruler. Every dot pulls in proportion to its distance from the balance point. The 299 waits total 21,622 minutes.</p>
+      <p class="formula">x̄ = Σ xᵢ / n ≈ 72.31 min</p>
+      <p><strong>Median.</strong> Order the dots. For odd n take the middle value, here the 150th wait, 76 minutes. For even n we average the two middle values. This convention can differ from the first step to reach 50% when the middle values differ.</p>
+      <p><strong>Mode.</strong> Look for the tallest stack. The most frequent recorded value is 78 minutes. The mode depends on measurement precision. Two broad peaks in a smoothed curve can coexist with one most frequent recorded value.</p>
+      <h3>How much does one observation matter?</h3>
+      <p>Set aside the 108-minute wait. The <strong>range</strong>, maximum minus minimum, falls from 65 to 55 minutes. All three quartiles stay fixed. The five-number summary of the full record is 43, 59, 76, 83 and 108 minutes, from minimum through the three quartiles to maximum.</p>
+      <p class="formula">IQR = Q₃ − Q₁ = 83 − 59 = 24 min</p>
+      <p>The <strong>interquartile range</strong> spans the middle half by rank. Another resistant measure asks how far a typical observation lies from the median m. Take each absolute distance, then find the median of those distances.</p>
+      <p class="formula">MAD = median(|xᵢ − m|) = 10 min</p>
+      <p>This is the unscaled <strong>median absolute deviation</strong>. Both measures resist isolated extreme values. A long wait may still matter enormously to the visitor. Restore it before continuing.</p>
+      <h3>Why square the distances?</h3>
+      <p>Signed deviations from the mean cancel. Squaring keeps both sides and gives distant points more weight. The <strong>sample variance</strong> uses n − 1 because once the mean is fitted, the deviations sum to zero and only n − 1 can vary freely.</p>
+      <p class="formula">s² = Σ (xᵢ − x̄)² / (n − 1)<br>s = √s²</p>
+      <p>For all 299 waits, s² ≈ 192.94 min². The <strong>standard deviation</strong> s ≈ 13.89 min puts the spread back in minutes. To describe a complete finite population of size N, average the squared deviations from its population mean μ using N as the divisor.</p>
+      <p>The <strong>coefficient of variation</strong> compares the standard deviation with the mean. Changing minutes to seconds multiplies both by 60, leaving the ratio unchanged.</p>
+      <p class="formula">CV = s / x̄ ≈ 19.21%</p>
+      <p>Use this ratio for positive quantities with a meaningful zero. A mean near zero makes it unstable. What would it mean to divide by the average signed error of a well-calibrated instrument?</p>
+      <details><summary>What do skewness and kurtosis measure?</summary>
+        <p>Let mₖ = Σ(xᵢ − x̄)ᵏ / n. One descriptive convention uses skewness m₃ / m₂<sup>3/2</sup> and excess kurtosis m₄ / m₂² − 3. Cubing preserves the sign of a deviation. Fourth powers give extreme distances even more weight. A normal population has zero excess kurtosis. Neither statistic counts peaks. The waits give about −0.34 and −1.01 respectively with this convention.</p>
+      </details>
+      <details><summary>What changes for pairs of observations?</summary>
+        <p>Return to the <a href="#explore">Datasaurus</a>. Pearson’s correlation combines standardized deviations for the two coordinates of each point.</p>
+        <p class="formula">r = Σ [(xᵢ − x̄) / sₓ] [(yᵢ − ȳ) / sᵧ] / (n − 1)</p>
+        <p>A point above both means contributes positively. Which quadrants cancel when the points form a circle? We follow that question in <a href="relationships.html">Finding relationships</a>.</p>
+      </details>
+      <h3>Reading a density histogram</h3>
+      <p>Suppose k waits fall in a bin of width w. If its bar has height k / (nw), its area is k / n, the observed fraction. All the bars together have area one. This lets us compare histograms of different widths on a density scale.</p>
+      <p class="formula" id="example"></p>
+      <p>The example above uses the bin containing the average wait. We count a measurement on the left edge of a bin and exclude one on its right edge. That convention counts every observation exactly once.</p>
+      <h3>From a histogram to a kernel density estimate</h3>
+      <p>A histogram puts a wait of 59 minutes and a wait of 60 minutes into different bars if a boundary falls at 60. A kernel density estimate lets both waits contribute to the density on either side of that boundary. Center a small bell curve on each observation. Give each curve area 1 / n, then add their heights at each time t. With a standard normal density φ and bandwidth h, the result is</p>
+      <p class="formula">f̂ₕ(t) = Σ φ((t − xᵢ) / h) / (nh).</p>
+      <p>In this <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/kernplot.htm" target="_blank" rel="noopener noreferrer">kernel density estimate</a>, h is the standard deviation of each bell in minutes. Narrow bells preserve fine detail, including the effects of recording times in whole minutes. Broad bells spread each observation farther and can merge distinct groups.</p>
+    </section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if the peaks depend on our choices?</h3>
+      <p>Try these views of exactly the same waits. Look for a valley between short and long waits before you count the smaller peaks.</p>
+      <div class="presets">
+        <button data-band="0.5">Fine · 0.5 min</button>
+        <button data-band="3">Moderate · 3 min</button>
+        <button data-band="16">Broad · 16 min</button>
+      </div>
+      <h3>What if we repeated the observation period?</h3>
+      <p>A histogram loses the order of the eruptions. If long waits tend to follow short ones, could you see that in any of these three views? What would you put on the horizontal axis to check? We return to this question in <a href="./#time-series">Spectral analysis of time series</a>.</p>
+    </section>
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>Suppose a visitor asks how often a wait falls in a particular ten-minute interval. Compare the observed fraction with the area under the smooth curve. The shaded interval includes the start and excludes the end.</p>
+      <div class="check">
+        <small id="interval"></small>
+        <p id="estimate"></p>
+        <a href="#geyser" id="compare">Inspect the shaded area ↑</a>
+      </div>
+      <p>Change the bandwidth. The estimated fraction moves because the bells spread weight across the window edges. The count stays fixed. Close agreement in one window gives little assurance that the curve will predict next month’s waits.</p>
+      <p><strong>How much can we trust the answer?</strong> Report the average alongside the two clusters you saw at moderate smoothing. Explain which features persisted when you changed the display. What would you measure next to predict a single wait?</p>
+    </section>
+    <section id="displays">
+      <small>Comparing groups</small>
+      <h2>Which machine would you choose?</h2>
+      <p>Imagine timing 33 cycles on each of three machines. Each dot is the time in seconds to finish one part. We constructed these examples by pairing faster and slower times equally far from 20 seconds, adding one cycle at 20 and scaling the distances to give each machine a sample standard deviation of 5 seconds.</p>
+      <p>Suppose the next station needs a part every 24 seconds. Would you expect all three machines to miss that deadline equally often?</p>
+      <p class="source">Data · Cycle times constructed for illustration.</p>
+    <div class="instrument" id="machines">
+        <div class="controls views">
+          <button>Strip chart</button><button>Jitter</button><button>Beeswarm</button><button>Box plot</button><button>Violin</button><button>Ridgeline</button><button>Pie charts</button>
+          <button class="expand"></button>
+        </div>
+        <figure>
+          <svg viewBox="0 0 480 310" role="img" aria-label="Cycle times for machines A, B and C"></svg>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <div class="controls">
+          <label>Group comparison
+            <select id="groupMode"><option value="shape">Different shapes</option><option value="spread">Compare spread</option></select>
+          </label>
+          <label hidden>Mean gap <input id="meanGap" type="range" min="0" max="5" value="3"><output id="gapOut"></output></label>
+          <label hidden>SD of B <input id="groupSD" type="range" min="1" max="7" value="5" step=".5"><output id="sdOut"></output></label>
+          <label>Deadline <input id="deadline" type="range" min="15" max="30" value="24"><output id="limit"></output></label>
+          <label hidden>Bandwidth <input id="machineBandwidth" type="range" min=".5" max="4" step=".25" value="1.25"><output id="machineWidth"></output></label>
+          <label hidden><input type="checkbox" id="showCycles"> Show data points</label>
+          <div id="late"></div>
+        </div>
+      </div>
+      <h3>Can you see a difference through the scatter?</h3>
+      <p>Choose <strong>Compare spread</strong> and the beeswarm. We start with three copies of A’s 33 times. Shift A earlier and C later by the mean gap. At first each group has the same sample standard deviation of 5 seconds. Now shrink B’s standard deviation to 2 seconds. Its variance falls from 25 to 4 seconds squared. Which group would you now trust to finish near its own average?</p>
+      <p>Set the gap to zero, then widen B. The averages coincide. Does the deadline still distinguish the machines? In <a href="comparisons.html#groups">Comparing experiments</a> we’ll ask how to weigh separation between groups against variation within them.</p>
+      <h3>What if a point sits outside the whiskers?</h3>
+      <p>Return to <strong>Different shapes</strong> and switch from the beeswarm to the box plot. Order the 33 times and mark the 9th, 17th and 25th. These are the quartiles Q₁, the median and Q₃ under our convention. The interquartile range, IQR = Q₃ − Q₁, measures the span of the middle half. Whiskers reach the most extreme observations within 1.5 IQR of either end of the box. Check an isolated point against the process log before deciding to discard it. A jam might be precisely what matters.</p>
+      <p>Compare the two peaks of B in the violin and the ridgeline. Increase the bandwidth. Does the fraction of late parts change when the valley fills in? Now move the deadline. Which machine would you choose if one very long delay could stop the line?</p>
+      <p class="source">Plot conventions · <a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" target="_blank" rel="noopener noreferrer">Box plots</a> · <a href="https://ggplot2.tidyverse.org/reference/geom_violin.html" target="_blank" rel="noopener noreferrer">Violin plots</a></p>
+    </section>
+    <section id="plunger">
+      <small>One last comparison</small>
+      <h2>What did the bars leave out?</h2>
+      <p>A <strong>dynamite plot</strong> puts a plunger on a bar. Here each bar rises from zero to the mean, and the cap sits one estimated standard error above it. Try to identify the machine with two distinct operating speeds.</p>
+      <p class="source">Data · Original constructed cycles from Different shapes.</p>
+    <div class="instrument">
+        <figure><svg id="bars" viewBox="0 0 480 255" role="img" aria-label="Three identical mean bars with upper standard error caps"></svg></figure>
+        <div class="controls"><button id="reveal" aria-pressed="false">Reveal individual cycles</button><button class="expand"></button></div>
+      </div>
+      <p>All three caps land at 20 + 5/√33 ≈ 20.87 seconds. Under independent, identically distributed sampling, s/√n estimates the spread of repeated sample means. It tells us little about the next cycle. Here we built the equality in by hand.</p>
+      <img src="src/wiley-coyote-plunger.svg" alt="Wile E. Coyote with a dynamite plunger" loading="lazy">
+      <p>We began with a dinosaur hiding behind summary statistics. Now three machines hide behind identical bars. Before you show an average, ask which decision someone will make with it.</p>
+      <p>A plot tells us what happened in one run. How much might the counts change in the next? Start with ten coin tosses. Would six heads make you question the coin?</p>
+      <a href="chance.html">When is a coin toss a good model? →</a>
+    </section>
+    <section id="sources">
+      <h2>Data and references</h2>
+      <h3>Descriptive statistics</h3>
+      <p>NIST/SEMATECH · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm" target="_blank" rel="noopener noreferrer">Measures of location</a>, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm" target="_blank" rel="noopener noreferrer">scale</a>, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm" target="_blank" rel="noopener noreferrer">skewness and kurtosis</a> and <a href="https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/coefvari.htm" target="_blank" rel="noopener noreferrer">coefficient of variation</a>.</p>
+      <p>R statistical documentation · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html" target="_blank" rel="noopener noreferrer">Empirical CDF</a> and <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html" target="_blank" rel="noopener noreferrer">sample quantiles</a>.</p>
+      <h3>Datasaurus</h3>
+      <p>Alberto Cairo created the original Datasaurus. Justin Matejka and George Fitzmaurice used it as the starting point for twelve additional datasets.</p>
+      <p>Matejka, J., &amp; Fitzmaurice, G. (2017). <a href="https://dl.acm.org/doi/10.1145/3025453.3025912" target="_blank" rel="noopener noreferrer">Same Stats, Different Graphs: Generating Datasets with Varied Appearance and Identical Statistics through Simulated Annealing</a>. <i>Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems</i>, 1290–1294. ACM. <a href="https://www.research.autodesk.com/app/uploads/2023/03/same-stats-different-graphs.pdf_rec2hRjLLGgM7Cn2T.pdf" target="_blank" rel="noopener noreferrer">Read the paper (PDF)</a></p>
+      <p>The comparison uses all 13 sets of 142 point pairs. <a href="https://www.research.autodesk.com/publications/same-stats-different-graphs/" target="_blank" rel="noopener noreferrer">Autodesk Research dataset</a> · <a download href="src/data/DatasaurusDozen.tsv">Download TSV</a></p>
+      <h3>Old Faithful</h3>
+      <p>Azzalini, A., &amp; Bowman, A. W. (1990). <a href="https://doi.org/10.2307/2347385" target="_blank" rel="noopener noreferrer">A Look at Some Data on the Old Faithful Geyser</a>. <i>Journal of the Royal Statistical Society, Series C (Applied Statistics)</i>, 39(3), 357–365.</p>
+      <p>We use all 299 waiting times before eruptions from August 1–15, 1985, in minutes. <a href="https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/geyser.html" target="_blank" rel="noopener noreferrer">MASS geyser documentation</a> · <a download href="src/data/geyser.csv">Download CSV</a></p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/seeing.js"></script>
+<script type="module" src="src/displays.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+.lab .row {flex-wrap:wrap;gap:.4em}
+.panel [hidden] {display:none}
+.metrics,.grids {display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.metrics {border-top:1px solid var(--grid);font-size:.88em}
+.metrics div {padding:1em .3em}
+.metrics div+div,.grids figure+figure {border-left:1px solid var(--grid)}
+.metrics output {display:block;color:var(--teal);font-size:1.25em;margin-top:.4em}
+.grids {grid-template-columns:1fr 1fr;border-block:1px solid var(--grid)}
+.grids figure {padding:1em;width:100%;max-width:none;min-width:0}
+.grids svg {max-height:39vh;margin:.8em auto}
+.grids figcaption {font:1em Consolas,monospace}
+#information label {display:flex;align-items:center;gap:.5em}
+#information input {width:clamp(96px,14vw,215px)}
+#baseline {text-align:center;background:var(--panel);padding:.8em}
+#sourceLink {font-size:.94em}
+#calibration .source,#calibration details {margin:1em 0}
+#calibration table {border-collapse:collapse;width:min(100%,36em);text-align:right;font-variant-numeric:tabular-nums}
+td,th {border-bottom:1px solid var(--grid);padding:.45em}
+#sensor,#errors {margin:.2em auto}
+#errors {max-height:24vh}
+#calibration .split figure {padding:.7em 1em}
+#equation {font-variant-numeric:tabular-nums}
+#information h2,#calibration h2 {margin:.35em 0}
+@media(max-width:680px){
+ .metrics {font-size:.75em}
+ .metrics output {white-space:normal;font-size:1.05em}
+ .grids figure {padding:.6em .2em}
+ .grids h3 {font-size:1.06em}
+ .grids svg text {font-size:20px}
+ #calibration table {font-size:.84em}
+ #calibration .split figure {padding:.8em .2em}
+ #sourceLink {order:3;width:100%}
+ #information input {max-width:32vw}
+ .panel output {float:none;display:block}
+}
+@media(max-width:420px){
+ .grids {grid-template-columns:1fr}
+ .grids figure+figure {border:0;border-top:1px solid var(--grid)}
+ .grids svg {max-height:30vh}
+ .panel {padding:.8em}
+}
+#regLab svg[id] {cursor:crosshair}
+#regLab .fitSummary {font-size:.87em;min-height:1.6em}
+#regLab figcaption {text-align:left}
+#regLab .coefficient {border-top:1px solid var(--grid);margin-top:.8em;padding-top:.7em}
+.coefficient .summary {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:.3em}
+.coefficient svg {margin:.3em auto 0}
+#regLab .bar label {display:flex;align-items:center;gap:.4em}
+#sprintResults table {width:100%;font-size:clamp(12px,1.1vw,16px);margin:1em 0}
+#sprintResults :is(th,td) {padding:.45em .2em;text-align:center}
+#crossYear {display:block;font: bold 2.5em var(--serif);margin:.1em 0}
+.sprintKey {display:flex;align-items:center;gap:.5em;margin-top:.4em}
+.sprintKey::before {content:'';width:.7em;height:.7em;border-radius:50%;background:var(--orange)}
+.sprintKey+.sprintKey::before {background:var(--teal)}
+.sprintKey strong {margin-left:auto}
+#sprintLab figure {padding:.9em}
+#sprintLab svg text {font-size:16px}
+#fitSpeed {width:8em}
+
+
+.diagnostics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.diagnostics figure {margin:0;padding:1em;text-align:center}
+.diagnostics figure+figure {border-left:1px solid var(--grid)}
+.diagnostics svg {width:100%;margin-top:1em}
+#neighborhood {cursor:crosshair}
+@media(max-width:850px){
+  .diagnostics {grid-template-columns:1fr}
+  .diagnostics figure+figure {border-left:0;border-top:1px solid var(--grid)}
+}
+
+.diagnostics h3 {font-size:clamp(15px,1.2vw,19px)}
+.diagnostics svg text {font-size:16px}
+
+.flightKey {font-size:.85em;padding:1em 1.4em;border-top:1px solid var(--grid)}
+.lab:has(.flightKey) .bar label {display:flex;align-items:center;gap:.5em}
+.lab:has(.flightKey) .bar input {width:7em}
+
+#frequency svg {cursor:crosshair;max-height:48vh}
+#frequency .grids figure {min-width:0}
+#frequency .grids figcaption {font:inherit;font-size:.89em}
+#cellReadout {padding:1em;text-align:center;font-variant-numeric:tabular-nums;background:var(--panel)}
+#frequency label,#miTest label {display:flex;flex-wrap:wrap;align-items:center;gap:.6em}
+#frequency output,#bootGrid {font-variant-numeric:tabular-nums}
+
+#miTest [hidden] {display:none}
+.miBias dl {display:flex;flex-wrap:wrap;margin:0;background:var(--panel)}
+.miBias dl div {flex:1 1 125px;text-align:center;padding:.75em .3em}
+.miBias dt,.miBias p {font-size:.85em}
+.miBias dd {margin:.25em 0 0;font:1.1em Consolas,monospace}
+.miBias p {padding:.7em 1.4em;border-bottom:1px solid var(--grid)}
+.miBias dl div:nth-child(1) {color:var(--orange)}
+.miBias dl div:nth-child(2) {color:var(--teal)}
+.miBias dl div:nth-child(4) {color:var(--reject)}
+
+#fourMI svg {max-width:800px;margin:auto}
+#fourMI svg text {font-size:16px}
+#fourMI svg [role=button] {cursor:pointer;color:inherit}
+#fourMI svg [role=button]:is(:focus,[aria-pressed=true]) rect {stroke:var(--teal);rx:6}
+#fourMI label {display:flex;gap:.6em;align-items:center}
+#fourMI .metrics div:first-child output {color:var(--orange)}
+.fourInspect {padding:.85em 1.3em;background:var(--panel);font-size:.85em}
+.fourInspect>div,.fourInspect>div>div {display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+.fourInspect span {display:grid;grid-template-columns:repeat(2,1.65em);margin-top:.6em}
+.fourInspect b {border:1px solid var(--grid);text-align:center}
+@media(max-width:520px){#fourMI svg text {font-size:19px}}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paired measurements and counts · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>What counts as one observation?</h1>
+  <section class="predict">
+    <h2>What would you expect?</h2>
+    <p>Suppose we time the same task under two settings on each of 12 machines. We construct 12 baseline times between 13 and 27 seconds, then add 0, 1 or 2 seconds in rotation for the second setting. We have 24 measurements. Do we have 24 independent comparisons?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Match records</a><a href="#paired-test">Paired inference</a><a href="#what-if">Late cycles</a></div>
+  <h2 id="explore">Explore</h2>
+  <p class="lead">Each line connects the two times on one machine. Look at the slopes, then deliberately misalign the records by shifting the second list. The last entry wraps around to the beginning. Predict which changes more, the average difference or its standard error.</p>
+  <p class="source">Data · Paired times constructed for illustration.</p>
+    <div class="lab" id="matches">
+    <div class="bar"><h3>Paired measurements</h3><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg viewBox="0 0 480 280" role="img" aria-label="Paired cycle times and a beeswarm of differences"></svg>
+        <figcaption>Left, cycle times in seconds. Right, the 12 differences on their own scale. Orange lines show a broken match. The dashed line marks zero change.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Record shift <output id="offsetValue"></output><input id="shift" type="range" min="0" max="11" value="0"></label>
+        <button id="restore">Restore pairs</button>
+        <div id="difference" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="math">
+      <h2>The mathematics</h2>
+      <p>Subtract the first time from the second for each machine. The average of the differences equals the difference of the averages, whatever the pairing. The spread depends on which values travel together.</p>
+      <p class="formula">SE(d̄) = s<sub>d</sub> / √12</p>
+      <p>At shift zero, four differences are zero, four are one and four are two. Their mean is one second and their squared deviations sum to eight. The estimated standard error is √(8 / 11) / √12 ≈ 0.246 seconds if machines are independent and sampled alike. A <a href="https://online.stat.psu.edu/stat200/Lesson04" target="_blank" rel="noopener noreferrer">paired t interval</a> uses 11 degrees of freedom and assumes normal differences for exact coverage. Our deliberately discrete example illustrates the arithmetic.</p>
+      <p>For a paired bootstrap, draw whole pairs with replacement, or equivalently resample the differences for this statistic. A shifted list illustrates a recordkeeping error. It cannot turn this study into an independent two-sample experiment.</p>
+    </section>
+    <section id="paired-test"><h2>Which changes could reverse sign?</h2>
+      <p>Use the twelve correctly matched machines here, regardless of the alignment above. For each machine calculate d = second − first. A paired t-test of zero mean change uses t = d̄ / (s<sub>d</sub>/√12) ≈ 4.06 with 11 degrees of freedom. The independent units are machines.</p>
+      <p>For a different null model, imagine each difference could just as readily have the opposite sign. Independently flip a fair coin for each machine and reverse its sign on heads. Average the twelve signed differences. This <strong>sign-flip randomization test</strong> requires sign symmetry under the null or exchangeable treatment labels within pairs. A zero mean alone does not guarantee that symmetry, particularly for ordered measurements.</p>
+      <p>For the effects distribution, sample twelve intact pairs with replacement and average their changes. Which distribution should center near zero? Which should center near one second?</p>
+    </section>
+  </div>
+  <p class="source">Simulation · Original constructed machine pairs at shift zero. Each draw uses all twelve signs on the left and twelve sampled machines on the right.</p>
+  <div class="lab" id="boxes">
+    <div class="bar"><h3>Keep each machine together</h3><label>Speed <output>1x</output><input id="boxSpeed" type="range" min=".25" max="5" step=".25" value="1"></label>
+      <button class="expand"></button></div>
+    <div class="boxPlots">
+      <figure><h3>Null distribution</h3><svg id="nullPlot" viewBox="0 0 480 340" role="img" aria-label="Latest null draw and histogram with two tails"></svg><figcaption id="tail"></figcaption></figure>
+      <figure><h3>Effects distribution</h3><svg id="effectPlot" viewBox="0 0 480 340" role="img" aria-label="Latest bootstrap draw and histogram of estimated differences"></svg><figcaption id="limits"></figcaption></figure>
+    </div>
+    <div class="bar"><button data-draws="1">One draw</button><button id="playBoxes">Play</button><button data-draws="1000">Add 1,000</button><button data-draws="10000">Add 10,000</button><button id="clearBoxes">Reset</button><small id="observedGap" aria-live="polite"></small></div>
+    <p class="alphaKey">After 99 draws, purple hatching marks the estimated two-sided rejection region. Orange counts differences at least as extreme as observed. The interval on the right estimates the effect.</p>
+  </div>
+  <p class="source">Each column represents one machine. Teal and orange show first and second times in seconds. On the left, watch the signs change. On the right, follow both times together into each new pair. The changes converge at their average. Bars count draws on independently scaled vertical axes. Orange dashes mark the observed effect and, on the left, its reflection. Orange counts include ties in both tails.</p>
+  <div class="lesson-text">
+    <section><h3>Check the tails by counting</h3><p>Only eight changes are nonzero. To reach the observed absolute mean, all eight signs must agree. Two of 2⁸ equally likely sign patterns qualify, so the exact two-sided probability is 2/256 ≈ 0.0078. How many draws does it take to see either extreme? Why would drawing separately from <a href="comparisons.html#boxes">two boxes</a> break the pairing?</p></section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if the log only says “late”?</h3>
+      <p>Return to the <a href="seeing-data.html#displays">three original machines</a> with 33 constructed cycles apiece. Each cycle now contributes to one cell of a contingency table. A cycle finishing exactly at the deadline is on time. If every machine had the same late rate, how would we divide the late cycles among them?</p>
+    </section>
+  </div>
+  <p class="source">Data · Late counts derived from the <a href="seeing-data.html#displays">constructed machine cycles</a>.</p>
+    <div class="lab" id="table">
+    <div class="bar"><h3>Observed and expected counts</h3><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg viewBox="0 0 480 280" role="img" aria-label="Late and on-time counts for each machine"></svg>
+        <figcaption>Bars show observed counts out of 33. Vertical ticks mark expected counts at the pooled rate. Each cell lists observed / expected. Orange indicates a count above expectation.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Deadline <output id="seconds"></output><input id="threshold" type="range" min="15" max="36" value="24"></label>
+        <div id="chi" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>At 24 seconds, the late counts are 8, 12 and 4. We expect 33 × 24 / 99 = 8 late cycles per row if rates agree. Each expected count E is its row total times its column total divided by the grand total. Compare it with the observed count O.</p>
+      <p class="formula">χ² = Σ (O − E)² / E</p>
+      <p>Four extra late cycles contribute 16/8 = 2. Four fewer on-time cycles contribute 16/25 = 0.64. Why do the same absolute differences carry different weights?</p>
+      <p>For independent cycles sampled within groups under equal rates, the <a href="https://online.stat.psu.edu/stat200/Lesson11" target="_blank" rel="noopener noreferrer">chi-square approximation</a> uses (3 − 1)(2 − 1) = 2 degrees of freedom. Watch the expected counts as the deadline moves. Sparse cells weaken the approximation. If everyone finishes on time, there is only one outcome left to compare.</p>
+      <p>We chose these times to expose differences in shape. They provide no evidence about real machines. In a study, choose the deadline before looking at the results. If you still have the original times, plot them against machine temperature. Even if hotter machines always take longer, would a one-degree increase add the same delay at every temperature?</p>
+      <a href="relationships.html">How well does a straight line fit? →</a>
+    </section>
+    <section id="sources"><h2>References</h2>
+      <p><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH, Two-Sample t-Test for Equal Means</a> · Bradley Efron and Robert J. Tibshirani (1993), <a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">An Introduction to the Bootstrap</a>, chapters 13 and 16.</p>
+      <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener noreferrer">SciPy, permutation tests for paired samples</a> · The machine records are constructed examples. See Penn State STAT 200, <a href="https://online.stat.psu.edu/stat200/Lesson04" target="_blank" rel="noopener noreferrer">Confidence Intervals</a> for paired measurements and <a href="https://online.stat.psu.edu/stat200/Lesson11" target="_blank" rel="noopener noreferrer">Chi-Square Tests</a> for expected counts and assumptions.</p></section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/design.js"></script>
+<script type="module" src="src/box-lab.js"></script>
+</body>
+</html>

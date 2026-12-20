@@ -1,0 +1,6 @@
+.distribution {margin-top:.8em}
+.distribution svg {max-height:69vh}
+.distribution .panel {gap:.8em}
+.distribution .reading {border-top:1px solid var(--grid);padding-top:.8em;grid-column:1/-1}
+.distribution .reading strong {display:block;color:var(--teal);font:700 2em var(--serif);margin:.15em 0}
+@media(max-width:620px){.distribution svg text {font-size:18px}.distribution .panel {grid-template-columns:1fr}.distribution .panel output {float:right}}

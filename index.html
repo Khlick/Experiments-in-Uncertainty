@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="seeing-data.html#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <small>Interactive mathematics</small>
+      <h1>How do we make<br>sense of an<br><em>uncertain</em> world?</h1>
+      <p>An interactive textbook on probability, statistics, and numerical methods for experimenters.</p>
+      <a class="primary" href="seeing-data.html">Start reading &nbsp; →</a>
+    </div>
+    <div class="demo">
+      <svg id="bell" viewBox="0 0 620 337" role="img" aria-label="Dot histogram of simulated standard normal observations against a normal curve"></svg>
+      <p class="source">Data · 400 simulated standard normal values.</p>
+      <button id="sample">⟳ &nbsp; Draw another sample</button>
+    </div>
+  </section>
+  <section class="stories" id="chapters">
+    <div class="row"><h2>Explore the book</h2><a href="#contents">All chapters ↓</a></div>
+    <div class="tiles"></div>
+  </section>
+  <section id="contents" aria-label="Table of contents"></section>
+  <section id="about">
+    <small>Mathematics for experimenters</small>
+    <h2>About this book</h2>
+    <p>How much can we trust an answer? In the lab, two measurements rarely agree exactly. At a computer, even a familiar equation can give a surprising result when we round a number or change a step size.</p>
+    <p>Make a prediction, try the experiment, then use the mathematics to explain what you saw. Each lesson asks <em>What if…?</em> to explore where an assumption matters.</p>
+    <p>This is a growing textbook. Start with <a href="seeing-data.html">Seeing data</a> or explore <a href="clt.html">the central limit theorem</a>. Chapters marked “Planned” will open as their lessons are ready.</p>
+    <section id="author" aria-labelledby="author-title">
+      <small>About the author</small>
+      <h2 id="author-title">Khris Griffis, Ph.D.</h2>
+      <p>Khris Griffis is a scientist, educator, and engineer. His research at UCLA began with an interest in neural connectivity, initially exploring spinal cord injury and repair before turning to vision neuroscience, with an emphasis on retinal physiology. He earned his doctorate in Molecular, Cellular, and Integrative Physiology, investigating how the rod visual pathway detects dim light and adapts to changing illumination. Throughout his academic career, he developed a passion for teaching and a deep appreciation for the power of mathematics and data to advance scientific understanding.</p>
+      <p>This book draws on his experience as both a researcher and an educator. During his doctoral and postdoctoral research, he applied statistics and numerical methods to experimental design, quantitative analysis, and the interpretation of complex biological systems. He co-authored an undergraduate course in experimental design and data analysis at UCLA and, as a lecturer at UCLA and Cal State LA, developed interactive teaching materials that encouraged students to explore mathematical concepts, challenge assumptions, and investigate their consequences firsthand.</p>
+      <p>Dr. Griffis now works in cybersecurity engineering and embedded hardware security research, extending the principles of scientific inquiry, experimental rigor, and quantitative reasoning to complex engineering problems.</p>
+      <p>At the heart of his approach to research and education is a fundamental question that guides this book: <em>How do we distinguish what we believe to be true from what the evidence allows us to know?</em></p>
+    </section>
+  </section>
+</main>
+<script type="module" src="src/home.js"></script>
+</body>
+</html>

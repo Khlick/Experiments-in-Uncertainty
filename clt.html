@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The central limit theorem · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#lab">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>Why does the bell curve keep appearing?</h1>
+  <section class="predict">
+    <h2>What would you expect?</h2>
+    <p>In <a href="experiments.html">Designing experiments</a> we chose which bearings to test and how to assign treatments. Keep the test conditions fixed. How much would an average change if the mill sent a fresh batch? To see that variation, time the machine as it makes parts. Most cycles finish quickly. An occasional adjustment adds a long delay. Would a histogram of average times for batches of 30 parts have the same long right tail as a histogram of individual times?</p>
+    <p>Here the computer generates each measurement independently. Record the deviation from a target time in seconds. A value of −1 means the part finished one second early. The default split-normal model has a wider tail on the late side. It approximates deviations near the target and has no physical lower bound. It illustrates a process whose true distribution we know.</p>
+  </section>
+  <div class="lesson-links">
+    <a href="#lab">Explore</a><a href="#math">The mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a>
+  </div>
+  <h2 id="explore">Explore</h2>
+  <p class="lead">Draw repeated samples from a skewed population and plot their averages.</p>
+  <p class="source">Data · Simulated independent measurements from the selected population model.</p>
+    <section id="lab" aria-label="Sampling experiment">
+    <div class="plots">
+      <figure>
+        <div class="row"><h3>Population</h3><output id="parameters"></output></div>
+        <svg id="population" viewBox="0 0 430 300" role="img"></svg>
+      </figure>
+      <figure>
+        <div class="row"><h3 id="title">Sample means</h3><output id="summary"></output></div>
+        <svg id="results" viewBox="0 0 430 300" role="img"></svg>
+      </figure>
+    </div>
+    <aside>
+      <h3>Parameters</h3>
+      <label>Distribution<select id="distribution">
+        <option value="right">Right-skewed</option><option value="left">Left-skewed</option>
+        <option value="normal">Normal</option><option value="uniform">Uniform</option>
+      </select></label>
+      <label>Statistic<select id="stat">
+        <option value="mean">Mean</option><option value="median">Median</option>
+        <option value="q1">First quartile</option><option value="q3">Third quartile</option>
+        <option value="range">Range</option>
+      </select></label>
+      <label>Plot<select id="mode"><option value="raw">Raw statistic</option><option value="standard">Standardized (Z)</option><option value="student">Studentized (t)</option></select></label>
+      <label>Sample size<span class="row"><input type="range" id="size" min="2" max="100" value="30"><output id="n">30</output></span></label>
+      <label>Speed<span class="row"><input type="range" id="speed" min="-2" max="5" step="1" value="0"><output id="rate" for="speed">1×</output></span></label>
+      <div class="row">Samples <output id="count"></output></div>
+      <label class="option"><input id="lock" type="checkbox"> Keep x-axis fixed</label>
+      <label class="option" id="curveLabel"><input id="curve" type="checkbox"> <span>Normal approximation</span></label>
+    </aside>
+    <div id="steps" aria-live="polite"></div>
+    <div class="toolbar">
+      <button class="primary" id="draw">Draw sample</button>
+      <button id="batch">Run 100</button>
+      <button id="play">▶ &nbsp;Play</button>
+      <button id="reset" title="Clear samples" aria-label="Clear samples">⟳</button>
+      <button id="expand" title="Full screen" aria-label="Full screen">⛶</button>
+    </div>
+  </section>
+  <p id="status"></p>
+  <div class="lesson-text">
+    <p class="question"></p>
+    <h3>Three distributions, three questions</h3>
+    <p><strong>Population.</strong> How much can a single cycle vary? The teal <strong>probability density curve</strong> models individual deviations from the target. The area between two times gives the probability that one observation falls in that interval. The dashed line marks the population mean μ.</p>
+    <p><strong>Sample.</strong> What did we actually observe? The orange ticks form a <strong>rug plot</strong>. Each tick locates one measurement in the most recent batch. The sample mean x̄ is a <em>statistic</em> computed from those measurements. It gives one estimate of the fixed population <em>parameter</em> μ.</p>
+    <p><strong>Sampling distribution.</strong> How much would our estimate vary if we started over? Imagine 100 engineers each collecting 30 independent cycle times and reporting one average. The right-hand <strong>density histogram</strong> would contain 100 averages from 3,000 measurements. Its bar areas give the fractions of batches in each interval.</p>
+    <ol>
+      <li><strong>Follow one batch.</strong> Select Mean and Raw statistic. Press Draw sample. Each orange tick is one measurement. The points gather above the batch average. That single average contributes one entry to the histogram.</li>
+      <li><strong>Repeat the experiment.</strong> Start Play at 0.5× and increase the speed. Try Run 100 a few times. The histogram estimates the <em>sampling distribution</em>, the distribution of a statistic across repeated samples of the same size.</li>
+      <li><strong>Change one thing.</strong> Keep the x-axis fixed and switch between Mean and Median. Which is pulled farther toward the long tail? You are comparing the same batches. Changing the population or sample size starts a new experiment.</li>
+    </ol>
+    <section id="math">
+      <h2>The mathematics</h2>
+      <p>Let X₁, …, Xₙ be independent measurements from the same population with mean μ and finite, positive variance σ². The batch average is</p>
+      <p class="formula">X̄ = (X₁ + ⋯ + Xₙ) / n.</p>
+      <p>Each term contributes μ to the expected sum. Dividing by n brings the expectation back to μ. Independence lets us add the variances. Dividing the sum by n divides its variance by n².</p>
+      <p class="formula">E(X̄) = μ<br>Var(X̄) = nσ² / n² = σ² / n</p>
+      <p>The standard deviation of the batch averages is called the <strong>standard error</strong>. Taking the square root gives</p>
+      <p class="formula">SE(X̄) = σ / √n.</p>
+      <p>These results hold even for small samples. Doubling the batch size from 30 to 60 reduces the standard error to about 71% of its previous value. To halve it, you need four times as many measurements per batch. Collecting more batches at the same n makes the histogram smoother without changing the underlying standard error.</p>
+      <h3>Whose spread are we measuring?</h3>
+      <p>The population standard deviation σ describes differences between parts. The standard error describes differences between estimates from repeated batches. Both use seconds when we work with times and their means. They answer different questions.</p>
+      <p>Try Uniform and Mean with n = 3. For a uniform deviation between 0 and 1 second, σ = 1/√12 seconds. The batch mean has standard error 1/6 second. Increase n to 12. Before you run another batch, predict which of those two numbers will change.</p>
+      <div class="check"><small>Spread on the raw scale</small><p id="spread"></p><a href="#lab">Compare batch sizes ↑</a></div>
+      <p>Run 100 repeatedly. The observed standard deviation across batches estimates the standard error directly. When we only have one batch, we can instead use its sample standard deviation s to estimate the standard error of the mean as s / √n.</p>
+      <h3>Where the bell curve enters</h3>
+      <p>Express each average as a distance from μ in standard errors. The central limit theorem says that as n grows, the distribution of that standardized average approaches a standard normal distribution.</p>
+      <p class="formula">Z = (X̄ − μ) / (σ / √n) &nbsp; → &nbsp; N(0, 1)</p>
+      <p>The arrow describes convergence in distribution. The individual measurements can remain skewed. Choose Standardized (Z) and turn on the normal reference. Compare n = 5 with n = 100. What happens to the right tail?</p>
+      <p>The law of large numbers explains why the unscaled averages concentrate near μ. The central limit theorem describes the <em>shape</em> that emerges when we magnify those shrinking differences by measuring them in standard errors. Standardizing a small sample mean can change its units and center while leaving its skewness intact.</p>
+      <details>
+        <summary>How the experiment calculates its references</summary>
+        <p>The skewed populations join two half-normal curves of different widths at zero. The normal and skewed populations extend beyond the plot. The uniform population spans 0 to 1.</p>
+        <p>For a statistic T, the standardized display uses (T − E[T]) / SD(T). For the mean, the center and standard error are exact. For quartiles, medians and ranges, a separate run of 5,000 samples estimates both. Switching scales keeps the same batches.</p>
+        <p>Studentized (t) replaces σ with the sample standard deviation s in the formula for Z. Under independent normal sampling the resulting statistic has a Student’s t distribution with n − 1 degrees of freedom. For skewed populations the t curve is a reference.</p>
+      </details>
+    </section>
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if we don’t know σ?</h3>
+      <p>Choose Normal, Mean and a batch size of 5. Turn on the reference curve. Compare Standardized (Z) with Studentized (t) on the same batches. The first divides by the true standard error. The second estimates it from each batch.</p>
+      <p class="formula">t = (X̄ − μ) / (s / √n)</p>
+      <p>Occasionally five observations land very close together. A small s can turn a modest difference from μ into a large t value. This extra variability gives the <strong>Student’s t distribution</strong> heavier tails than a standard normal. For independent normal measurements it has n − 1 degrees of freedom. Once you know the mean and four deviations from it, their sum determines the fifth.</p>
+      <p>Increase the batch size. As the estimate of σ becomes more stable, the t reference approaches the standard normal. Now switch to a skewed population. Does the same reference still fit as well?</p>
+      <h3>What if the machine warms up?</h3>
+      <p>Neighboring cycle times may rise and fall together. Positive correlations add covariance terms to the variance of the sum. The formula σ / √n can then understate the spread of the averages. Repeating the independent simulation more often cannot repair that assumption.</p>
+      <h3>What if we care about the range?</h3>
+      <p>Select Uniform, Range and Standardized (Z). Use n = 100 and run several batches. The range depends only on the extremes. It cannot exceed 1, and a single unusually short range creates a long left tail. Standardizing changes the center and scale but preserves that asymmetry. The theorem for averages makes no promise about the range.</p>
+    </section>
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>Where does 1.96 come from? On a standard normal curve, the area to the left of −1.96 is about 2.5%. Symmetry leaves another 2.5% above 1.96. The central area is about 95%.</p>
+      <p>How often does your statistic fall within 1.96 standard errors of its center? This check uses the original statistic in every display mode and includes results beyond the visible axis.</p>
+      <div class="check"><small>Your experiment</small><p id="comparison"></p><p id="tails"></p><a href="#lab">Return to the experiment ↑</a></div>
+      <p>Try the right-skewed population and Mean. Collect 1,000 batches of size 5, record the percentage, then repeat with size 60. Use the same number of batches so the two estimates have comparable sampling noise.</p>
+      <p>For the mean with known σ, the same inequality can be read in reverse. Whenever the sample mean falls within 1.96 standard errors of μ, the interval x̄ ± 1.96σ / √n contains μ. The fraction of intervals that capture the fixed mean over repeated samples is called <strong>coverage</strong>.</p>
+      <details>
+        <summary>How close is close enough?</summary>
+        <p>If the true fraction is 0.95, the standard error of a fraction from 1,000 independent batches is √(0.95 × 0.05 / 1,000), about 0.007. Differences of a percentage point can arise by chance. A good match in this one interval can still hide unequal tails. Inspect the histogram before using a normal approximation to predict rare delays.</p>
+      </details>
+      <p><strong>How much can we trust the answer?</strong> If the next decision depends on the slowest 1% of batches, what evidence would you ask for before using the bell curve?</p>
+    </section>
+    <section id="sources"><h2>References</h2>
+      <p>Penn State’s <a href="https://online.stat.psu.edu/stat500/Lesson04" target="_blank" rel="noopener noreferrer">Sampling Distributions</a> connects sample means, standard errors and the central limit theorem.</p>
+    </section>
+    <p>We could repeat the simulation to see how much the mean cycle time varied. At the machine, we may have just one batch and a timer that runs slow. Which sources of uncertainty can we estimate from those readings?</p>
+    <p><a href="uncertainty.html">Uncertainty in a measurement →</a></p>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/clt.js"></script>
+</body>
+</html>

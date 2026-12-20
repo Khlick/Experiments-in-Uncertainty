@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Probability distributions · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/book.css">
+  <script src="src/book.js"></script>
+  <link rel="stylesheet" href="src/chance.css">
+  <link rel="stylesheet" href="src/distributions.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main>
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>How far until the first defect?</h1>
+  <section class="predict">
+    <h2>What would you expect?</h2>
+    <p>A mill cuts metal rod from a continuous production line. Suppose an inspector usually finds two surface defects per ten metres. A customer needs a ten-metre length with no defects. Would you promise one clean piece in every five?</p>
+    <p>In <a href="chance.html#venn">Understanding chance</a> we asked which outcomes belong to an event. Here two inspectors describe the same event with different numbers. One counts defects. The other measures how far the rod runs before the first one appears.</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Inspect a rod</a><a href="#math">The mathematics</a><a href="#measure">Check a tolerance</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a></div>
+  <h2 id="explore">Explore</h2>
+  <p class="lead">Assume a constant defect rate and independent counts on disjoint lengths. Each inspection starts at a fresh location. Orange marks show defects within the cut. Move the cut along the same rod before inspecting another one. When does the count first change from zero? Changing the rate starts a new series.</p>
+  <p class="source">Data · Simulated defect locations from a homogeneous Poisson process. Each trial uses one new 20 m stretch of rod.</p>
+  <div class="lab distribution" id="rod">
+    <div class="bar"><h3>Two ways to find a clean cut</h3><button class="expand"></button></div>
+    <div class="split">
+      <figure>
+        <svg viewBox="0 0 500 430" role="img" aria-label="Simulated rod, Poisson defect count and exponential distance to first defect"></svg>
+        <figcaption>The dots on the two graphs mark the latest count and first defect distance, when visible. The orange bar at zero equals the orange tail area, including the part beyond 20 m.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Defects per 10 m <output id="rateOut"></output><input id="defectRate" type="range" min="1" max="5" step=".5" value="2"></label>
+        <label>Cut length <output id="cutOut"></output><input id="cut" type="range" min="1" max="15" step=".5" value="10"></label>
+        <div id="inspection"></div>
+        <button id="nextRod">Inspect another rod</button>
+        <button id="moreRods">Inspect 100 more</button>
+        <button id="resetRod">Reset</button>
+        <div class="reading">Chance of a clean cut<strong id="clean"></strong><div id="observed"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="math">
+      <h2>The mathematics</h2>
+      <p>A <strong>random variable</strong> assigns a number to an outcome. Here the outcome is a pattern of defects. For a cut of length L, call the number of defects N and the distance to the first defect D. Even if the first defect lies beyond the displayed rod, we know whether the cut is clean.</p>
+      <p class="formula">N = 0 &nbsp; exactly when &nbsp; D &gt; L</p>
+      <h3>Counting defects</h3>
+      <p>N takes whole-number values. Its <strong>probability mass function</strong> (PMF) gives each possible count a probability. In the binomial experiment we knew how many trials we had. Here there is no fixed number of opportunities for a flaw. In the Poisson model the expected count λ is the rate r per metre times L.</p>
+      <p class="formula">P(N = k) = e<sup>−λ</sup> λ<sup>k</sup> / k!</p>
+      <p>At two defects per ten metres, a ten-metre cut has λ = 2. Both the expected count and the variance equal 2. The expected value weights each possible count by its probability. The variance weights the squared distance of each count from that mean. A count of two is only one possible result. The chance of zero is e<sup>−2</sup> ≈ 13.53%.</p>
+      <h3>Measuring the first gap</h3>
+      <p>D can take any positive distance. Its <strong>probability density function</strong> (PDF) has units of inverse metres. A single position has zero probability under this continuous model. Integrating the density across a length gives a probability.</p>
+      <p class="formula">f(d) = r e<sup>−rd</sup> &nbsp; for d ≥ 0</p>
+      <p>The distance follows an exponential distribution. Since the event D &gt; L means no defects in the first L metres, we already know its probability. The area from L onward is e<sup>−rL</sup>. The mean distance is 1/r, or 5 m at the initial rate. Try a five-metre cut. Does “average distance” mean half the cuts are clean?</p>
+      <p>The <strong>cumulative distribution function</strong> (CDF) asks how much probability has accumulated through a threshold. For counts we add bars. For distance we take the area to the left.</p>
+      <p class="formula">F<sub>D</sub>(L) = P(D ≤ L) = 1 − e<sup>−rL</sup></p>
+    </section>
+    <section id="measure">
+      <small>From a model to a measurement</small>
+      <h2>Will the rod fit?</h2>
+      <p>A clean surface clears only the first inspection. A sleeve also imposes an upper limit on diameter. Record the measured diameter minus the target, in micrometres (µm), once per rod. A positive value means oversize. For this check any deviation at or below the chosen upper limit passes.</p>
+      <p>Imagine two processes, both centered at zero with standard deviation 10 µm. One produces normal deviations. The other spreads them uniformly between −10√3 and +10√3 µm. Which process can produce a deviation above 20 µm?</p>
+    </section>
+  </div>
+  <p class="source">Data · Simulated independent diameter deviations from the selected process. The comparison curve is a theoretical model.</p>
+  <div class="lab distribution" id="gauge">
+    <div class="bar"><h3>Read a probability from a tolerance</h3><button class="expand"></button></div>
+    <div class="split">
+      <figure>
+        <svg viewBox="0 0 500 430" role="img" aria-label="Density and cumulative distribution with an empirical staircase and a shared diameter limit"></svg>
+        <figcaption>The shaded area under the model density equals the height of the teal CDF at the limit. Each tick is one measured rod. The orange staircase counts the fraction of the sample at or below each value.</figcaption>
+      </figure>
+      <div class="panel">
+        <label>Process generating rods<select id="process"><option>Normal</option><option>Uniform</option></select></label>
+        <label>Model to compare<select id="model"><option>Normal</option><option>Uniform</option></select></label>
+        <label>Upper limit <output id="limitOut"></output><input id="tolerance" type="range" min="-30" max="30" value="10"></label>
+        <label><input id="standard" type="checkbox"> Show z-scores</label>
+        <button id="fresh">New sample of 25</button>
+        <button id="add">Add 100 rods</button>
+        <div class="reading">Model pass rate<strong id="pass"></strong><div id="actual"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section id="what-if">
+      <h2>What if…?</h2>
+      <h3>What if we change units?</h3>
+      <p>Select the normal model and set the upper limit to +10 µm. A <strong>z-score</strong> measures the distance from the mean in standard deviations. Here μ = 0 and σ = 10 µm.</p>
+      <p class="formula">Z = (X − μ) / σ</p>
+      <p>Switch to z-scores. The limit moves to +1. The density changes height because its units changed. The shaded probability stays at Φ(1) ≈ 84.13%, where Φ is the standard normal CDF. Standardize the uniform model too. What happens to its shape?</p>
+      <h3>What if the model is wrong?</h3>
+      <p>Generate uniform rods and keep the normal comparison curve. Add several hundred measurements. Each jump in the <strong>empirical CDF</strong> represents the fraction of observations at that value. The height at x is the count at or below x divided by the sample size. Change only the comparison model to keep every measurement fixed.</p>
+    </section>
+    <section id="evaluate">
+      <h2>How good is our answer?</h2>
+      <p>At zero both models predict a 50% pass rate. At +20 µm the uniform model predicts 100% and the normal model about 97.72%. A model can agree at the center and still give a poor estimate of how often a sleeve will jam.</p>
+      <p>Back at the first inspection, a damaged roller might leave marks at regular intervals. Which assumption behind the clean-cut calculation would you question? What would you record besides the total defect count?</p>
+      <p>Suppose the mill changes the lubricant in its machinery and the next batch passes inspection more often. What else changed between batches? To isolate the effect of the lubricant, we need to plan the comparison before we run the machines.</p>
+      <a href="experiments.html">Which lubricant would you choose? →</a>
+    </section>
+    <section id="sources">
+      <h2>References</h2>
+      <p>Penn State, STAT 414 · <a href="https://online.stat.psu.edu/stat414/Lesson12" target="_blank" rel="noopener noreferrer">The Poisson Distribution</a> and <a href="https://online.stat.psu.edu/stat414/Lesson15" target="_blank" rel="noopener noreferrer">Exponential, Gamma and Chi-Square Distributions</a>.</p>
+      <p>NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3661.htm" target="_blank" rel="noopener noreferrer">Normal Distribution</a> and <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3662.htm" target="_blank" rel="noopener noreferrer">Uniform Distribution</a>.</p>
+      <p>R statistical documentation · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html" target="_blank" rel="noopener noreferrer">Empirical Cumulative Distribution Function</a>.</p>
+    </section>
+    <a data-back href="./#chapters">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/lesson.js"></script>
+<script type="module" src="src/distributions.js"></script>
+</body>
+</html>
