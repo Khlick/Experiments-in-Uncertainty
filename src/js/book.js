@@ -22,6 +22,28 @@ document.addEventListener('DOMContentLoaded', () => {
     try { localStorage.setItem('book-theme', preference); } catch {}
     applyTheme();
   };
+  const footer=document.createElement('footer');
+  footer.className='bookCredit';
+  footer.innerHTML=`<div>© 2026 Khris Griffis · <em>Experiments in Uncertainty</em></div>
+    <details><summary>Attribution and reuse</summary>
+      <p>Commercial and noncommercial reuse is welcome under the applicable license.</p>
+      <p><strong>Original text and figures</strong> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. When sharing, credit Khris Griffis, link to the source and license, retain applicable notices and indicate changes.</p>
+      <p><strong>Original interactive software</strong> · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. When redistributing, include the license, retain applicable attribution and <a href="NOTICE">NOTICE</a> information, and mark modified files. A visible credit beside an embedded interactive is appreciated.</p>
+      <p>Third-party datasets, images and other materials retain their own terms. Check the chapter references before reusing them.</p>
+      <p><strong>Suggested credit</strong></p><blockquote></blockquote>
+      <button type="button">Copy credit</button>
+    </details>`;
+  const source=new URL(location.pathname.split('/').pop().replace(/^index\.html$/,''),'https://khlick.github.io/Interactives/');
+  const heading=document.querySelector('h1')?.textContent.trim();
+  const citation='© 2026 Khris Griffis, '+(source.pathname.endsWith('/')?'':'“'+heading+'”, ')+
+    'Experiments in Uncertainty. '+source.href+' · Text and figures CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Interactive software Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).';
+  footer.querySelector('blockquote').textContent=citation;
+  const copy=footer.querySelector('button');
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(citation);copy.textContent='Copied';}
+    catch{copy.textContent='Select the credit above to copy it';}
+  };
+  document.body.append(footer);
   const logo = document.querySelector('.brand svg');
   for (let x = 5; x <= 95; x += 5) {
     const y = 36 - 31 * Math.exp(-(((x - 50) / 20) ** 2));

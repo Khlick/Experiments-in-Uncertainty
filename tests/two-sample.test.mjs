@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalyst,tests,boxes,pairedModel,center} from '../src/two-sample.js';
-import {paired} from '../src/inference.js';
+import {catalyst,tests,boxes,pairedModel,center} from '../src/js/two-sample.js';
+import {paired} from '../src/js/inference.js';
 
 test('catalyst summaries match independent t calculations',()=>{
   const [s,w]=tests(catalyst(8,89.91,1.712),catalyst(8,92.86,14.965,true));

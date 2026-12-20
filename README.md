@@ -26,7 +26,15 @@ Open [the local textbook](http://127.0.0.1:8137/). No build step is required.
 ## Development
 
 - Run `npm test` with Node.js to check the numerical models.
-- Edit [the table of contents](src/contents.js) to organize chapters and lessons.
+- Edit [the table of contents](src/js/contents.js) to organize chapters and lessons.
 - See [the authoring guide](AUTHORING.md) for the page structure and publishing workflow.
 
 Each chapter includes sources for its data and mathematical methods.
+
+## Attribution and reuse
+
+© 2026 Khris Griffis, [Experiments in Uncertainty](https://khlick.github.io/Interactives/).
+
+Original prose and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original software is licensed under the [Apache License 2.0](LICENSE). Retain applicable [attribution notices](NOTICE). Both allow commercial and noncommercial use under their terms.
+
+Please credit Khris Griffis and link to the relevant lesson when embedding an interactive. Each page includes a suggested citation under **Attribution and reuse**. Third-party data, images and other materials remain subject to their own terms.

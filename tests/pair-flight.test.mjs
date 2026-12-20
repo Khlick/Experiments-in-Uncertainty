@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pairDraw,flight} from '../src/pair-flight.js';
+import {pairDraw,flight} from '../src/js/pair-flight.js';
 
 const points=[[1,3],[2,6],[3,8],[4,11]];
 test('permutations keep x fixed and use each y once, bootstrap copies whole rows',()=>{

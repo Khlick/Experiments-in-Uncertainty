@@ -47,7 +47,7 @@ function run(number) {
   get('mouseAlphaKey').hidden=resampling;
   get('mouseAlphaKey').textContent=(critical<0?'No count has an upper tail this small.':'Reject at '+critical+' or more females. Purple hatching marks this region.');
   get('litterChart').innerHTML = ink+label(265,249,'Female pups per litter','middle','axis');
-  get('lineup').innerHTML = latest.map(f=>`<span class="${f?'girl':'boy'}"><img src="src/mouse.svg" alt="">${f?'F':'M'}</span>`).join('');
+  get('lineup').innerHTML = latest.map(f=>`<span class="${f?'girl':'boy'}"><img src="src/images/mouse.svg" alt="">${f?'F':'M'}</span>`).join('');
   const females = latest.filter(Boolean).length;
   get('lastLitter').textContent = total ? 'Latest litter · '+females+' female, '+(n-females)+' male' : 'Choose Breed to simulate a litter.';
   get('mouseScore').textContent = total ? tail+' of '+total+' litters with at least '+threshold+' females · '+pct(tail/total) : 'No simulated litters yet';

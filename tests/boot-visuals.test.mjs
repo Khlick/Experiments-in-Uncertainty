@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fit} from '../src/association.js';
-import {replicate,limitsAt,percentileInterval} from '../src/regression-bootstrap.js';
-import {paired,pooledDraw,antCounts} from '../src/inference.js';
-import {pairedModel} from '../src/two-sample.js';
+import {fit} from '../src/js/association.js';
+import {replicate,limitsAt,percentileInterval} from '../src/js/regression-bootstrap.js';
+import {paired,pooledDraw,antCounts} from '../src/js/inference.js';
+import {pairedModel} from '../src/js/two-sample.js';
 
 const rows=[[0,1],[1,4],[2,4]];
 const model=fit(rows);

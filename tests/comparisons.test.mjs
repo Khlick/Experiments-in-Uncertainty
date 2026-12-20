@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {runs,average,box,swarm} from '../src/runs.js';
-import {anova,bootstrap,quantile,shuffle,machines,paired,testDesign,contingency} from '../src/inference.js';
+import {runs,average,box,swarm} from '../src/js/runs.js';
+import {anova,bootstrap,quantile,shuffle,machines,paired,testDesign,contingency} from '../src/js/inference.js';
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-7);
 

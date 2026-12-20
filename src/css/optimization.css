@@ -1,0 +1,10 @@
+.motion .trend {max-width:780px;padding:1em;margin:auto}
+.trend figcaption {font-size:.84em;text-align:center}
+.motion .ends {display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.motion .panel input:is([type=text],[type=number]) {background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:1em Consolas,monospace;display:block;padding:.5em;width:100%}
+.motion .panel small {font:inherit;font-size:.85em;color:var(--muted);text-transform:none;letter-spacing:normal}
+.motion .panel strong {color:var(--teal)}
+#oneStep {font-family:Consolas,monospace}
+#contour {cursor:crosshair}
+.motion .results strong {overflow-wrap:anywhere}
+@media(max-width:620px){.trend text {font-size:19px}}

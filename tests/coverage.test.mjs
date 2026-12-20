@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {models,theory,replicate} from '../src/coverage-model.js';
-import {anova,antCounts} from '../src/inference.js';
-import {average} from '../src/runs.js';
+import {models,theory,replicate} from '../src/js/coverage-model.js';
+import {anova,antCounts} from '../src/js/inference.js';
+import {average} from '../src/js/runs.js';
 
 function close(a,b,tolerance=1e-7) {
   assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b);

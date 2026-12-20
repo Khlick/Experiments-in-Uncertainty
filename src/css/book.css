@@ -164,3 +164,7 @@ article div a+a {margin-top:.7em}
 body :is(.lab,.instrument,#lab,.presets,.demo) :is(button:not(.expand),label,select),
 body button#sample {font-size:clamp(13px,1.03vw,16px)}
 body :is(.lab,.instrument,#lab) .expand {font-size:18px}
+
+.bookCredit {margin-top:3em;border-top:1px solid var(--grid);padding:1.4em 0;font-size:.84em;color:var(--muted);overflow-wrap:anywhere}
+.bookCredit details {margin:.5em 0}
+.bookCredit blockquote {max-width:68ch;margin:.6em 0 1em;border-left:3px solid var(--teal);padding-left:1em;color:var(--ink)}

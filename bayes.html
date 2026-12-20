@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bayesian inference · Experiments in Uncertainty</title>
-  <link rel="stylesheet" href="src/book.css">
-  <script src="src/book.js"></script>
-  <link rel="stylesheet" href="src/chance.css">
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/bayes.css">
 </head>
 <body>
 <header>
@@ -24,27 +25,74 @@
   <section class="predict"><h2>What would you expect?</h2>
     <p>A factory screen catches 99% of defective chips and flags only 1% of working ones. Your chip triggers an alarm. Would you discard it? What else do you need to know?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Screening</a><a href="#math">Bayes’ rule</a><a href="#updating">Updating a distribution</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">How good is our answer?</a></div>
+  <div class="lesson-links"><a href="#explore">Screening</a><a href="#math">PPV and Bayes’ rule</a><a href="#fallacy">Prosecutor’s fallacy</a><a href="#updating">Updating a distribution</a><a href="#darwin">Darwin’s maize</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">Evaluate</a></div>
   <h2 id="explore">Count the ways to get an alarm</h2>
   <p class="lead">Recall the <a href="chance.html#venn">conditional sample space</a>. Start with 100,000 chips, of which just 100 are defective. Follow each branch, then pool the flags. Raise the defect rate until most flagged chips are defective. Did the test itself improve?</p>
-  <p class="source">Illustrative screening model · Expected counts at fixed sensitivity and specificity of 99%.</p>
+  <p class="source">Illustrative screening model · Expected counts per 100,000 chips. Sensitivity and specificity start at 99%.</p>
   <div class="lab" id="screening">
     <div class="bar"><h3>Which chips get flagged?</h3><button class="expand"></button></div>
     <div class="split"><figure><svg viewBox="0 0 480 270" role="img" aria-label="Expected counts by chip condition and test outcome"></svg><figcaption>The bar conditions on an alarm. Teal represents true positives and orange represents false positives.</figcaption></figure>
-      <div class="panel"><label>Defect rate <output></output><input type="range" id="faults" min=".1" max="5" step=".1" value=".1"></label><div class="result" aria-live="polite"></div></div>
+      <div class="panel"><label>Defect rate <output></output><input type="range" id="faults" min=".1" max="5" step=".1" value=".1"></label>
+        <label>Sensitivity <output></output><input type="range" id="sensitivity" min="50" max="100" value="99"></label>
+        <label>Specificity <output></output><input type="range" id="specificity" min="90" max="100" value="99"></label>
+        <div class="result" aria-live="polite"></div></div>
     </div>
   </div>
   <div class="lesson-text">
-    <section id="math"><h2>Reverse the conditioning</h2>
-      <p>Let D mean defective and + mean flagged. Sensitivity is P(+ | D). Specificity is P(− | Dᶜ). We want the positive predictive value P(D | +). Write the same joint probability two ways, P(D ∩ +) = P(+ | D)P(D) = P(D | +)P(+). Dividing by the probability of a flag gives <strong>Bayes’ rule</strong>.</p>
-      <p class="formula">P(D | +) = P(+ | D)P(D) / P(+)</p>
-      <p>The <strong>prior</strong> P(D) is the defect rate before the test. The <strong>likelihood</strong> compares how readily each condition produces the observed result. The <strong>evidence</strong> P(+) sums over both conditions.</p>
-      <p class="formula">P(+) = 0.99 × 0.001 + 0.01 × 0.999</p>
-      <p>Of 1,098 expected flags, 99 identify defects. The <strong>posterior</strong> is about 9.02%. An alarm multiplies the prior odds of 1 to 999 by the likelihood ratio 0.99/0.01 = 99. Even that large shift leaves a working chip more likely.</p>
+    <section id="math"><h2>How often is an alarm right?</h2>
+      <p>The test catches 99 of the 100 defective chips. But there are 99,900 working chips. Even a 1% false alarm rate sends 999 of them into the same bin. Pick a flagged chip at random. Only about one in eleven is defective.</p>
+      <p>That chance is the <strong>positive predictive value (PPV)</strong>. It depends on how common defects are in the first place. We call that starting rate the <strong>prevalence</strong>.</p>
+      <p class="formula">PPV = true alarms / all alarms = 99 / (99 + 999) ≈ 9.02%</p>
+      <p>Raise the defect rate to 1%. Half the alarms are now right, even though the test hasn’t changed.</p>
+      <details><summary>How does Bayes’ rule give the same answer?</summary>
+        <p>Let D mean defective and + mean flagged. Sensitivity is the chance of catching a defect. Specificity is the chance of passing a working chip. Subtract specificity from one to get the false alarm rate.</p>
+        <p class="formula">P(D | +) = P(+ | D) P(D) / P(+)</p>
+        <p>Start with the defect rate (the prior). Use how likely an alarm is for each type of chip (the likelihood) to update it. The updated chance of a defect is the posterior.</p>
+        <p class="formula">PPV = (0.99 × 0.001) / [(0.99 × 0.001) + (0.01 × 0.999)]</p>
+      </details>
       <h3>Would a second alarm settle it?</h3>
-      <p>Only multiply by the same likelihood ratio again if the second result has the same conditional rates and is independent of the first given the chip’s condition. A fixture that repeatedly makes poor contact could trigger both alarms. How would you design a second check?</p>
+      <p>A second alarm gives the same boost to the odds only if the second result has the same conditional rates and is independent of the first given the chip’s condition. A fixture that repeatedly makes poor contact could trigger both alarms. How would you design a second check?</p>
     </section>
+    <section id="fallacy"><h2>The prosecutor’s fallacy</h2>
+      <p>In <a href="#collinsSource"><em>People v. Collins</em> (1968)</a>, witnesses described a couple and a partly yellow car linked to a robbery. The prosecutor argued that only one couple in 12 million would fit the description.</p>
+      <p>Consider two questions.</p>
+      <ol>
+        <li>If a couple is innocent, how likely are they to match the description?</li>
+        <li>If a couple matches the description, how likely are they to be innocent?</li>
+      </ol>
+      <p>The prosecutor’s figure was meant to answer the first question. Using it as the answer to the second is the <strong>prosecutor’s fallacy</strong>.</p>
+      <p>Think back to false alarms in the chip test. Even a rare coincidence can turn up when there are many opportunities for it. Try changing the number of couples below. What happens to the number of matches you’d expect by chance?</p>
+    </section>
+  </div>
+  <p class="source">Illustrative model inspired by <a href="#collinsSource">People v. Collins</a> · Suppose one couple committed the robbery and fits the description. All couples start equally likely. For this exercise, assume each innocent couple has a one-in-12-million chance of matching.</p>
+  <div class="lab" id="matchLab">
+    <div class="bar"><h3>One description, how many possible matches?</h3><button class="expand"></button></div>
+    <div class="split"><figure>
+      <div id="matchCounts"></div>
+      <div class="matchBar"><div id="matchShare"></div></div>
+      <figcaption>Among matches, teal represents the responsible couple’s share. Orange represents coincidental matches.</figcaption>
+    </figure><div class="panel">
+      <label>Possible couples <output id="poolOut"></output><input id="pool" type="range" min="1" max="24" value="12"></label>
+      <div id="poolPresets"><button data-pool="1">1 million</button><button data-pool="12">12 million</button><button data-pool="24">24 million</button></div>
+      <div class="result" id="matchResult" aria-live="polite"></div>
+    </div></div>
+  </div>
+  <div class="lesson-text">
+    <p>With 12 million couples, we’d expect about one innocent couple to match alongside the couple responsible. That’s an average. In any one search, there might be no coincidental matches or several.</p>
+    <details><summary>How does the base rate enter Bayes’ rule?</summary>
+      <p>Pick one couple at random before checking the description. With N possible couples, their starting chance of being responsible is 1/N. A match can happen in two ways.</p>
+      <ul>
+        <li>The couple committed the robbery and matches. The chance is 1/N.</li>
+        <li>The couple is innocent and matches by coincidence. The chance is (1 − 1/N) × 1/12,000,000.</li>
+      </ul>
+      <p>Bayes’ rule gives the share of matches that come from the first group.</p>
+      <p class="formula">P(responsible | match) = 1 / [1 + (N − 1)/12,000,000]</p>
+    </details>
+    <p><strong>What happened in court?</strong> The California Supreme Court reversed the conviction. The prosecution hadn’t established how common the traits were or whether they were independent. The model above shows why the size of the group matters. It can’t tell us whether the defendants were guilty.</p>
     <section><h2>When the probability itself is unknown</h2>
+      <p>For a chip we weighed two possibilities, working or defective. What if the unknown is a rate? Every value between zero and one is a candidate. Each gets a prior density and a likelihood. We add up the possibilities using an integral.</p>
+      <p class="formula">π(p | data) = L(p) π(p) / ∫₀¹ L(u) π(u) du</p>
+      <p>A rate that makes the data more likely gains weight relative to its competitors. We scale the curve to a total area of one. Probability now comes from area over a range of rates.</p>
       <p>In <a href="chance.html#mice">Breeding like mice</a> we fixed p = ½ and asked how often at least four of five pups would be female. Now let p vary continuously. Which values remain plausible after seeing four females? Assume independent outcomes with a common probability p.</p>
       <p>For k females among n pups, the binomial likelihood is proportional to pᵏ(1 − p)<sup>n−k</sup>. The binomial coefficient is constant across p. A Beta(a,b) prior has density proportional to p<sup>a−1</sup>(1 − p)<sup>b−1</sup>. Multiply and normalize by the integral over all p from zero to one. Adding the exponents gives a beta posterior directly.</p>
       <p class="formula">p | k,n ∼ Beta(a + k, b + n − k)</p>
@@ -63,8 +111,37 @@
     </div>
   </div>
   <div class="lesson-text">
-    <section id="what-if"><h2>What if…?</h2>
-      <p>A uniform prior gives Beta(5, 2) and a predictive probability of 5/7. A 95% credible interval encloses 95% of the posterior area under our assumptions. Compare this with the repeated-sampling interpretation of a <a href="uncertainty.html#coverage">confidence interval</a>. Would you still use this likelihood if you heard about the litter only because it was unusual?</p>
+    <h3>What changes when the sample grows?</h3>
+      <p>For four females in five pups, a uniform prior gives Beta(5, 2) and a predictive probability of 5/7. A 95% credible interval encloses 95% of the posterior area under our assumptions. Compare this with the repeated-sampling interpretation of a <a href="uncertainty.html#coverage">confidence interval</a>. Would you still use this likelihood if you heard about the litter only because it was unusual?</p>
+    <section id="darwin"><h2>Would you bet on the crossed plant?</h2>
+      <p>Charles Darwin grew maize from cross-fertilized and self-fertilized seeds. He matched seedlings of the same age and planted them on opposite sides of four pots. At an early measurement he recorded height to the leaf tips in inches. In the first pair the crossed plant was 6⅛ inches taller. In the second it was 8⅜ inches shorter.</p>
+      <p>Define p as the chance that the crossed plant is taller in a comparable pair. As in the <a href="design.html">paired experiment</a>, subtract within pairs. Keep only the sign. A narrow win counts as much as a large one, so this answers a question about frequency rather than average height gain. There were no ties.</p>
+      <p>Start with a uniform prior. Assume each pair gives an independent outcome with the same p. Each plus adds one to the first beta parameter. Each minus adds one to the second. Watch the orange area to the right of ½ as you reveal the first two pairs, then all 15.</p>
+    </section>
+  </div>
+  <p class="source">Observed data · <a href="#maizeSource">Darwin, Table 6/97</a>. All 15 early pairs in printed order, grouped by pot. The reveal order is for teaching.</p>
+  <div class="lab" id="maize">
+    <div class="bar"><button id="pairBack">Previous</button><button id="pairNext" class="primary">Next pair</button><button id="pairAll">All 15</button><button id="pairReset">Reset pairs</button><button class="expand"></button></div>
+    <div class="split"><figure><svg viewBox="0 0 480 280" role="img" aria-label="Prior and posterior densities for the probability of a taller crossed plant"></svg>
+      <figcaption>Teal shows the prior. Orange shows the posterior. Shading gives P(p &gt; ½). The thick segment spans the central 95% credible interval.</figcaption>
+    </figure><div class="panel">
+      <label>Prior<select id="plantPrior"><option value="1">Uniform · Beta(1, 1)</option><option value="5">Beta(5, 5)</option><option value="20">Beta(20, 20)</option></select></label>
+      <label>Pairs included <output></output><input id="pairs" type="range" min="0" max="15" value="0"></label>
+      <div id="plantStrip"></div><small>+ crossed taller · − selfed taller<br>Gaps separate pots.</small>
+      <div class="result" aria-live="polite"></div>
+    </div></div>
+    <div id="plantSummary"></div>
+    <details><summary>Inspect the paired heights in inches</summary>
+      <table><thead><tr><th>Pair</th><th>Pot</th><th>Crossed</th><th>Selfed</th><th>Difference</th></tr></thead><tbody id="plantRows"></tbody></table>
+    </details>
+  </div>
+  <div class="lesson-text">
+    <h3>Two questions, two answers</h3>
+    <p>With all 15 pairs, the crossed plant was taller 13 times. Assuming independent pairs with a common p, the likelihood is proportional to p¹³(1 − p)². The uniform prior gives Beta(14, 3).</p>
+    <p><strong>Is the underlying chance above half?</strong> Integrate the posterior density from ½ to 1. That area is about 99.79%. The central credible interval leaves 2.5% of the area in each tail.</p>
+    <p><strong>Will the next crossed plant be taller?</strong> Each possible p gives its own chance of a win. Average those chances under the posterior. The result is 14/17, about 82.35%. Even a convincing advantage leaves room for a loss.</p>
+    <section id="what-if"><h2>What if the pairs share more than a pot?</h2>
+      <p>The plants competed for space, and the selfed seeds came from one parent. Outcomes within a pot could move together. Treating every pair as independent could make the credible interval too narrow. Try the more concentrated Beta(20, 20) prior. How much does the conclusion depend on the prior? Changing that prior cannot resolve dependence. How would you replicate this study across pots and parents?</p>
       <h3>What if someone chooses which outcome you see?</h3>
       <p>A prize is placed uniformly behind one of three doors. Pick a door. The host knows where the prize is and opens an unchosen empty door, choosing randomly when both are empty. You can stay or switch. Are the two remaining doors equally likely now?</p>
     </section>
@@ -97,7 +174,7 @@
       <p>Your first pick wins with probability 1/3. Whenever it is wrong, the host must leave the prize behind the only other closed door. Switching wins in exactly those cases, with probability 2/3. At the end of every round we score both strategies against the same prize placement.</p>
       <p>We can also use <strong>Bayes’ theorem</strong>. Suppose you chose door 1 and the host opened door 2. If the prize is behind door 1, the host opens door 2 half the time. If the prize is behind door 3, the host must open door 2. Each prize location started with probability 1/3.</p>
       <p class="formula">P(prize at 3 | opens 2) = (1/3) / (1/6 + 1/3) = 2/3</p>
-      <p>The denominator adds the two ways the host could have opened door 2. The host’s action is twice as likely when door 3 holds the prize.</p>
+      <p>The host’s action is twice as likely when door 3 holds the prize.</p>
       <p>Suppose instead that the host opened an unchosen door at random and happened to reveal an empty door. When you initially picked the prize, this always happens. When you missed, it happens half the time. The weights are now 1/3 and (2/3)(1/2), so conditioning on an empty reveal gives equal chances. The host’s rule matters.</p>
     </details>
     <section id="evaluate"><h2>How good is our answer?</h2>
@@ -105,14 +182,19 @@
       <div class="check"><small>Switching strategy</small><p id="assessment"></p><a href="#monty">Return to the doors ↑</a></div>
       <p>Each round produces one win or loss for switching. Across independent rounds the win count follows the same binomial model as the turbine counts, with p = 2/3. The two strategies within a round are perfectly linked. Counting them as two independent experiments would exaggerate how much evidence we have.</p>
       <p>Agreement with 2/3 checks the simulation against the model. It cannot establish that a real host follows these rules. What would you need to observe to check that assumption?</p>
+      <p>The host’s rules shaped what we could infer from the door we saw. A sensor also gives us only part of the story. If a robot reports its position once a second, how much of its motion can we reconstruct?</p>
+      <a href="interpolation.html">What happened between measurements? →</a>
     </section>
     <section id="sources"><h2>Data and references</h2>
+      <p id="collinsSource">Supreme Court of California (1968), <a href="https://law.justia.com/cases/california/supreme-court/2d/68/319.html" target="_blank" rel="noopener noreferrer">People v. Collins, 68 Cal. 2d 319</a>. The opinion and appendix discuss the match calculation and the possibility of additional matches. The Bayesian example above is a separate teaching model.</p>
+      <p id="maizeSource">Charles Darwin (1876), <a href="https://www.gutenberg.org/files/4346/4346-h/4346-h.htm" target="_blank" rel="noopener noreferrer">The Effects of Cross and Self Fertilisation in the Vegetable Kingdom</a>, chapter VI, Table 6/97, Zea mays. We use the first heights, before subsequent plant losses, and count positive crossed-minus-selfed differences. The Bayesian analysis here is a teaching example.</p>
+      <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK550207/" target="_blank" rel="noopener noreferrer">Performance measures and predictive values</a> · William C. Thompson and Edward L. Schumann (1987), <a href="https://joelvelasco.net/teaching/122/thompson%26schumann87-statisticslaw.pdf" target="_blank" rel="noopener noreferrer">Interpretation of Statistical Evidence in Criminal Trials</a>.</p>
       <p>Chip rates and litter counts are illustrative. Games are simulated using the stated host policy. The game draws on Beth and Frank Chance’s Monty Hall applet.</p>
       <p><a href="https://online.stat.psu.edu/stat414/Lesson06" target="_blank" rel="noopener noreferrer">Penn State, Bayes’ theorem</a> · <a href="https://www.bookdown.org/kevin_davisross/stat415-handouts/beta-binomial.html" target="_blank" rel="noopener noreferrer">Kevin Ross, Beta-binomial model</a> · <a href="https://mathworld.wolfram.com/MontyHallProblem.html" target="_blank" rel="noopener noreferrer">MathWorld, Monty Hall problem</a></p>
     </section>
     <a data-back href="./#chapters">← Back to the chapter</a>
   </div>
 </main>
-<script type="module" src="src/lesson.js"></script>
-<script type="module" src="src/bayes.js"></script>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/bayes.js"></script>
 </body></html>

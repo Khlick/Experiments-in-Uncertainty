@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {approximation, binomial, ways, openDoor} from '../src/probability.js';
-import {populations, experiment} from '../src/sampling.js';
-import {calibration, fit, crossValidation, information, shuffle} from '../src/association.js';
+import {approximation, binomial, ways, openDoor} from '../src/js/probability.js';
+import {populations, experiment} from '../src/js/sampling.js';
+import {calibration, fit, crossValidation, information, shuffle} from '../src/js/association.js';
 
 const close = (a,b,tolerance=1e-9) => assert.ok(Math.abs(a-b)<tolerance, a+' vs '+b);
 const sum = values => values.reduce((s,v)=>s+v,0);

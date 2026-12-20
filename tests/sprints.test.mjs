@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {sprintFits} from '../src/sprints.js';
+import {sprintFits} from '../src/js/sprints.js';
 
 test('Olympic crossover by edition agrees with independent least squares fits',()=>{
   const html=readFileSync(new URL('../relationships.html',import.meta.url),'utf8');

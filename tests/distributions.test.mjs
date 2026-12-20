@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {poisson,defects,processes,empirical,bound} from '../src/distribution-models.js';
-import {average} from '../src/runs.js';
-import {machines} from '../src/inference.js';
+import {poisson,defects,processes,empirical,bound} from '../src/js/distribution-models.js';
+import {average} from '../src/js/runs.js';
+import {machines} from '../src/js/inference.js';
 
 function close(actual,expected) {
   assert.ok(Math.abs(actual-expected)<1e-8,actual+' differs from '+expected);

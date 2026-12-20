@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iteration and nonlinear equations · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/iteration.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+  <h1>When does the robot turn around?</h1>
+  <section class="predict"><h2>What would you expect?</h2>
+    <p>In the <a href="integration.html">distance experiment</a>, the robot moved away from the wall and came back. Its velocity was positive at three seconds and negative at four. Could you narrow down the instant it changed direction without solving a quadratic by hand?</p>
+  </section>
+  <div class="lesson-links"><a href="#explore">Iteration</a><a href="#solver">Root finder</a><a href="#math">Three methods</a><a href="#what-if">Stopping rules</a><a href="#basins">Basins of attraction</a><a href="#evaluate">Evaluate</a></div>
+  <div class="lesson-text">
+    <h2>Turn an observation into a better guess</h2>
+    <p>Use the exact velocity model v(t) = 6 − 0.8t − 0.3t². We want a <strong>root</strong>, a time when v(t) = 0. If the robot is still moving away, try a later time. If it’s already coming back, try an earlier one.</p>
+    <p class="formula">Next guess = current guess + gain × velocity<br>g(t) = t + λv(t)</p>
+    <p>Start at 2 seconds. The velocity is 3.2 m/s. With a gain of 0.25 s²/m, the first correction is 0.8 seconds. Feed 2.8 back into the same rule. Will the guesses settle down?</p>
+  </div>
+  <p class="source">Constructed model · The six-second robot trip without measurement noise. Each step updates an estimate of the turning time. It does not advance a physical clock.</p>
+  <div class="lab" id="explore">
+    <div class="bar"><button class="expand"></button></div>
+    <div class="split"><figure><svg id="web" viewBox="0 0 620 345" role="img" aria-label="Cobweb plot of successive time estimates"></svg>
+      <figcaption>Read the current guess along the horizontal axis in seconds. Move vertically to the teal curve, then horizontally to the dashed line to reuse the result. Orange traces the updates.</figcaption></figure>
+      <div class="panel">
+        <label>First guess <output id="startOut"></output><input id="start" type="range" min="0" max="6" step=".1" value="2"></label>
+        <label>Gain λ <output id="gainOut"></output><input id="gain" type="range" min=".05" max="1" step=".05" value=".25"></label>
+        <label><input type="checkbox" id="reflect"> Reflect about the turn</label>
+        <p>Try gains of 0.25, 0.50 and 0.85. Restart shows the initial guess. The trace stops after 30 updates, near the turn or outside the trip.</p>
+      </div>
+    </div>
+    <div class="results" id="webResults" aria-live="polite"></div>
+  </div>
+  <div class="lesson-text">
+    <h2>Will the next guess be closer?</h2>
+    <p>A <strong>fixed point</strong> satisfies g(t*) = t*. On the cobweb plot it’s where the update curve meets the diagonal. For our positive gain, the only way the guess can stay unchanged is for the velocity to vanish.</p>
+    <p>Close to a fixed point, a smooth update acts approximately like a straight line. Each error is multiplied by the local slope.</p>
+    <p class="formula">tₙ₊₁ − t* ≈ g′(t*)(tₙ − t*)</p>
+    <p>At t* = 10/3 seconds, the slope is 1 − 2.8λ in the units above. With λ = 0.25 the error keeps about 30% of its size. With λ = 0.50 the multiplier is −0.4, so the guesses alternate sides. At 0.85 the multiplier is −1.38. Small departures grow. These predictions apply near the crossing.</p>
+    <p>Switch on reflection. This deliberately uses the known answer to construct g(t) = 2t* − t. The slope is −1. Unless you start at the turn, two updates take you right back to the first guess. A repeating state can be a cycle.</p>
+    <h2>Can the equation choose the next step?</h2>
+    <p>Keep the robot equation and compare three ways to find a zero. Start with bisection and step once. Then switch methods. Which information does each method keep from the previous step?</p>
+  </div>
+  <p class="source">Constructed examples · The first equation uses seconds and m/s. The others use dimensionless inputs and outputs. Trigonometric arguments are in radians.</p>
+  <div class="lab" id="solver">
+    <div class="bar"><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg id="construction" viewBox="0 0 620 345" role="img" aria-label="Function and construction of the current root estimate"></svg>
+        <figcaption>Horizontal axis · x. Teal shows f(x). Orange marks the estimate on the axis and the function value above or below it. The view rescales with the construction.</figcaption>
+        <p id="update"></p>
+      </figure>
+      <div class="panel">
+        <label>Example<select id="example"></select></label>
+        <label>Method<select id="method"><option value="bisect">Bisection</option><option value="newton">Newton–Raphson</option><option value="secant">Secant</option></select></label>
+        <label>f(x) <input id="formula" type="text" maxlength="150" spellcheck="false"></label>
+        <small>Use * for products, ^ for powers, sin, cos, exp, log, sqrt and pi.</small>
+        <label>First x <input type="number" step="any" id="first"></label>
+        <label>Second x <input type="number" step="any" id="second"></label>
+        <strong id="state" role="status"></strong>
+      </div>
+    </div>
+    <div class="results" id="results"></div>
+    <figure class="history"><svg id="progressPlot" viewBox="0 0 620 155" role="img" aria-label="Log magnitude of residual and step versus update number"></svg>
+      <figcaption>Teal tracks |f(x)|. Orange tracks the absolute step, or the bracket half-width for bisection. Equal vertical intervals represent equal ratios. The dashed line marks the numerical tolerance. Values below 10⁻¹⁶ appear at the floor.</figcaption></figure>
+    <details><summary>Iteration history</summary>
+      <table><thead><tr><th>n</th><th>x</th><th>f(x)</th><th>Step or bound</th><th>Change (%)</th></tr></thead><tbody id="steps"></tbody></table>
+      <p>Relative change is 100 |xₙ − xₙ₋₁| / |xₙ|. It is undefined at zero. Row zero is the initial midpoint, Newton guess or newer secant point.</p>
+    </details>
+    <details class="inferenceFooter"><summary>Solver settings <span id="settings"></span></summary>
+      <div><label>Stop on<select id="rule"><option value="both">Both tests</option><option value="residual">Residual</option><option value="step">Step or bound</option></select></label>
+      <label>Tolerance<select id="tol"><option>1e-2</option><option>1e-4</option><option selected>1e-6</option><option>1e-10</option><option>1e-14</option></select></label>
+      <label>Update limit<select id="limit"><option>10</option><option selected>40</option><option>80</option></select></label></div>
+    </details>
+  </div>
+  <div class="lesson-text">
+    <section id="math"><h2>Three ways to find a crossing</h2>
+      <h3>Bisection · keep a promise</h3>
+      <p>At 2 seconds the robot’s velocity is +3.2 m/s. At 5 seconds it is −5.5 m/s. A continuous velocity must pass through zero somewhere between. At the midpoint, 3.5 seconds, the velocity is −0.475 m/s. Keep [2, 3.5] because the signs still differ. Watch the shaded bracket shrink.</p>
+      <p class="formula">m = (a + b)/2 &nbsp; · &nbsp; |m − r| ≤ (b − a)/2</p>
+      <p>Here r is a root in the current bracket. Each halving reduces the bound by half. A sign change alone cannot guarantee a root across a discontinuity. Try the repeated root example to see the reverse problem. A curve can touch zero without changing sign.</p>
+      <h3>Newton’s method · follow a tangent</h3>
+      <p>At the current guess, pretend the function follows its tangent. Set that line equal to zero and use its intercept as the next guess. The orange line shows the construction that produced the displayed estimate.</p>
+      <p class="formula">0 = f(xₙ) + f′(xₙ)(xₙ₊₁ − xₙ)<br>xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)</p>
+      <p>For the robot, acceleration gives the slope. At 2 seconds it is −2 m/s². Newton adds 1.6 seconds, overshooting the turn by about 0.27 seconds. Near a simple root of a sufficiently smooth function, the error typically shrinks quadratically. At a repeated root that speed can disappear. Compare the two convergence histories.</p>
+      <h3>Secant · reuse two measurements</h3>
+      <p>What if a derivative is expensive? Replace it with the slope through the last two points. This is the same <a href="differentiation.html#math">difference quotient</a> used to estimate velocity. After each step discard the older point, even if that loses the bracket.</p>
+      <p class="formula">mₙ = [f(xₙ) − f(xₙ₋₁)] / (xₙ − xₙ₋₁)<br>xₙ₊₁ = xₙ − f(xₙ)/mₙ</p>
+      <p>With initial times 2 and 5 seconds, the slope is −2.9 m/s². The first intercept is about 3.10345 seconds. If the two values are equal, a horizontal secant gives no unique intercept.</p>
+    </section>
+    <section id="what-if"><h2>What if the solver says it’s done?</h2>
+      <p>Choose Newton, then Small step. In Solver settings select Step or bound with tolerance 0.01. The first step is about 0.005. Look at the residual. The function exp(200x) + 1 is always positive, so no real root exists. Switch to Both tests and try again.</p>
+      <p>The <strong>residual</strong> |f(x)| measures how nearly the equation holds. A small step measures how little the estimate moved. For a simple root r, a local linear approximation gives |x − r| ≈ |f(x)| / |f′(r)|. A flat slope can turn a small residual into a substantial error in x.</p>
+      <p>This comparison uses one numerical threshold for both tests. In the robot experiment these tests have different units, seconds and m/s. In practice choose tolerances separately using the resolution of the instruments. A computed zero can also reflect rounding.</p>
+      <p>Restore Both tests and choose Two-cycle with Newton. Starting at 0, the first tangent lands at 1. The next lands at 0. Try bisection on the same equation. Does a failed iteration tell you whether a root exists?</p>
+    </section>
+    <h2 id="basins">Which root will Newton find?</h2>
+    <p>Consider f(x) = x³ − x. Its roots are −1, 0 and 1. Would you expect Newton’s method always to find the closest one? Start at 0.45. The first tangent crosses the axis on the other side of zero.</p>
+  </div>
+  <p class="source">Constructed example · 500 equally spaced starts per view. A color records the first known root approached within 10⁻⁷ in at most 50 updates.</p>
+  <div class="lab" id="basinLab">
+    <div class="bar"><h3>Basins of attraction</h3><button class="expand"></button></div>
+    <div class="split"><figure><svg id="map" viewBox="0 0 630 182" role="img" aria-label="Initial guesses colored by Newton destination"></svg>
+      <figcaption>Click a band to center the map there. Teal reaches −1, purple reaches 0 and orange reaches 1. Gray means unresolved. The marker tests the exact center independently of the pixels.</figcaption>
+    </figure><div class="panel">
+      <label>Starting x <output id="centerOut"></output><input type="range" id="center" min="-2" max="2" step=".000001" value=".45"></label>
+      <label>Window width<select id="span"><option>2</option><option>0.2</option><option>0.02</option><option>0.002</option></select></label>
+      <strong id="destination" aria-live="polite"></strong><button id="inspect">Trace this start in Newton</button>
+    </div></div>
+  </div>
+  <div class="lesson-text">
+    <section id="evaluate"><h2>How good is our answer?</h2>
+      <p>A basin of attraction collects the starting points that approach the same root. Zoom near a change in color. Close to a horizontal tangent, a small shift can send the next guess far away. A gray pixel only records the limits of this search.</p>
+      <p>Return to the robot. Find the turning time by two methods. Check the velocity on each side, compare the residuals and verify that the time lies within the six-second trip. A mathematical solution outside that interval would tell us little about the robot.</p>
+      <p>We found the instant when velocity vanished. To redesign the robot, we might instead seek a zero of a cost function’s slope. How could we tell whether we found a minimum?</p>
+      <a href="optimization.html">How light can we make a beam? →</a>
+    </section>
+    <section id="sources"><h2>Data and references</h2>
+      <p>The robot and test equations are synthetic. The velocity is the derivative of the <a href="interpolation.html#sources">position model</a>. The basin map uses the real Newton update for the stated cubic. No field measurements are used.</p>
+      <p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/matlab/fixed-point/" target="_blank" rel="noopener noreferrer">Fixed-point iteration</a> · <a href="https://fncbook.com/rootproblem/" target="_blank" rel="noopener noreferrer">Root conditioning</a> · <a href="https://fncbook.com/newton/" target="_blank" rel="noopener noreferrer">Newton’s method</a> · <a href="https://fncbook.com/secant/" target="_blank" rel="noopener noreferrer">Secant method</a>.</p>
+      <p>Jeffrey Chasnov, <a href="https://math.libretexts.org/Bookshelves/Applied_Mathematics/Numerical_Methods_%28Chasnov%29/02%3A_Root_Finding/2.01%3A_Bisection_Method" target="_blank" rel="noopener noreferrer">Bisection method</a>.</p>
+    </section>
+    <a data-back href="./#roots">← Back to the chapter</a>
+  </div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/iteration.js"></script>
+</body></html>

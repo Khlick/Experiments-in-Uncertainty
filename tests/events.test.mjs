@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {conditionalShares,overlap,probabilities,initial,change,allowed,width,height} from '../src/events.js';
+import {conditionalShares,overlap,probabilities,initial,change,allowed,width,height} from '../src/js/events.js';
 
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-7);
 test('circle lens, tangency, equality and containment',()=>{

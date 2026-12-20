@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {information} from '../src/association.js';
-import {fourOutcomes,biasSummary} from '../src/mi-bias.js';
+import {information} from '../src/js/association.js';
+import {fourOutcomes,biasSummary} from '../src/js/mi-bias.js';
 
 test('all ordered bootstrap draws of a balanced 2 by 2 table',()=>{
   const cells=[[0,0],[1,0],[0,1],[1,1]];

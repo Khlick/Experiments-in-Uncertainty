@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lots,experiment,assign,sequence} from '../src/allocation.js';
+import {lots,experiment,assign,sequence} from '../src/js/allocation.js';
 
 test('a lot difference can masquerade as a treatment effect',()=>{
   assert.equal(experiment(lots,6,0).difference,6);

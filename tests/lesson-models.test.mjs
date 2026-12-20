@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {binomial,beta} from '../src/probability.js';
-import {cutoff,gaussian,studentDensity} from '../src/sampling.js';
+import {binomial,beta} from '../src/js/probability.js';
+import {cutoff,gaussian,studentDensity} from '../src/js/sampling.js';
 
 test('five pups, two reference distributions',()=>{
   const tail=p=>binomial(5,p).slice(4).reduce((a,b)=>a+b);

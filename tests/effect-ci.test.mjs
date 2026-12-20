@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {acceleration,omitEach,effectDomain} from '../src/effect-ci.js';
-import {intervals} from '../src/intervals.js';
-import {average} from '../src/runs.js';
+import {acceleration,omitEach,effectDomain} from '../src/js/effect-ci.js';
+import {intervals} from '../src/js/intervals.js';
+import {average} from '../src/js/runs.js';
 
 test('reusing all ordered resamples at 90% matches independent NormalDist calculations',()=>{
   const row=[1,2,3,4,15];

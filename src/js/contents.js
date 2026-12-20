@@ -93,14 +93,27 @@ export const parts = [
     chapters: [
       planned('programming','Scientific computing and numerical error',
         'How can we tell whether a surprising measurement comes from the sensor or the calculation?'),
-      planned('approximation','Interpolation and numerical calculus',
-        'How does fitting a curve to a few position measurements affect the velocities and distances we calculate?'),
+      {
+        id:'approximation', title:'Interpolation and numerical calculus',
+        question:'How much of a robot’s motion can we recover from a few position readings?',
+        lessons:[
+          {title:'What happened between measurements?',href:'interpolation.html'},
+          {title:'How fast was it moving?',href:'differentiation.html'},
+          {title:'How far did it travel?',href:'integration.html'}
+        ]
+      },
       planned('linear-algebra','Numerical linear algebra and least squares',
         'How do we estimate the loads on a spring system when the measurements disagree?'),
-      planned('roots','Iteration and nonlinear equations',
-        'Why can two starting points lead to different roots, a cycle or no solution?'),
-      planned('optimization','Numerical optimization',
-        'How does the lightest feasible beam change as we tighten the limit on deflection?'),
+      {
+        id:'roots', title:'Iteration and nonlinear equations',
+        question:'Why can two starting points lead to different roots, a cycle or no solution?',
+        lessons:[{title:'When does the robot turn around?',href:'roots.html'}]
+      },
+      {
+        id:'optimization',title:'Numerical optimization',
+        question:'How does the lightest feasible beam change as we tighten the limit on deflection?',
+        lessons:[{title:'How light can we make a beam?',href:'optimization.html'}]
+      },
       planned('ode','Numerical methods for differential equations',
         'How finely must we divide space and time to predict the cooling of a metal plate?'),
       planned('simulation','Monte Carlo methods',

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numerical optimization · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/iteration.css">
+  <link rel="stylesheet" href="src/css/optimization.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How light can we make a beam?</h1>
+<section class="predict"><h2>What would you expect?</h2>
+<p>Imagine a robot carrying a sensor at the end of a beam. A thicker beam bends less but adds material. If you double the thickness, which changes more, the amount of material or the deflection? How would you decide when to stop adding material?</p></section>
+<div class="lesson-links"><a href="#explore">One variable</a><a href="#math">Search rules</a><a href="#land">Two variables</a><a href="#what-if">Constraints</a><a href="#beam">Beam design</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text">
+<h2>First decide what “best” means</h2>
+<p>For now, fix the width. Let x be the beam depth divided by a reference depth. The amount of material grows in proportion to x. In a simple bending model the deflection falls in proportion to 1/x³. Give those two penalties a common scale and add them to form an <strong>objective function</strong>, a score we want to minimize.</p>
+<p class="formula">J(x) = 27/x³ + x &nbsp; for 1 ≤ x ≤ 6</p>
+<p>The coefficient 27 expresses a design preference. At x = 3 the two terms contribute 1 and 3. Would you expect the minimum where the two penalties are equal? Step through the search, then use the slope to check your prediction.</p>
+</div>
+<p class="source">Constructed objectives · All inputs and scores here are dimensionless. The beam score illustrates a tradeoff. The physical deflection limit comes later.</p>
+<div class="lab" id="explore">
+  <div class="bar"><button class="expand"></button></div>
+  <div class="split"><figure>
+    <svg id="onePlot" viewBox="0 0 575 345" role="img" aria-label="Objective and search geometry"></svg>
+    <figcaption>Teal traces the objective. Golden-section search shades the retained interval and tests two points. Newton shows the current point, a dashed local parabola and its proposed step.</figcaption>
+    <p id="oneStep"></p>
+  </figure><div class="panel">
+    <label>Example<select id="example"><option>Beam tradeoff</option><option>Quadratic</option><option>Two valleys</option><option>Stationary inflection</option></select></label>
+    <label>Method<select id="method"><option value="gold">Golden section</option><option value="newton">Newton</option></select></label>
+    <label>Objective J(x)<input id="expression" type="text" maxlength="140" spellcheck="false"></label>
+    <small>Use * for products and ^ for powers. Try sin(x) + x^2.</small>
+    <div class="ends"><label>Left<input id="a" type="number" step="any"></label><label>Right<input id="b" type="number" step="any"></label></div>
+    <label>Newton start<input id="initial" type="number" step="any"></label>
+    <strong id="oneStatus" role="status"></strong>
+  </div></div>
+  <div class="results" id="oneResults"></div>
+  <figure class="trend"><svg id="oneHistory" viewBox="0 0 570 140" role="img" aria-label="Objective by iteration"></svg><figcaption>Current objective by update. The vertical scale follows the values seen so far.</figcaption></figure>
+  <details class="inferenceFooter"><summary>Solver settings <span id="oneSettings"></span></summary><div>
+    <label>Tolerance<select id="tol"><option>0.01</option><option selected>0.0001</option><option>0.000001</option></select></label>
+    <label>Update limit<select id="limit"><option>10</option><option selected>40</option><option>80</option></select></label>
+  </div></details>
+</div>
+<div class="lesson-text"><section id="math">
+<h2>What does each evaluation buy us?</h2>
+<p><strong>Golden-section search</strong> assumes a single valley. Place two probes u and v inside [a, b], with u &lt; v. If J(u) is lower, the minimum cannot lie beyond v. Otherwise, when J(v) is lower, discard the part to the left of u. For a strictly decreasing then increasing curve, equal heights bracket the minimum between the probes.</p>
+<p class="formula">r = (√5 − 1)/2 ≈ 0.618<br>u = b − r(b − a) &nbsp; · &nbsp; v = a + r(b − a)</p>
+<p>Each retained interval is r times as wide as the previous one. Because r² = 1 − r, one old probe is exactly where we need a new one. After two initial evaluations each update needs only one more. The count excludes points sampled to draw the curve.</p>
+<h3>Find a zero of the slope</h3>
+<p>In <a href="roots.html#solver">root finding</a> Newton followed a tangent to a zero. Apply the same idea to J′. Equivalently, fit a parabola using the local slope and curvature and step to its stationary point.</p>
+<p class="formula">J(x + s) ≈ J(x) + J′(x)s + ½J″(x)s²<br>xₙ₊₁ = xₙ − J′(xₙ)/J″(xₙ)</p>
+<p>For the beam, J′ = 1 − 81/x⁴ vanishes at x = 3. The curvature 324/x⁵ is positive throughout the interval. This is the minimum. At the optimum it’s the <em>marginal</em> cost and benefit that balance.</p>
+<p>Try Two valleys with Newton starting at zero. A small slope can also indicate a maximum. Check the sign of the curvature. Repeat from −1 and +1 and compare costs. Golden section has no global guarantee across two valleys either.</p>
+<details><summary>How does the solver handle a custom function?</summary><p>The parser carries the derivative through each arithmetic operation. A centered difference of that derivative estimates curvature with step 10⁻⁵ max(1, |x|). This needs a smooth function near the current point. Newton is unrestricted. The endpoints set its initial plot window, which expands to include the proposed step. Golden section searches only inside those endpoints. For a bounded design, check endpoints too.</p></details>
+</section>
+<h2 id="two">Which way is downhill?</h2>
+<p>Now choose two coordinates. A contour connects locations with the same objective. At a regular point the gradient is perpendicular to that contour and points toward increasing values. Step in the opposite direction to decrease the objective locally.</p>
+<p class="formula">∇J = (∂J/∂x, ∂J/∂y) &nbsp; · &nbsp; zₙ₊₁ = zₙ − α∇J(zₙ)</p>
+<p>In the narrow valley J = x² + 6y², a fixed step multiplies x by 1 − 2α and y by 1 − 12α. Try α = 0.10, then 0.17. Can the search move closer along one axis while moving farther away along the other?</p>
+</div>
+<p class="source">Synthetic landscapes · Both coordinates range from −3 to 3. Click the map to set the starting point. The search stops if the next gradient step leaves the map.</p>
+<div class="lab" id="land">
+  <div class="bar"><button class="expand"></button></div>
+  <div class="split"><figure>
+    <svg id="contour" viewBox="0 0 560 445" role="img" aria-label="Objective contours and search trajectory"></svg>
+    <figcaption>Orange tracks the search. A contrasting ring marks the best point visited. Random search scatters trials across the square.</figcaption>
+  </figure><div class="panel">
+    <label>Landscape<select id="terrain"><option value="valley">Narrow valley</option><option value="wells">Two valleys</option><option value="wifi">Wi-Fi placement</option><option value="custom">Custom objective</option></select></label>
+    <label hidden>J(x,y)<input type="text" id="custom" maxlength="100" value="(x-1)^2 + (y+1)^2"></label>
+    <label>Search<select id="strategy"><option value="fixed">Fixed step</option><option value="backtrack">Backtracking</option><option value="random">Random search</option></select></label>
+    <label>Initial x <output id="x0Out"></output><input id="x0" type="range" min="-3" max="3" step=".01" value="-2"></label>
+    <label>Initial y <output id="y0Out"></output><input id="y0" type="range" min="-3" max="3" step=".01" value="1.8"></label>
+    <label>Step α <output id="alphaOut"></output><input id="alpha" type="range" min=".01" max=".5" step=".01" value=".10"></label>
+    <strong id="landStatus"></strong>
+  </div></div>
+  <div class="results" id="landResults"></div>
+  <figure class="trend"><svg id="landHistory" viewBox="0 0 570 140" role="img" aria-label="Objective history for the selected search"></svg><figcaption>Gradient methods show current cost. Random search shows the lowest cost seen so far.</figcaption></figure>
+  <details class="inferenceFooter"><summary>Solver settings <span id="landSettings"></span></summary><div><label>Update limit<select id="budget"><option>10</option><option selected>40</option><option>100</option></select></label></div></details>
+</div>
+<div class="lesson-text">
+<h3>How long should a step be?</h3>
+<p>Backtracking tries the chosen α first. If the objective falls too little, halve α and try again. In this lab the required decrease is 0.0001α‖∇J‖². This is an Armijo line search along the negative gradient. It can rescue an oversized step, but a good local direction does not identify the deepest valley.</p>
+<p>Imagine placing a Wi-Fi access point. A simulator gives one score for each location. Choose Wi-Fi placement and start at (−2, 1). Compare backtracking with random search. Which finds the narrow, high-scoring region on the right? What information would you need to run gradient descent if all you could request was a score?</p>
+<details><summary>How the landscapes are constructed</summary>
+<p>The two-valley cost is (x² − 2)² + y² + 0.4x. The illustrative Wi-Fi score is exp(−r₁²/2) + 1.4 exp(−3r₂²), where r₁ and r₂ are distances to (−1.4, 0.9) and (1.2, −1). We minimize 2 minus this score. It represents two favorable sites without modeling radio propagation.</p>
+<p>Gradient methods use analytic slopes and stop below a gradient norm of 10⁻⁵. Random search uses a repeatable sequence of uniform proposals in the square, seeded at 17. Changing the start leaves those proposals fixed. An update can cost several function evaluations in backtracking, so equal update counts need not represent equal work.</p></details>
+<section id="what-if"><h2>What if a design has to meet a limit?</h2>
+<p>Return to the sensor beam. Instead of assigning a penalty for bending, require the tip to move by no more than a specified amount. For fixed length and density, minimizing mass means minimizing cross-sectional area bh. Width b and vertical depth h can each range from 1 to 5 cm.</p>
+<p>For a rectangular cantilever with an end load P, small elastic deflections and constant stiffness, the bending model gives</p>
+<p class="formula">I = bh³/12 &nbsp; · &nbsp; δ = PL³/(3EI) = 4PL³/(Ebh³)</p>
+<p>Here I is the second moment of area, L the length and E the elastic modulus. Doubling width halves the deflection. Doubling depth reduces it to one eighth. Both changes double the area. Which dimension would you increase first?</p></section></div>
+<p class="source">Illustrative beam · L = 400 mm, P = 187.5 N, E = 200,000 N/mm². Converting b and h from centimetres to millimetres gives δ = 24/(bh³) mm. This simplified comparison omits strength, joints and buckling.</p>
+<div class="lab" id="beam">
+  <div class="bar"><h3>Find the lightest feasible section</h3><button class="expand"></button></div>
+  <div class="split"><figure>
+    <svg id="design" viewBox="0 0 540 440" role="img" aria-label="Feasible beam designs in width and depth coordinates"></svg>
+    <figcaption>Teal shading shows feasible designs. The teal point minimizes area. Orange marks your design and its equal-area curve. With a tolerance, the dashed reference shows the nominal limit.</figcaption>
+  </figure><div class="panel">
+    <label>Width b (cm) <output id="widthOut"></output><input type="range" id="width" min="1" max="5" step=".01" value="3"></label>
+    <label>Depth h (cm) <output id="depthOut"></output><input type="range" id="depth" min="1" max="5" step=".01" value="4"></label>
+    <label>Deflection limit (mm) <output id="capOut"></output><input type="range" id="cap" min=".03" max=".18" step=".005" value=".1"></label>
+    <label>Undersize allowance (cm) <output id="allowOut"></output><input type="range" id="allow" min="0" max=".3" step=".01" value="0"></label>
+    <button id="optimum">Use lightest feasible size</button><strong id="designStatus" role="status"></strong>
+  </div></div><div class="results" id="beamResults"></div>
+</div>
+<div class="lesson-text">
+<section id="evaluate"><h2>Does the optimum survive manufacturing?</h2>
+<p>Set the limit to 0.10 mm and choose the lightest design. Its depth is 5 cm and width 1.92 cm. Now allow each dimension to fall short by 0.10 cm. The worst case uses both smaller dimensions. Does your design still meet the requirement?</p>
+<p>For an allowance e and deflection limit D, the boundary is (b − e)(h − e)³ = 24/D. Along that boundary, increasing depth reduces the required nominal area over the slider ranges. The minimum uses the largest permitted depth. The button rounds the corresponding width up to the nearest 0.01 cm. The reported minimum uses continuous dimensions.</p>
+<p>Reduce D until even the largest section fails. No choice of search algorithm can make that feasible. Which assumption would you revisit first, the material, the length or the available space?</p>
+<p>We modeled a bounded shortfall. If we had measured manufacturing variation instead, we could ask how often a design would fail. That question brings us back to <a href="distributions.html">probability distributions</a>.</p>
+</section>
+<section id="sources"><h2>Data and references</h2>
+<p>All examples are constructed. The beam lab reduces a constrained design to two dimensions and one deflection requirement. It is an illustration of optimization, not a validated structural design.</p>
+<p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.golden.html" target="_blank" rel="noopener noreferrer">SciPy · Golden-section minimization</a> · <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxslides.pdf" target="_blank" rel="noopener noreferrer">Boyd and Vandenberghe, Convex Optimization, chapter 9</a> for backtracking, gradient and Newton steps. The nonconvex examples explore where local methods can fail.</p>
+<p><a href="https://www.staff.city.ac.uk/~ra600/ME1105/Lectures/ME1110-12.pdf#page=15" target="_blank" rel="noopener noreferrer">City, University of London · Cantilever beam deflection for a rectangular section</a>.</p>
+</section><a data-back href="./#optimization">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/optimization.js"></script>
+</body></html>

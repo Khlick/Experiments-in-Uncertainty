@@ -1,0 +1,14 @@
+.motion .panel [hidden] {display:none}
+#solver .panel input {display:block;width:100%;box-sizing:border-box;padding:.5em;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:.4em;font:1em Consolas,monospace}
+#solver small {text-transform:none;letter-spacing:normal}
+#solver #state {color:var(--teal)}
+#solver #update {font:1em Consolas,monospace;overflow-wrap:anywhere}
+#solver .history {max-width:820px;margin:auto;padding:1em}
+.history figcaption {font-size:.85em}
+#solver details:not(.inferenceFooter) {padding:1em;border-top:1px solid var(--grid);overflow:auto;font-size:.85em}
+#steps tr:last-child {color:var(--teal)}
+#solver table {width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#solver td,#solver th {padding:.35em}
+#map {cursor:crosshair}
+@media(max-width:650px){.history text {font-size:19px}}
+

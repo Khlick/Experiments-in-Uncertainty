@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {describe,inverseECDF} from '../src/descriptive.js';
+import {describe,inverseECDF} from '../src/js/descriptive.js';
 
 const waits = readFileSync(new URL('../src/data/geyser.csv',import.meta.url),'utf8')
   .trim().split(/\r?\n/).slice(1).map(row=>Number(row.split(',')[0])).sort((a,b)=>a-b);

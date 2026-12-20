@@ -1,10 +1,10 @@
 # Experiments in Uncertainty
 
-The book is a static site. Serve this directory over HTTP so the browser can load JavaScript modules. There is no build step. The old gallery manifest, interactives.json, is unused.
+The book is a static site. Serve this directory over HTTP so the browser can load JavaScript modules. There is no build step. Keep lesson HTML in the root, JavaScript in src/js, styles in src/css, static images in src/images and datasets in src/data. The chapter list in src/js/contents.js drives the homepage and lesson navigation.
 
 ## Add a chapter
 
-Open [src/contents.js](src/contents.js). Find the part you want and insert a chapter object in its chapters array. Separate adjacent objects with commas. For example, insert this after Probability distributions in Observation.
+Open [src/js/contents.js](src/js/contents.js). Find the part you want and insert a chapter object in its chapters array. Separate adjacent objects with commas. For example, insert this after Probability distributions in Observation.
 
 ```js
 {
@@ -20,7 +20,7 @@ Save and refresh. The chapter appears as Planned. The order of the arrays contro
 ## Publish a lesson
 
 1. Copy [lesson-template.html](lesson-template.html) to a descriptive filename at the project root, for example resolution.html. Keeping lesson pages at the root makes the relative paths work on GitHub Pages.
-2. Edit the browser title, opening question and five sections. Add the figure and accessible controls in Explore. For a separate script, create src/resolution.js and add `<script type="module" src="src/resolution.js"></script>` before the closing body tag. Keep src/lesson.js for the chapter link.
+2. Edit the browser title, opening question and five sections. Add the figure and accessible controls in Explore. For a separate script, create src/js/resolution.js and add `<script type="module" src="src/js/resolution.js"></script>` before the closing body tag. Keep src/js/lesson.js for the chapter link.
 3. Replace the chapter’s empty lessons array with the following. Add more objects to this array for more lessons in the same chapter.
 
 ```js
@@ -44,7 +44,7 @@ Insert an object into the outer parts array. Its chapters array holds the same c
 }
 ```
 
-The homepage supplies a default illustration. To customize it, add an entry keyed by the part ID in the illustrations object in src/home.js. Use SVG coordinates in the 360 by 190 view box.
+The homepage supplies a default illustration. To customize it, add an entry keyed by the part ID in the illustrations object in src/js/home.js. Use SVG coordinates in the 360 by 190 view box.
 
 ## Editorial notes
 

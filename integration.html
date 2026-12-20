@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How far did it travel? · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How far did it travel?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>The robot returns to the wall after six seconds. Its final position is the same as its starting position. Should the odometer read zero? Finish the sum once with signed velocity, then switch to speed.</p></section>
+<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
+<p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
+<div class="lab" id="explore" data-page="distance">
+<div class="bar"><button class="primary" id="play">Play</button><button id="prev">Previous</button><button id="next">Next</button><button id="finish">Finish</button><label>Speed <input type="range" min=".25" max="4" step=".25" id="rate" value="1"><output id="rateOut">1×</output></label><button id="reset">Reset record</button><button class="expand"></button></div>
+<div class="bar"><label>Readings <output id="countOut"></output><input type="range" id="count" min="3" max="31" value="7" step="1"></label><label>Noise bound <output id="noiseOut"></output><input type="range" id="noise" min="0" max="0.5" value="0" step="0.01"></label><label><input type="checkbox" id="uneven"> Uneven timing</label></div>
+<div class="split"><figure><svg id="plot" viewBox="0 0 630 336" role="img" aria-label="How far did it travel?"></svg><figcaption>The thin curve shows the true rate. Dots mark available rates. Orange traces the latest panel and teal shows earlier panels. Areas below zero subtract from the sum.</figcaption></figure>
+<div class="panel"><label class="wide">Method<select id="method"><option value="trap">Trapezoid</option><option value="left">Left rectangle</option><option value="mid">Midpoint</option><option value="right">Right rectangle</option><option value="simpson">Simpson ⅓</option><option value="three">Simpson ⅜</option></select></label>
+<label>Rates<select id="source"><option value="exact">Exact model</option><option value="record">From positions</option></select></label><label><input type="checkbox" id="speedMode"> Integrate speed |v|</label><strong id="where"></strong><p id="ruleNote"></p></div></div>
+<div class="results" id="results" aria-live="polite"></div><p id="notice"></p></div>
+<div class="lesson-text">
+<section id="math"><h2>From one panel to a whole trip</h2>
+<p>At the start the velocity is 6 m/s. A left rectangle assumes that rate lasts for the entire first second, giving 6 m. The actual position at one second is 5.5 m. Step back to the start and try the trapezoid. Averaging 6 and 4.9 m/s gives 5.45 m for that same second.</p>
+<p>Each rule chooses a shape between rates. Multiply its average height in metres per second by the time span in seconds. Add the contributions to approximate the integral. This is numerical quadrature.</p>
+<p class="formula">Displacement = ∫ v(t) dt &nbsp; · &nbsp; Distance = ∫ |v(t)| dt</p>
+<p>For an interval of width h, a rectangle uses h times the rate at the left end, midpoint or right end. A trapezoid integrates the straight line joining two rates. When only endpoint readings are available, the midpoint of that line gives the same answer as the trapezoid.</p>
+<h3>When is a curved panel worth it?</h3>
+<p>Simpson’s ⅓ rule integrates a quadratic through three equally spaced rates. Simpson’s ⅜ rule uses a cubic through four. Here h is the time between consecutive readings, and each panel covers two or three steps respectively.</p>
+<p class="formula">⅓ rule &nbsp; h(v₀ + 4v₁ + v₂)/3<br>⅜ rule &nbsp; 3h(v₀ + 3v₁ + 3v₂ + v₃)/8</p>
+<p>Both rules integrate cubics exactly up to rounding. On the original record, finish either rule using exact signed velocities. The rate is quadratic, so the zero result follows from the rule even with only seven readings. The final displacement alone could also hide errors of opposite signs. Compare partial sums with the exact position along the way.</p></section>
+<section id="what-if"><h2>What if a panel crosses the turnaround?</h2>
+<p>Switch to speed. Taking the absolute value creates a corner at 10/3 seconds. A polynomial spanning that corner need not give the right area. Try 7, 19 and 31 readings with Simpson’s ⅓ rule. With 19 readings the turn falls exactly on a panel boundary. What happens when it moves inside a panel again?</p>
+<p>On smooth functions with bounded derivatives, composite midpoint and trapezoid errors scale as O(h²), while both Simpson rules give O(h⁴) for sufficiently smooth rates. Those guarantees need care at a corner. A fitted polynomial can even dip below zero between positive samples.</p></section>
+<section id="evaluate"><h2>Did we measure the right thing?</h2>
+<p>The model reaches 320/27 m and returns. Its distance is 640/27 m, about 23.70 m. Compare with that benchmark after finishing the sum. Use absolute error because a relative error for zero displacement would divide by zero.</p>
+<p>Choose rates from positions and increase the noise. The experiment now uses the <a href="differentiation.html#math">centered estimate</a> with one-sided endpoints. More panels can improve the area calculation while the rate estimates get worse. Which part of your procedure would you change first?</p>
+<p>Return to the <a href="interpolation.html#explore">position record</a> and move one reading. Follow that change through the velocity and distance estimates. Where does its influence stop?</p>
+<p>We used the known turnaround time to check the distance. Suppose all we knew was the velocity equation. How could we locate its zero one guess at a time?</p>
+<a href="roots.html">When does the robot turn around? →</a></section></div>
+<div class="lesson-text"><section id="sources"><h2>Data and references</h2>
+<p>Constructed trajectory · Position in metres is s(t) = t(6 − t)(1 + t/10) for 0 ≤ t ≤ 6 seconds. The readings are synthetic. Uneven timing shifts interior times by up to 30% of one regular step. The noise control scales repeatable, bounded offsets by reading index. Manual edits replace individual values.</p>
+<p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/integration/" target="_blank" rel="noopener noreferrer">Numerical integration</a> · <a href="https://dlmf.nist.gov/3.5" target="_blank" rel="noopener noreferrer">NIST Digital Library of Mathematical Functions · Quadrature</a></p>
+</section><a data-back href="./#approximation">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/motion.js"></script>
+</body></html>

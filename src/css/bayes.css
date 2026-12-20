@@ -1,0 +1,21 @@
+.matchBar {background:var(--orange);border-radius:.4em;overflow:hidden;margin:2em 0}
+#matchShare {height:2em;background:var(--teal)}
+#plantStrip {display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;font:bold 1em monospace}
+#plantStrip span:is(:nth-child(4),:nth-child(7),:nth-child(12)) {margin-left:.5em}
+#plantStrip .win {color:var(--teal)}
+#plantStrip .loss {color:var(--orange)}
+#plantSummary {display:flex;flex-wrap:wrap;text-align:center;border-block:1px solid var(--grid);font-size:.85em}
+#plantSummary div {flex:1 1 12em;padding:.8em}
+#plantSummary strong {display:block;color:var(--teal);font-size:1.12em}
+#maize details {padding:1em;font-size:.85em;overflow:auto}
+#maize table {width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#maize td,#maize th {padding:.35em;border-bottom:1px solid var(--grid)}
+#maize .unused {background:var(--panel)}
+#maize tr:not(.unused) td:first-child {color:var(--teal);font-weight:bold}
+
+
+#maize .result {grid-column:1/-1}
+
+#poolPresets {display:flex;flex-wrap:wrap;gap:.4em;grid-column:1/-1}
+#matchCounts {text-align:center}
+#matchLab .result {grid-column:1/-1}

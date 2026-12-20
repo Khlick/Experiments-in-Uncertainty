@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How fast was it moving? · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How fast was it moving?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>At three seconds the robot is near its furthest point. Compare the readings just before and after that instant. Would the two intervals give you the same direction of travel? Choose the fourth reading on the original record and switch methods.</p></section>
+<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
+<p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
+<div class="lab" id="explore" data-page="velocity">
+<div class="bar"><button class="primary" id="play">Play</button><button id="prev">Previous</button><button id="next">Next</button><button id="finish">Finish</button><label>Speed <input type="range" min=".25" max="4" step=".25" id="rate" value="1"><output id="rateOut">1×</output></label><button id="reset">Reset record</button><button class="expand"></button></div>
+<div class="bar"><label>Readings <output id="countOut"></output><input type="range" id="count" min="3" max="31" value="7" step="1"></label><label>Noise bound <output id="noiseOut"></output><input type="range" id="noise" min="0" max="0.5" value="0" step="0.01"></label><label><input type="checkbox" id="uneven"> Uneven timing</label></div>
+<div class="split"><figure><svg id="plot" viewBox="0 0 630 336" role="img" aria-label="How fast was it moving?"></svg><figcaption>The thin curve is the true path. Teal highlights the readings used and the estimated slope through the selected orange point. Play walks through the record.</figcaption></figure>
+<div class="panel"><label class="wide">Method<select id="method"><option value="central">Centered</option><option value="forward">Forward</option><option value="backward">Backward</option></select></label>
+<label>Reading <output id="focusOut"></output><input type="range" id="focus" min="1" max="7" value="4" step="1"></label><p id="used"></p><a href="interpolation.html#explore">Edit positions</a></div></div>
+<div class="results" id="results" aria-live="polite"></div><p id="notice"></p></div>
+<div class="lesson-text">
+<section id="math"><h2>A slope has units and a direction</h2>
+<p>A metre gained in a second gives an average velocity of +1 m/s. A negative sign means motion toward the wall. At the default fourth reading the backward estimate is +2.1 m/s and the forward estimate is −0.5 m/s. Both are correct averages over their own intervals.</p>
+<p class="formula">Forward &nbsp; [s(t + h) − s(t)] / h<br>Backward &nbsp; [s(t) − s(t − h)] / h<br>Centered &nbsp; [s(t + h) − s(t − h)] / (2h)</p>
+<p>At equal spacing the centered estimate averages those two slopes, giving +0.8 m/s. The generating model gives v(t) = 6 − 0.8t − 0.3t², or +0.9 m/s at three seconds. The robot is still moving away. The exact turnaround occurs at t = 10/3 seconds.</p>
+<h3>Why use both sides?</h3>
+<p>Expand a smooth position function about t. The forward slope begins with v(t) + h s″(t)/2. The backward slope begins with v(t) − h s″(t)/2. The leading errors cancel in the average. In the range where truncation dominates, halving h typically halves the one-sided error and quarters the centered error.</p>
+<details><summary>Unequal times and endpoints</summary><p>Let a be the time since the previous reading and b the time until the next. Weight the backward slope by b/(a+b) and the forward slope by a/(a+b). This is the slope of the quadratic through the three readings at the middle time. At either end the experiment uses the available one-sided slope.</p></details></section>
+<section id="what-if"><h2>What if we could sample almost continuously?</h2>
+<p>Imagine taking two nearly identical position readings. Their difference shrinks with h. A small measurement error can now dominate that difference. Even without sensor noise the computer stores only finitely many digits.</p></section></div>
+<p class="source">Separate step-size experiment · Same analytic path at t = 2 s, with and without fixed position offsets bounded by 1 mm. Uses the method above.</p>
+<div class="lab"><div class="bar"><h3>When a smaller step hurts</h3><button class="expand"></button></div>
+<div class="split"><figure><svg id="errors" viewBox="0 0 630 336" role="img" aria-label="Absolute derivative error versus step on logarithmic axes"></svg><figcaption>Teal uses the clean model. Orange adds the same offsets at every step size. Both axes are logarithmic. Errors below 10⁻¹⁶ m/s are drawn at the floor.</figcaption></figure>
+<div class="panel"><label>Step (s) <output id="stepOut"></output><input type="range" id="step" min="-14" max="0" value="-2" step="0.1"></label><p id="errorText"></p></div></div></div>
+<div class="lesson-text"><section id="evaluate"><h2>How good is our answer?</h2>
+<p>Move left from one second. The clean estimate improves until subtraction and rounding begin to matter. The noisy estimate can lose accuracy much earlier. Two errors bounded by ε can change a forward slope by as much as 2ε/h. A chance cancellation at one step size may disappear on the next trip.</p>
+<p>Try several neighboring step sizes. Then check the sign of the velocity before and after the turn. If we add the signed motion over the trip the two directions cancel. What would an odometer record?</p>
+<a href="integration.html">How far did it travel? →</a></section></div>
+<div class="lesson-text"><section id="sources"><h2>Data and references</h2>
+<p>Constructed trajectory · Position in metres is s(t) = t(6 − t)(1 + t/10) for 0 ≤ t ≤ 6 seconds. The readings are synthetic. Uneven timing shifts interior times by up to 30% of one regular step. The noise control scales repeatable, bounded offsets by reading index. Manual edits replace individual values.</p>
+<p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/finitediffs/" target="_blank" rel="noopener noreferrer">Finite differences</a> · <a href="https://fncbook.com/fd-converge/" target="_blank" rel="noopener noreferrer">Convergence of finite differences</a></p>
+</section><a data-back href="./#approximation">← Back to the chapter</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/motion.js"></script>
+</body></html>

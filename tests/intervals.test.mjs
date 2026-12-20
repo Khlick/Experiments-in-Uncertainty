@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {estimate,jackknife,intervals} from '../src/intervals.js';
-import {runs,average} from '../src/runs.js';
+import {estimate,jackknife,intervals} from '../src/js/intervals.js';
+import {runs,average} from '../src/js/runs.js';
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-9,a+' vs '+b);
 

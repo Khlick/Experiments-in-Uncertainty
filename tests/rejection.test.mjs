@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {boundary,correlationDomain} from '../src/rejection.js';
-import {pairDraw} from '../src/pair-flight.js';
-import {information} from '../src/association.js';
+import {boundary,correlationDomain} from '../src/js/rejection.js';
+import {pairDraw} from '../src/js/pair-flight.js';
+import {information} from '../src/js/association.js';
 
 test('permutation boundaries respect the plus-one correction and ties',()=>{
   const scores=Array.from({length:99},(_,i)=>i-49);

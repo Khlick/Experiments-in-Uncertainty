@@ -1,0 +1,40 @@
+.motion .bar {gap:.75em}
+.motion .bar label {display:flex;align-items:center;gap:.5em}
+.motion .bar input[type=range] {width:7em}
+.motion .bar output {min-width:2em;color:var(--teal)}
+.motion .panel label {display:block}
+.motion .panel select {max-width:100%}
+.motion .panel output {font-size:.9em}
+.motion .split figure {padding:1em}
+.motion .split svg {max-height:55vh}
+.motion .split svg text {font-size:14px}
+.motion .results {display:flex;flex-wrap:wrap;gap:1em;padding:1em;border-top:1px solid var(--grid);text-align:center;font-size:.86em}
+.motion .results div {flex:1 1 9em}
+.motion .results strong {display:block;color:var(--teal);font:1.18em Consolas,monospace;margin-top:.3em}
+.motion #notice {font-size:.8em;padding:.65em 1.4em;border-top:1px solid var(--grid)}
+.motion [data-page=position] #plot {touch-action:none;cursor:crosshair}
+.motion [data-page=position] circle {cursor:grab}
+.motion .panel p {font-size:.9em}
+.motion .panel input[type=checkbox] {margin-right:.45em}
+.motion .panel .wide {grid-column:1/-1}
+.motion .bar+.bar {border-block:1px solid var(--grid)}
+@media(max-width:650px){
+ .motion .split figure {padding:.45em}
+ .motion .split svg text {font-size:18px}
+ .motion .panel {grid-template-columns:1fr}
+ .motion .panel output {display:inline;float:right}
+ .motion .results {font-size:.8em}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .motion .activeSlope {stroke-dasharray:1;animation:drawSlope .18s ease-out}
+ .motion .activePanel {animation:fillPanel .18s ease-out}
+ @keyframes drawSlope {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes fillPanel {from{opacity:.15}to{opacity:1}}
+}
+@media(max-width:650px){
+ .motion .bar:first-child {gap:.4em}
+ .motion .bar:first-child label {order:2}
+ .motion .bar:first-child .expand {order:3}
+ .motion .split svg text {font-size:20px}
+}

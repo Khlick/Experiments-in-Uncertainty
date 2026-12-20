@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {permutationCounts,anova,antCounts} from '../src/inference.js';
+import {permutationCounts,anova,antCounts} from '../src/js/inference.js';
 
 test('observed F splits its bin, with ties and overflow included in the upper tail',()=>{
   const f = anova(antCounts).f;

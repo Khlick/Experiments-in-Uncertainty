@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ranks,association,nearest,saturation} from '../src/dependence.js';
+import {ranks,association,nearest,saturation} from '../src/js/dependence.js';
 
 const rows=[[1,3],[4,2],[7,10],[9,6],[11,1],[15,17],[21,24]];
 test('Spearman uses midranks and matches scipy.stats.spearmanr',()=>{
