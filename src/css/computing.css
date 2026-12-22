@@ -35,7 +35,7 @@
 #bits>div:nth-child(2) {color:var(--orange)}
 #bits>div:nth-child(3) {color:var(--teal)}
 #stored {font:1em Consolas,monospace;overflow-wrap:anywhere}
-@media(max-width:600px){.compute th,.compute td{padding:.25em}.pile .card{font-size:.95em}.pile{min-height:11em}.compute #stacks small{font-size:.68em}}
+@media(max-width:600px){.compute th,.compute td{padding:.25em}.pile{min-height:11em}.compute #stacks small{font-size:.68em}}
 
 #bits b {color:inherit;text-align:center}
 #bits>div:nth-child(3)>div {display:grid;grid-template-columns:repeat(13,1fr)}

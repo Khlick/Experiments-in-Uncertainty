@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prediction and model selection · Experiments in Uncertainty</title>
+  <title>Does the best fit make the best prediction? · Experiments in Uncertainty</title>
   <link rel="stylesheet" href="src/css/book.css">
   <script src="src/js/book.js"></script>
   <link rel="stylesheet" href="src/css/chance.css">
@@ -23,31 +23,49 @@
 </header>
 <main class="motion studies">
   <small><a id="trail" href="./#chapters">Chapters</a></small>
-<h1>Will the curve predict a new reading?</h1>
-<section class="predict"><h2>What would you expect?</h2><p>A flexible calibration curve follows nearly every training point. A simpler one misses a few. Tomorrow another engineer will use the instrument. Which curve would you hand over?</p></section>
-<div class="lesson-links"><a href="#explore">Fit and test</a><a href="#math">Cross-validation</a><a href="#what-if">Prediction intervals</a><a href="#evaluate">Evaluate</a></div>
+<h1>Does the best fit make the best prediction?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>Two engineers calibrate the same sensor using the same measurements. One fits a simple curve that follows the general trend. The other fits a polynomial that passes through nearly every observation.</p>
+<p>Which engineer has produced the better calibration?</p>
+<p>Before answering, consider what happens when someone takes a measurement neither engineer has seen.</p></section>
+<div class="lesson-links"><a href="#explore">Fit and test</a><a href="#math">Cross-validation</a><a href="#surprise">Prediction in bits</a><a href="#what-if">Prediction intervals</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="explore"><h2>Choose a curve before seeing the answers</h2>
 <p>The <a href="nonlinear.html#curve">saturating sensor</a> raised a question about shape. Here you can compare five calibration models using exactly the same readings. Start with the line, then try the ninth-degree polynomial. Which reduces the training error? Use the five-fold scores to choose a model, then reveal the test readings once.</p>
 <p>Data · Simulated sensor responses in millivolts. Each study uses 25 training and 100 independent test readings at the centers of equally spaced intervals from 0 to 10 V. The response saturates and independent normal measurement error has the selected known standard deviation. Noise changes generate a fresh study.</p></section></div>
-<div class="lab" id="explore"><div class="bar"><button id="newData">New study</button><label data-inference="level">Confidence <select id="level"><option>90</option><option selected>95</option><option>99</option></select></label><button class="expand"></button></div>
+<div class="lab" id="experimentPanel"><div class="bar"><button id="newData">New study</button><label data-inference="level">Confidence <select id="level"><option>90</option><option selected>95</option><option>99</option></select></label><button class="expand"></button></div>
 <div class="split"><figure><svg id="fitPlot" viewBox="0 0 490 310" role="img" aria-label="Fitted calibration with training and optional test data and pointwise intervals"></svg>
 <figcaption>Teal dots trained the curve. Orange dots are held out. The teal band estimates the mean. The orange band predicts one new reading. The vertical line marks the input under inspection. The display clips extreme fits at the frame.</figcaption></figure>
 <div class="panel"><label>Calibration model<select id="model"><option value="1">Line</option><option value="3">Cubic</option><option value="9">Degree 9</option><option value="exp">Exponential</option><option value="hill">Hill</option></select></label>
-<label>Noise SD (mV) <output id="noiseOut">1</output><input type="range" id="noise" min="0.25" max="2" step="0.25" value="1"></label><label>Inspect input (V) <output id="probeOut">5</output><input type="range" id="probe" min="0" max="10" step="0.1" value="5"></label>
+<label for="noise">Noise SD (mV) <output id="noiseOut">1</output><input type="range" id="noise" min="0.25" max="2" step="0.25" value="1"></label><label for="probe">Inspect input (V) <output id="probeOut">5</output><input type="range" id="probe" min="0" max="10" step="0.1" value="5"></label>
 <label><input type="checkbox" id="confidence" checked> Mean interval</label><label><input type="checkbox" id="prediction" checked> Prediction interval</label><label><input type="checkbox" id="reveal" > Reveal test readings</label><label><input type="checkbox" id="truth" > Show generating curve</label></div></div>
-<div class="noteRow" id="fitNote"></div><div class="results" id="fitStats"></div><div class="noteRow">Five-fold validation error by model · RMSE in mV</div><div class="results" id="scores"></div></div>
+<div class="noteRow" id="fitNote"></div><div class="noteRow" id="fitBits" hidden></div><div class="results" id="fitStats"></div><div class="noteRow">Five-fold validation error by model · RMSE in mV</div><div class="results" id="scores"></div></div>
 <div class="lesson-text"><section id="math"><h2>Let each training point take a turn outside the fit</h2>
 <p>Root mean square error (RMSE) squares the prediction errors, averages them and takes the square root. Large misses count heavily. Its units match the response.</p>
 <p>For <strong>five-fold cross-validation</strong>, sort the inputs and assign every fifth reading to the same fold. Fit on 20 points, predict the other five and repeat until each training reading has one held-out prediction. The five folds have equal size, so pooling their squared errors gives each reading equal weight.</p>
-<p>A line can <strong>underfit</strong> by missing curvature. A flexible polynomial can <strong>overfit</strong> by following noise. The model with the smallest validation error gets an advantage from being selected. Keep a separate test set for the final assessment. If you use test results to change your choice, you need fresh data to assess that revised decision.</p></section>
+<p>A line can <strong>underfit</strong> by missing curvature. A flexible polynomial can <strong>overfit</strong> by following noise. The model with the smallest validation error gets an advantage from being selected. Keep a separate test set for the final assessment. If you use test results to change your choice, you need fresh data to assess that revised decision.</p>
+<details class="reasoning"><summary>When does a test set become part of fitting?</summary>
+<p>Imagine trying twenty curves and reporting the one with the smallest error on the same held-out readings. Those readings helped us choose a curve. To estimate how the entire selection procedure performs, reserve fresh measurements or repeat the selection inside each training split.</p></details>
+</section>
+<section id="surprise"><h2>What does a missed prediction cost in bits?</h2>
+<p>Turn on <strong>Show generating curve</strong> and move the input. Look for a place where the fitted curve misses the true mean by one noise standard deviation. What happens to the extra surprise when that gap doubles?</p>
+<p>In the <a href="nonlinear.html#geometry">independence experiment</a>, we measured the cost of ignoring dependence. Here we compare two normal distributions for a fresh reading at the same voltage. Both use the known noise SD σ. One centers on the true mean μ and the other on the fitted value m, held fixed after training.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>D</mi><mo stretchy="false">(</mo><mtext mathvariant="normal">true</mtext><mo>∥</mo><mtext mathvariant="normal">fitted</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>μ</mi><mo>−</mo><mi>m</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn></mrow></mfrac></mrow></math>
+</p>
+<p>A gap of one σ costs about 0.72 bits per reading on average. Twice the gap costs four times as much. We can check this directly in a simulation because we know μ. With real equipment we need independent measurements to assess prediction.</p>
+<details><summary>How does this connect to least squares?</summary>
+<p>In the log ratio of the two normal densities, their common scaling factors cancel. The numerator of the resulting expression is <math><mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>m</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>. Its expectation is <math><mrow><mo stretchy="false">(</mo><mi>μ</mi><mo>−</mo><mi>m</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math> because both squared errors include the same noise variance.</p>
+<p>For independent readings, likelihoods multiply and log likelihoods add. With common known σ the negative log likelihood in bits is a constant plus SSE/(2σ² ln 2). Minimizing training SSE therefore maximizes Gaussian likelihood. A model chosen this way can still predict poorly on new readings.</p></details></section>
 <section id="what-if"><h2>What if we need one reading rather than the average?</h2>
 <p>Inspect 5 V, then move toward an edge. For a fixed, correctly specified model with independent Gaussian noise of known SD σ, the estimated mean at input x has variance σ²h(x). The leverage h(x) measures how much the fitted value depends on noise in the training data. A new reading adds its own independent variance σ².</p>
-<p class="formula">Mean response · ŷ ± z* σ√h<br>New reading · ŷ ± z* σ√(1 + h)</p>
-<p>For design matrix X and the column of basis values b at the chosen input, h = bᵀ(XᵀX)⁻¹b. All five fits are linear in their fitted coefficients. The two curved response models use fixed shape parameters. These intervals apply at a single input and omit model selection uncertainty. They cannot repair a biased curve.</p></section>
+<p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Mean response</mtext><mspace width="1.0em"></mspace><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>±</mo><msup><mi>z</mi><mo>*</mo></msup><mi>σ</mi><msqrt><mi>h</mi></msqrt></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">New reading</mtext><mspace width="1.0em"></mspace><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>±</mo><msup><mi>z</mi><mo>*</mo></msup><mi>σ</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mi>h</mi></mrow></msqrt></mrow></math>
+</p>
+<p>For design matrix X and the column of basis values b at the chosen input, <math><mi>h</mi><mo>=</mo><msup><mi>b</mi><mrow><mi>T</mi></mrow></msup><mo>(</mo><msup><mi>X</mi><mrow><mi>T</mi></mrow></msup><mi>X</mi><msup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>b</mi></math>. All five fits are linear in their fitted coefficients. The two curved response models use fixed shape parameters. These intervals apply at a single input and omit model selection uncertainty. They cannot repair a biased curve.</p></section>
 <section id="evaluate"><h2>Where should the test set come from?</h2>
 <p>Interleaving observations works here because the errors are independent and the task is interpolation. To forecast next week, hold out later times. To predict a new site, hold out entire sites. Neighbors on either side of a random split can share enough information to make the score look better than deployment will be.</p>
-<p>Our calibration predicts an instrument reading from a known input. A screening test reverses the question. Given the reading, how likely is the underlying condition? <a href="bayes.html">What does a positive test tell us? →</a></p></section>
-<section id="sources"><h2>Data and references</h2><p>Simulated values follow 2 + 12x²/(9 + x²) plus Gaussian noise. The exponential basis is exp(−x/3) and the Hill basis is x²/(9 + x²). Each has a fitted offset and scale. The comparison adapts the author’s multimodel and prediction experiments.</p>
+<p>Our calibration predicts an instrument reading from a known input. Now reverse the question. Given a positive rapid COVID-19 test, how likely is a current infection? Would your answer change if infections were rare? <a href="bayes.html">What does a positive test tell us? →</a></p></section>
+<section id="sources"><h2>Data and references</h2><p>Shun-ichi Amari (2016), <a href="https://doi.org/10.1007/978-4-431-55978-8" target="_blank" rel="noopener noreferrer">Information Geometry and Its Applications</a>, Springer, §§2.8.2–2.8.3, pp. 46–47. We use base-two logarithms for bits.</p><p>Simulated values follow <math><mrow><mn>2</mn><mo>+</mo><mn>12</mn><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false">(</mo><mn>9</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> plus Gaussian noise. The exponential basis is exp(−x/3) and the Hill basis is <math><mrow><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false">(</mo><mn>9</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math>. Each has a fitted offset and scale. The comparison adapts the author’s multimodel and prediction experiments.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://online.stat.psu.edu/stat501/Lesson03">Penn State · Estimation and prediction</a> · <a target="_blank" rel="noopener noreferrer" href="https://scikit-learn.org/stable/modules/cross_validation.html">Scikit-learn · Cross-validation, grouped data and time series</a>.</p>
 </section><a data-back href="./#relationships">← Back to the chapter</a></div>
 </main>

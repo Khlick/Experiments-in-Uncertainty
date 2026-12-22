@@ -72,7 +72,7 @@
 <text x="20" y="250">0</text>
 <text x="148" y="61">y</text>
 <text x="236" y="103" class="load">r</text>
-<text x="242" y="187">aF̂</text>
+<g role="img" aria-label="a times F hat"><text x="242" y="187">aF</text><path d="M254 174l2.4-2 2.4 2" style="fill:none;stroke:currentColor;stroke-width:1.3"/></g>
 <text x="130" y="237" transform="rotate(-26.565 130 237)">Possible predictions</text>
 <text class="note" x="20" y="297">Schematic · residual enlarged</text>
 </svg></div>
@@ -81,7 +81,10 @@
 <div class="lesson-text">
 <h2>Turn a known load into a calibration</h2>
 <p>Use the original stiffnesses from the spring rig. First solve for the displacements with no middle load. Next apply one extra newton at block 2. The <em>change</em> in position per newton is the response vector a.</p>
-<p class="formula">Ka = [0, 1, 0]ᵀ &nbsp; · &nbsp; a ≈ [0.259, 0.518, 0.230]ᵀ m/N</p>
+<p class="formula">
+  <math display="block"><mrow><mi>K</mi><mi>a</mi><mo>=</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false">]</mo><mi mathvariant="normal">T</mi></msup></mrow></math>
+  <math display="block"><mrow><mi>a</mi><mo>≈</mo><mo stretchy="false">[</mo><mn>0.259</mn><mo>,</mo><mn>0.518</mn><mo>,</mo><mn>0.230</mn><msup><mo stretchy="false">]</mo><mi mathvariant="normal">T</mi></msup><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">N</mi></mrow></mrow></math>
+</p>
 <p>Doubling the added force doubles every change. For a trial force F the model predicts aF. Divide a measured change yᵢ by its response aᵢ to get one gauge’s force estimate. Try to match all three orange measurements with a single setting.</p>
 </div>
 <p class="source">Simulated gauge readings · True middle load 2 N. The error slider scales fixed offsets (+0.06, −0.04, +0.08) m added to the three displacement changes. These are constructed errors, not a random sample.</p>
@@ -89,22 +92,32 @@
 <div class="bar"><h3>One load, three estimates</h3><button class="expand"></button></div>
 <div class="split"><figure><svg id="gauges" viewBox="0 0 580 315" role="img" aria-label="Three measured and predicted displacement changes and individual force estimates"></svg>
 <figcaption>Orange shows the measured change. Teal shows the prediction. Each gap is a residual. The numbers below the gauges are their separate force estimates.</figcaption></figure>
-<div class="panel"><label>Trial force <output id="trialOut"></output><input type="range" id="trial" min="0" max="4" step=".01" value="1.5"></label>
-<label>Error multiplier <output id="errorOut"></output><input type="range" id="error" min="0" max="3" step=".1" value="1"></label>
+<div class="panel"><label for="trial">Trial force <output id="trialOut"></output><input type="range" id="trial" min="0" max="4" step=".01" value="1.5"></label>
+<label for="error">Error multiplier <output id="errorOut"></output><input type="range" id="error" min="0" max="3" step=".1" value="1"></label>
 <label><input id="auto" type="checkbox"> Use least-squares force</label>
 <p>Set the errors to zero. Can you close all three gaps? Restore the errors and watch what happens to aᵀr at the minimum.</p></div></div>
 <p class="stepGuide" id="forceGuide"></p><div id="fitResults" class="results" aria-live="polite"></div></div>
 <div class="lesson-text">
-<section id="math"><h2>Why do the residuals meet the line at a right angle?</h2>
+<section id="math"><h2>Why is the residual vector perpendicular to the fitted vector?</h2>
 <p>Three measurements and one unknown give an <strong>overdetermined system</strong>. An exact solution exists only if the measured vector y lies on the line of predictions aF. The least-squares estimate chooses the closest point on that line. The squared length of the remaining gap is the sum of squared residuals.</p>
-<p class="formula">r = y − aF &nbsp; · &nbsp; S(F) = rᵀr = Σᵢ(yᵢ − aᵢF)²</p>
-<p>Differentiating gives S′(F) = −2aᵀr. At the minimum the dot product vanishes, so the residual is orthogonal to a. Solving for F gives</p>
-<p class="formula">F̂ = (aᵀy)/(aᵀa) ≈ 2.034 N at the default settings.</p>
-<p>Why not average the three force estimates? Substitute yᵢ = aᵢ(yᵢ/aᵢ) in the numerator. Each individual estimate gets weight proportional to aᵢ². The middle gauge gets more weight because its displacement changes more per newton. We’ve treated a metre of error equally at every gauge. Different sensor precisions could call for weighted least squares.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>r</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>a</mi><mi>F</mi></mrow></math>
+  <math display="block"><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>F</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>r</mi><mi mathvariant="normal">T</mi></msup><mi>r</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><mi>F</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>
+</p>
+<p>Differentiating gives <math><mi>S</mi><mo>′</mo><mo>(</mo><mi>F</mi><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn><msup><mi>a</mi><mrow><mi>T</mi></mrow></msup><mi>r</mi></math>. At the minimum the dot product vanishes, so the residual is orthogonal to a. Solving for F gives</p>
+<p class="formula">
+  <math display="block"><mrow><mover class="hat" accent="true"><mi>F</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mfrac><mrow><msup><mi>a</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow><mrow><msup><mi>a</mi><mi mathvariant="normal">T</mi></msup><mi>a</mi></mrow></mfrac><mo>≈</mo><mn>2.034</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">N</mi><mspace width="1.0em"></mspace><mtext mathvariant="normal">at the default settings</mtext></mrow></math>
+</p>
+<p>Why not average the three force estimates? Substitute <math><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>i</mi></mrow></msub><mo>(</mo><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub><mo>/</mo><msub><mi>a</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo></math> in the numerator. Each individual estimate gets weight proportional to aᵢ². The middle gauge gets more weight because its displacement changes more per newton. We’ve treated a metre of error equally at every gauge. Different sensor precisions could call for weighted least squares.</p>
+<p>Compare the <a href="relationships.html#projection">three-reading projection</a> with the intercept switched off. Here the sensitivity vector a plays the role of x. The model assumes zero displacement at zero load, so <math><msup><mi>a</mi><mrow><mi>T</mi></mrow></msup><mi>r</mi><mo>=</mo><mn>0</mn></math> does not require the three residuals to sum to zero.</p>
 <h3>From one unknown to several</h3>
-<p>Now calibrate the middle gauge itself. Suppose it has an unknown zero offset and an unknown sensitivity. Apply several known forces and fit displacement = β₀ + β₁F. Each row of the design matrix B is [1, Fᵢ]. Its two columns span all displacement records that a straight line can predict at those loads.</p>
-<p class="formula">Bᵀ(y − Bβ̂) = 0 &nbsp; ⟹ &nbsp; BᵀBβ̂ = Bᵀy</p>
+<p>Now calibrate the middle gauge itself. Suppose it has an unknown zero offset and an unknown sensitivity. Apply several known forces and fit <math><mtext>displacement</mtext><mo>=</mo><msub><mi>β</mi><mrow><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>β</mi><mrow><mn>1</mn></mrow></msub><mi>F</mi></math>. Each row of the design matrix B is [1, Fᵢ]. Its two columns span all displacement records that a straight line can predict at those loads.</p>
+<p class="formula">
+  <math display="block"><mrow><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>B</mi><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>⟹</mo><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>B</mi><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+</p>
 <p>These are the <strong>normal equations</strong>. The residual must be perpendicular to each column. With distinct applied loads the two columns are independent and the coefficients are unique. If every force is identical, many combinations of offset and sensitivity give the same prediction.</p>
+<details class="reasoning"><summary>Can a small residual hide a large force error?</summary>
+<p>If a gauge barely moves when the force changes, a large force error can produce a tiny displacement error. Compare what the model predicts for two plausible loads with the resolution of the gauge. A close fit alone cannot tell us which load produced the readings.</p></details>
 </section>
 <section id="what-if"><h2>What if we change the zero of the load scale?</h2>
 <p>Add the same constant C to every load in the calculation. A change of origin should move the intercept and leave the slope alone. Increase C by powers of ten. Which calculation loses the slope first?</p>
@@ -115,17 +128,22 @@
 <svg id="scatter" viewBox="0 0 600 375" role="img" aria-label="Click to add a calibration reading and refit the least-squares line"></svg>
 <figcaption>Click to add a reading. The teal line uses centered QR. The horizontal axis keeps the original load units while the calculation shifts its origin.</figcaption>
 </figure><div class="panel">
-<label>Offset C (N) <output id="offsetOut"></output><input type="range" min="0" max="12" value="0" id="offset"></label>
+<label for="offset">Offset C (N) <output id="offsetOut"></output><input type="range" min="0" max="12" value="0" id="offset"></label>
 <label>Load (N)<input id="load" type="number" min="0" max="7" step=".01" value="6.5"></label>
 <label>Reading (m)<input id="reading" type="number" min="0" max="4" step=".01" value="2"></label>
 <button id="add">Add reading</button><p id="fitNote"></p>
 </div></div><div id="slopes" class="results" aria-live="polite"></div></div>
 <div class="lesson-text">
 <h2>Keep the geometry, change the calculation</h2>
-<p>With a large offset, the second column is nearly a constant multiple of the first. To recover the spread in loads, the normal equations effectively subtract large, nearly equal quantities. Recall <a href="precision.html#what-if">cancellation</a>. For a full-column-rank matrix, forming BᵀB squares the two-norm condition number.</p>
-<p class="formula">κ₂(BᵀB) = κ₂(B)²</p>
-<p>Instead factor B = QR. For the thin factorization the columns of Q are orthonormal, so QᵀQ = I, and R is upper triangular. The projection of y has coordinates Qᵀy in this basis. Back substitution gives the coefficients.</p>
-<p class="formula">Rβ̂ = Qᵀy &nbsp; · &nbsp; ŷ = QQᵀy</p>
+<p>Recall how <a href="linear-algebra.html#stretch">mixing two gauges</a> made one input direction hard to recover. With a large offset, the second column is nearly a constant multiple of the first. To recover the spread in loads, the normal equations effectively subtract large, nearly equal quantities. Recall <a href="precision.html#what-if">cancellation</a>. For a full-column-rank matrix, forming BᵀB squares the two-norm condition number.</p>
+<p class="formula">
+  <math display="block"><mrow><msub><mi>κ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>κ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>B</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>
+</p>
+<p>Instead factor <math><mi>B</mi><mo>=</mo><mi>Q</mi><mi>R</mi></math>. For the thin factorization the columns of Q are orthonormal, so <math><msup><mi>Q</mi><mrow><mi>T</mi></mrow></msup><mi>Q</mi><mo>=</mo><mi>I</mi></math>, and R is upper triangular. The projection of y has coordinates Qᵀy in this basis. Back substitution gives the coefficients.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>R</mi><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><msup><mi>Q</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+  <math display="block"><mrow><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mi>Q</mi><msup><mi>Q</mi><mi mathvariant="normal">T</mi></msup><mi>y</mi></mrow></math>
+</p>
 <p>The lab uses Givens rotations to eliminate one entry at a time while rotating the readings by the same angles. QR avoids forming BᵀB. It can still struggle with nearly dependent columns. Centering subtracts the mean load first. Then the load column sums to zero, making it orthogonal to the column of ones in exact arithmetic.</p>
 <section id="evaluate"><h2>Which answer would you report?</h2>
 <p>Reset the data and add the proposed point at 6.5 N. Separate the effect of adding that reading from the effect of increasing C. One changes the data. The other changes how the same problem is calculated. “Unresolved” means the method encountered a zero pivot or could no longer distinguish independent columns at its numerical threshold.</p>
@@ -133,6 +151,7 @@
 <p>In the spring model the force was proportional to displacement. Suppose the spring stiffens as it stretches. A single linear solve no longer captures that behavior. We can practice solving a nonlinear equation on familiar ground by finding the instant the robot’s velocity reaches zero.</p>
 <a href="roots.html">When does the robot turn around? →</a></section>
 <section id="sources"><h2>Data and references</h2>
+      <p>Tobin A. Driscoll and Richard J. Braun, <em>Fundamentals of Numerical Computation</em>, <a href="https://fncbook.com/python/normaleqns/" target="_blank" rel="noopener noreferrer">The normal equations</a>. Projection, orthogonality and conditioning.</p>
 <p>Both experiments use constructed measurements. The first uses the <a href="linear-algebra.html#assembly">three-block stiffness model</a> at its original settings. The second is a separate sensor calibration.</p>
 <p>Driscoll and Braun, <em>Fundamentals of Numerical Computation</em> · <a href="https://fncbook.com/chapter3-2/" target="_blank" rel="noopener noreferrer">Linear least squares</a> and <a href="https://fncbook.com/qr/" target="_blank" rel="noopener noreferrer">QR factorization</a>.</p>
 </section><a data-back href="./#linear-algebra">← Back to the chapter</a></div>

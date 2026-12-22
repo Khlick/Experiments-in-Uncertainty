@@ -26,7 +26,7 @@
     <p>Suppose we time the same task under two settings on each of 12 machines. We construct 12 baseline times between 13 and 27 seconds, then add 0, 1 or 2 seconds in rotation for the second setting. We have 24 measurements. Do we have 24 independent comparisons?</p>
   </section>
   <div class="lesson-links"><a href="#explore">Match records</a><a href="#paired-test">Paired inference</a><a href="#what-if">Late cycles</a></div>
-  <h2 id="explore">Explore</h2>
+  <h2 id="explore">What changes when the records lose their matches?</h2>
   <p class="lead">Each line connects the two times on one machine. Look at the slopes, then deliberately misalign the records by shifting the second list. The last entry wraps around to the beginning. Predict which changes more, the average difference or its standard error.</p>
   <p class="source">Data · Paired times constructed for illustration.</p>
     <div class="lab" id="matches">
@@ -36,7 +36,7 @@
         <figcaption>Left, cycle times in seconds. Right, the 12 differences on their own scale. Orange lines show a broken match. The dashed line marks zero change.</figcaption>
       </figure>
       <div class="panel">
-        <label>Record shift <output id="offsetValue"></output><input id="shift" type="range" min="0" max="11" value="0"></label>
+        <label for="shift">Record shift <output id="offsetValue"></output><input id="shift" type="range" min="0" max="11" value="0"></label>
         <button id="restore">Restore pairs</button>
         <div id="difference" aria-live="polite"></div>
       </div>
@@ -45,20 +45,32 @@
   <div class="lesson-text">
     <section id="math">
       <h2>The mathematics</h2>
+      <p>In the <a href="comparisons.html#power">slowdown experiment</a>, a narrower sampling distribution made the same change easier to detect. Here we can sometimes improve precision by changing the design. If a machine runs slowly under both settings, subtracting its own baseline cancels part of that variation.</p>
       <p>Subtract the first time from the second for each machine. The average of the differences equals the difference of the averages, whatever the pairing. The spread depends on which values travel together.</p>
-      <p class="formula">SE(d̄) = s<sub>d</sub> / √12</p>
-      <p>At shift zero, four differences are zero, four are one and four are two. Their mean is one second and their squared deviations sum to eight. The estimated standard error is √(8 / 11) / √12 ≈ 0.246 seconds if machines are independent and sampled alike. A <a href="https://online.stat.psu.edu/stat200/Lesson04" target="_blank" rel="noopener noreferrer">paired t interval</a> uses 11 degrees of freedom and assumes normal differences for exact coverage. Our deliberately discrete example illustrates the arithmetic.</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><msub><mi>s</mi><mi>d</mi></msub><msqrt><mn>12</mn></msqrt></mfrac></mrow></math>
+</p>
+      <details><summary>Does pairing always help?</summary>
+        <p>Let X and Y be the two times on a randomly selected machine. Their covariance measures whether they tend to be high or low together.</p>
+        <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
+        <p>Positive covariance reduces variance relative to independent measurements with the same marginal variances. Negative covariance increases it. Decide the pairing from the design. Searching the shifts for the smallest standard error after seeing the data would give a misleading picture of precision.</p>
+      </details>
+      <p>At shift zero, four differences are zero, four are one and four are two. Their mean is one second and their squared deviations sum to eight. The estimated standard error is <math><msqrt><mo>(</mo><mn>8</mn><mo>/</mo><mn>11</mn><mo>)</mo></msqrt><mo>/</mo><msqrt><mn>12</mn></msqrt><mo>≈</mo><mn>0.246</mn></math> seconds if machines are independent and sampled alike. A <a href="https://online.stat.psu.edu/stat200/Lesson04" target="_blank" rel="noopener noreferrer">paired t interval</a> uses 11 degrees of freedom and assumes normal differences for exact coverage. Our deliberately discrete example illustrates the arithmetic.</p>
       <p>For a paired bootstrap, draw whole pairs with replacement, or equivalently resample the differences for this statistic. A shifted list illustrates a recordkeeping error. It cannot turn this study into an independent two-sample experiment.</p>
     </section>
     <section id="paired-test"><h2>Which changes could reverse sign?</h2>
-      <p>Use the twelve correctly matched machines here, regardless of the alignment above. For each machine calculate d = second − first. A paired t-test of zero mean change uses t = d̄ / (s<sub>d</sub>/√12) ≈ 4.06 with 11 degrees of freedom. The independent units are machines.</p>
+      <p>Use the twelve correctly matched machines here, regardless of the alignment above. For each machine calculate <math><mi>d</mi><mo>=</mo><mtext>second</mtext><mo>−</mo><mtext>first</mtext></math>. A paired t-test of zero mean change uses <math><mi>t</mi><mo>=</mo><mover accent="true"><mi>d</mi><mo>¯</mo></mover><mo>/</mo><mo>(</mo><msub><mi>s</mi><mi>d</mi></msub><mo>/</mo><msqrt><mn>12</mn></msqrt><mo>)</mo><mo>≈</mo><mn>4.06</mn></math> with 11 degrees of freedom. The independent units are machines.</p>
       <p>For a different null model, imagine each difference could just as readily have the opposite sign. Independently flip a fair coin for each machine and reverse its sign on heads. Average the twelve signed differences. This <strong>sign-flip randomization test</strong> requires sign symmetry under the null or exchangeable treatment labels within pairs. A zero mean alone does not guarantee that symmetry, particularly for ordered measurements.</p>
       <p>For the effects distribution, sample twelve intact pairs with replacement and average their changes. Which distribution should center near zero? Which should center near one second?</p>
-    </section>
+<details class="reasoning"><summary>Where does the machine-to-machine variation go?</summary>
+<p>Suppose one machine always takes five seconds longer under either setting. Subtract its baseline from its new time and the five seconds cancel. A change in temperature between the two measurements would survive that subtraction. This is why the order of the settings still matters.</p></details>
+</section>
   </div>
   <p class="source">Simulation · Original constructed machine pairs at shift zero. Each draw uses all twelve signs on the left and twelve sampled machines on the right.</p>
   <div class="lab" id="boxes">
-    <div class="bar"><h3>Keep each machine together</h3><label>Speed <output>1x</output><input id="boxSpeed" type="range" min=".25" max="5" step=".25" value="1"></label>
+    <div class="bar"><h3>Keep each machine together</h3><label for="boxSpeed">Speed <output>1x</output><input id="boxSpeed" type="range" min=".25" max="5" step=".25" value="1"></label>
       <button class="expand"></button></div>
     <div class="boxPlots">
       <figure><h3>Null distribution</h3><svg id="nullPlot" viewBox="0 0 480 340" role="img" aria-label="Latest null draw and histogram with two tails"></svg><figcaption id="tail"></figcaption></figure>
@@ -69,7 +81,7 @@
   </div>
   <p class="source">Each column represents one machine. Teal and orange show first and second times in seconds. On the left, watch the signs change. On the right, follow both times together into each new pair. The changes converge at their average. Bars count draws on independently scaled vertical axes. Orange dashes mark the observed effect and, on the left, its reflection. Orange counts include ties in both tails.</p>
   <div class="lesson-text">
-    <section><h3>Check the tails by counting</h3><p>Only eight changes are nonzero. To reach the observed absolute mean, all eight signs must agree. Two of 2⁸ equally likely sign patterns qualify, so the exact two-sided probability is 2/256 ≈ 0.0078. How many draws does it take to see either extreme? Why would drawing separately from <a href="comparisons.html#boxes">two boxes</a> break the pairing?</p></section>
+    <section><h3>Check the tails by counting</h3><p>Only eight changes are nonzero. To reach the observed absolute mean, all eight signs must agree. Two of 2⁸ equally likely sign patterns qualify, so the exact two-sided probability is <math><mn>2</mn><mo>/</mo><mn>256</mn><mo>≈</mo><mn>0.0078</mn></math>. How many draws does it take to see either extreme? Why would drawing separately from <a href="comparisons.html#boxes">two boxes</a> break the pairing?</p></section>
     <section id="what-if">
       <h2>What if…?</h2>
       <h3>What if the log only says “late”?</h3>
@@ -84,7 +96,7 @@
         <figcaption>Bars show observed counts out of 33. Vertical ticks mark expected counts at the pooled rate. Each cell lists observed / expected. Orange indicates a count above expectation.</figcaption>
       </figure>
       <div class="panel">
-        <label>Deadline <output id="seconds"></output><input id="threshold" type="range" min="15" max="36" value="24"></label>
+        <label for="threshold">Deadline <output id="seconds"></output><input id="threshold" type="range" min="15" max="36" value="24"></label>
         <div id="chi" aria-live="polite"></div>
       </div>
     </div>
@@ -92,14 +104,17 @@
   <div class="lesson-text">
     <section id="evaluate">
       <h2>How good is our answer?</h2>
-      <p>At 24 seconds, the late counts are 8, 12 and 4. We expect 33 × 24 / 99 = 8 late cycles per row if rates agree. Each expected count E is its row total times its column total divided by the grand total. Compare it with the observed count O.</p>
-      <p class="formula">χ² = Σ (O − E)² / E</p>
-      <p>Four extra late cycles contribute 16/8 = 2. Four fewer on-time cycles contribute 16/25 = 0.64. Why do the same absolute differences carry different weights?</p>
-      <p>For independent cycles sampled within groups under equal rates, the <a href="https://online.stat.psu.edu/stat200/Lesson11" target="_blank" rel="noopener noreferrer">chi-square approximation</a> uses (3 − 1)(2 − 1) = 2 degrees of freedom. Watch the expected counts as the deadline moves. Sparse cells weaken the approximation. If everyone finishes on time, there is only one outcome left to compare.</p>
+      <p>At 24 seconds, the late counts are 8, 12 and 4. We expect <math><mn>33</mn><mo>×</mo><mn>24</mn><mo>/</mo><mn>99</mn><mo>=</mo><mn>8</mn></math> late cycles per row if rates agree. Each expected count E is its row total times its column total divided by the grand total. Compare it with the observed count O.</p>
+      <p class="formula">
+  <math display="block"><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>∑</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>O</mi><mo>−</mo><mi>E</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mi>E</mi></mfrac></mrow></math>
+</p>
+      <p>Four extra late cycles contribute <math><mn>16</mn><mo>/</mo><mn>8</mn><mo>=</mo><mn>2</mn></math>. Four fewer on-time cycles contribute <math><mn>16</mn><mo>/</mo><mn>25</mn><mo>=</mo><mn>0.64</mn></math>. Why do the same absolute differences carry different weights?</p>
+      <p>For independent cycles sampled within groups under equal rates, the <a href="https://online.stat.psu.edu/stat200/Lesson11" target="_blank" rel="noopener noreferrer">chi-square approximation</a> uses <math><mo>(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>2</mn></math> degrees of freedom. Watch the expected counts as the deadline moves. Sparse cells weaken the approximation. If everyone finishes on time, there is only one outcome left to compare.</p>
       <p>We chose these times to expose differences in shape. They provide no evidence about real machines. In a study, choose the deadline before looking at the results. If you still have the original times, plot them against machine temperature. Even if hotter machines always take longer, would a one-degree increase add the same delay at every temperature?</p>
       <a href="relationships.html">How well does a straight line fit? →</a>
     </section>
     <section id="sources"><h2>References</h2>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §10.4, paired comparisons.</p>
       <p><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm" target="_blank" rel="noopener noreferrer">NIST/SEMATECH, Two-Sample t-Test for Equal Means</a> · Bradley Efron and Robert J. Tibshirani (1993), <a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">An Introduction to the Bootstrap</a>, chapters 13 and 16.</p>
       <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener noreferrer">SciPy, permutation tests for paired samples</a> · The machine records are constructed examples. See Penn State STAT 200, <a href="https://online.stat.psu.edu/stat200/Lesson04" target="_blank" rel="noopener noreferrer">Confidence Intervals</a> for paired measurements and <a href="https://online.stat.psu.edu/stat200/Lesson11" target="_blank" rel="noopener noreferrer">Chi-Square Tests</a> for expected counts and assumptions.</p></section>
     <a data-back href="./#chapters">← Back to the chapter</a>

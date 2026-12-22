@@ -14,7 +14,8 @@ function bits(){
   get('bits').innerHTML=[['Sign',r.sign],['Exponent',r.exponent],['Fraction',r.fraction]].map(([name,group])=>
     '<div><small>'+name+' · '+group.length+'</small><div>'+[...group].map(b=>'<b>'+b+'</b>').join('')+'</div></div>').join('');
   get('stored').textContent='Stored · '+r.stored.toPrecision(21);
-  get('decoded').textContent=(r.sign==='1'?'−':'')+r.mantissa.toPrecision(17)+' × 2^('+r.e+') · spacing in this exponent range '+compact(r.spacing);
+  get('decoded').innerHTML='<math>'+(r.sign==='1'?'<mo>−</mo>':'')+'<mn>'+r.mantissa.toPrecision(17)+
+    '</mn><mo>×</mo><msup><mn>2</mn><mn>'+r.e+'</mn></msup></math> · spacing in this exponent range '+compact(r.spacing);
 }
 get('format').onchange=get('decimal').oninput=bits;
 for(const button of document.querySelectorAll('[data-value]')) button.onclick=()=>{

@@ -47,12 +47,19 @@
 <text class="note" x="190" text-anchor="middle" y="277">Spacing Δx in both directions</text></svg></div>
 <figcaption>The plate loses heat through its perimeter. On the right, the five numbers are weights for the <em>next</em> center value. All five temperatures come from the same instant.</figcaption></figure>
 <div class="lesson-text"><section id="math"><h2>From one equation to a system</h2>
-<p>Assume constant thermal diffusivity α = 1 cm²/s, no internal heating and insulated surfaces except at the clamps. Temperature is uniform through the thickness. Write θ = T − 20 for the excess above the clamps. In a rod the heat equation is</p>
-<p class="formula">∂θ/∂t = α ∂²θ/∂x².</p>
+<p>Assume constant thermal diffusivity <math><mi>α</mi><mo>=</mo><mn>1</mn></math> cm²/s, no internal heating and insulated surfaces except at the clamps. Temperature is uniform through the thickness. Write <math><mi>θ</mi><mo>=</mo><mi>T</mi><mo>−</mo><mn>20</mn></math> for the excess above the clamps. In a rod the heat equation is</p>
+<p class="formula">
+  <math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>α</mi><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>θ</mi></mrow><mrow><mi>∂</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
+</p>
 <p>The curvature tells us how fast a location warms or cools. At a peak, both neighbors are cooler and the second derivative is negative. Replace the curvature with a <a href="differentiation.html">centered difference</a> at each interior node. This gives a system of ordinary differential equations, one for each temperature. This approach is called the <strong>method of lines</strong>.</p>
-<p>Take one <a href="cooling.html">forward Euler step</a> of duration Δt. Let r = α Δt / Δx². At node i the new excess is</p>
-<p class="formula">θᵢⁿ⁺¹ = r θᵢ₋₁ⁿ + (1 − 2r) θᵢⁿ + r θᵢ₊₁ⁿ.</p>
-<p>For a square plate add α ∂²θ/∂y² to the rate. Two extra neighbors each take weight r from the center. At every step the boundary conditions keep the clamps at zero excess. In the <a href="computing.html#controller">25-point rod experiment</a> the default time step gave r = ¼. Here we can change the grid and time step to see where that averaging rule breaks down.</p></section>
+<p>Take one <a href="cooling.html">forward Euler step</a> of duration Δt. Let <math><mi>r</mi><mo>=</mo><mi>α</mi><mi>Δ</mi><mi>t</mi><mo>/</mo><mi>Δ</mi><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup></math>. At node i the new excess is</p>
+<p class="formula">
+  <math display="block"><mrow><msubsup><mi>θ</mi><mi>i</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mi>r</mi><msubsup><mi>θ</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>r</mi><mo stretchy="false">)</mo><msubsup><mi>θ</mi><mi>i</mi><mi>n</mi></msubsup><mo>+</mo><mi>r</mi><msubsup><mi>θ</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow><mi>n</mi></msubsup></mrow></math>
+</p>
+<p>For a square plate add α ∂²θ/∂y² to the rate. Two extra neighbors each take weight r from the center. At every step the boundary conditions keep the clamps at zero excess. In the <a href="computing.html#controller">25-point rod experiment</a> the default time step gave <math><mi>r</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math>. Here we can change the grid and time step to see where that averaging rule breaks down.</p>
+<details class="reasoning"><summary>Why does a finer grid demand a shorter time step?</summary>
+<p>For the explicit centered update, the weight of each neighbor is proportional to Δt/Δx². Halve the grid spacing at fixed time step and that weight quadruples. Reducing the time step to one quarter restores the weights. Check how many updates we now need to reach the same physical time.</p></details>
+</section>
 <section id="explore"><h2>Watch the heat spread</h2>
 <p>The white dot on the map and the latest orange dot on the time plot represent the same node. Choose Previous to see the initial temperatures, then Next to check the calculation below. Start with the rod and choose Finish. Switch to the plate and compare the center at 4 s. Next, leave the time step at 0.125 s, increase the grid to 16 intervals and turn on the ripple. Watch for alternating hot and cold nodes.</p>
 <p>Data · Simulated conduction. The initial rod profile is 80 sin(πx/8) degrees above ambient. The plate multiplies this by sin(πy/8). The optional ripple alternates the amplitude between 79.9 and 80.1 °C at neighboring nodes to expose sensitivity to small disturbances.</p></section></div>
@@ -63,17 +70,20 @@
 <figcaption>Each colored square or strip represents one node. Blue is 20 °C and orange is 100 °C. Purple marks undershoot below 20 °C and red marks temperatures above 100.11 °C. Orange dots track the center over time.</figcaption></figure>
 <div class="panel">
 <label>Geometry<select id="dim"><option value="1">Rod</option><option value="2">Square plate</option></select></label>
-<label>Grid per axis <output id="count"></output><input id="cells" type="range" min="4" max="16" step="2" value="8"></label>
+<label for="cells">Grid per axis <output id="count"></output><input id="cells" type="range" min="4" max="16" step="2" value="8"></label>
 <label>Time step<select id="dt"><option  value="0.5">0.5 s</option><option  value="0.25">0.25 s</option><option selected value="0.125">0.125 s</option><option  value="0.0625">0.0625 s</option><option  value="0.03125">0.03125 s</option><option  value="0.015625">0.015625 s</option></select></label>
 <label><input type="checkbox" id="noise"> Add ripple</label></div></div>
 <div class="readout" id="meshNote"></div><div class="results" id="meshStats"></div></div>
 <div class="lesson-text"><section id="what-if"><h2>What if a finer grid makes the answer worse?</h2>
 <p>When every weight is nonnegative, the next temperature is a weighted average. It must stay between the smallest and largest contributing temperatures. That gives a simple sufficient stability condition for this explicit method.</p>
-<p class="formula">Rod &nbsp; r ≤ ½ &nbsp; · &nbsp; Plate &nbsp; r ≤ ¼</p>
-<p>Halving the spacing quadruples r. With 16 intervals and Δt = 0.125 s, r = 0.5. The rod still averages its two neighbors. The plate gives its own temperature a weight of −1. A small checkerboard disturbance can reverse sign and grow each step, even while the smooth profile alone looks plausible.</p>
+<p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Rod</mtext><mspace width="1.0em"></mspace><mi>r</mi><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">Plate</mtext><mspace width="1.0em"></mspace><mi>r</mi><mo>≤</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math>
+</p>
+<p>Halving the spacing quadruples r. With 16 intervals and <math><mi>Δ</mi><mi>t</mi><mo>=</mo><mn>0.125</mn></math> s, <math><mi>r</mi><mo>=</mo><mn>0.5</mn></math>. The rod still averages its two neighbors. The plate gives its own temperature a weight of −1. A small checkerboard disturbance can reverse sign and grow each step, even while the smooth profile alone looks plausible.</p>
 <p>Try 0.03125 s instead. Keeping r fixed while doubling resolution takes four times as many time steps and roughly four times as many plate nodes. An implicit method such as backward Euler can relax the stability restriction, at the cost of solving a <a href="linear-algebra.html">linear system</a> at each step.</p></section>
 <section id="evaluate"><h2>How good is our answer?</h2>
-<p>Remove the ripple. Each spatial sine contributes a factor of −(π/8)² when differentiated twice. For d spatial directions the exact center temperature is 20 + 80 exp[−dα(π/8)²t]. The plate’s excess therefore decays twice as fast in the exponent for this particular initial shape.</p>
+<p>Remove the ripple. Each spatial sine contributes a factor of −(π/8)² when differentiated twice. For d spatial directions the exact center temperature is <math><mrow><mn>20</mn><mo>+</mo><mn>80</mn><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">[</mo><mi>−</mi><mi>d</mi><mi>α</mi><mo stretchy="false">(</mo><mi>π</mi><mi>/</mi><mn>8</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi>t</mi><mo stretchy="false">]</mo></mrow></math>. The plate’s excess therefore decays twice as fast in the exponent for this particular initial shape.</p>
 <p>Compare the center error at 4 s using 8 intervals and 0.125 s, then 16 intervals and 0.03125 s. Repeat with smaller time steps on each grid to separate time error from spatial error. Agreement with this benchmark checks the solver. Testing the assumptions about insulation and contact would require measurements.</p>
 <p>So far we knew exactly when each temperature was recorded. Suppose a camera captures one reading of the original cooling part but loses its timestamp. <a href="monte-carlo.html">How does uncertainty about time affect the predicted temperature? →</a></p>
 </section>

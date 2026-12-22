@@ -1,16 +1,39 @@
 import {confidence,effectDomain} from './effect-ci.js';
 import './expand.js';
-import {grid, dot, line, label, path, teal, orange} from './plot.js';
-import {gaussian} from './sampling.js';
+import {grid, dot, line, label, teal, orange} from './plot.js';
+import {estimateBars,empiricalSD,perturb} from './binning.js';
+import {normal} from './sampling.js';
 import {average,runs} from './runs.js';
-import {bootstrap,quantile} from './inference.js';
+import {bootstrap} from './inference.js';
 
-import {get,render,slider,axis,strip} from './experiment-plots.js';
+import {get,render,axis,strip} from './experiment-plots.js';
 import {estimate,jackknife,intervals} from './intervals.js';
 
 const sources = [...runs,[...runs[2].slice(1),20].sort((a,b) => a-b)];
 const currentRow = () => sources[get('machine').selectedIndex];
 let samples = [], latest;
+const bandwidth=()=>+get('dither').value*empiricalSD(currentRow())/100;
+function layout(sorted,domain,row,stat){
+  return estimateBars(sorted,domain,stat==='Median'&&!bandwidth()?row:null);
+}
+function ticks(bars,lo,hi,stat){
+  if(stat==='Median'&&!bandwidth()&&bars.length>1){
+    const marks=[];
+    for(const {center} of bars){
+      if(!marks.length||center-marks.at(-1)>.16*(hi-lo)) marks.push(center);
+    }
+    return marks.map(v=>+v.toFixed(2));
+  }
+  return grid(lo,hi,4).map(v=>+v.toPrecision(4));
+}
+function histogramInk(bars,x,base,height,peak){
+  return bars.map(({center,width,count})=>{
+    const h=height*count/peak;
+    const w=(x(center+width)-x(center))*.94;
+    return '<rect x="'+(x(center)-w/2)+'" y="'+(base-h)+'" width="'+w+'" height="'+h+'" fill="'+teal+'" opacity=".82"><title>'+count+' resamples · center '+center.toFixed(3)+' s</title></rect>';
+  }).join('');
+}
+
 function synchronize(source,destination) {
   const from=get(source).querySelector('.confidence'),to=get(destination).querySelector('.confidence');
   for(const field of ['input','output','select']) to.querySelector(field).value=from.querySelector(field).value;
@@ -58,7 +81,7 @@ function drawIntervals(sorted,row,stat) {
   const selected = get('intervals').querySelector('.confidence select').selectedIndex;
   const original = v => 60+10*v;
   const zoom=sorted.length>0;
-  const [lo,hi]=effectDomain(sorted,full,rows.flat());
+  const {lo,hi,bars}=layout(sorted,effectDomain(sorted,full,rows.flat()),row,stat);
   const x = v => 60+400*(v-lo)/(hi-lo);
 
   let ink = label(10,19,'Original cycles · 33','start')+label(468,19,stat+' '+full.toFixed(3)+' s','end');
@@ -76,15 +99,10 @@ function drawIntervals(sorted,row,stat) {
     return;
   }
 
-  const bins = Array(50).fill(0);
-  for (const v of sorted) bins[Math.min(49,Math.floor((v-lo)*50/(hi-lo)))]++;
-  const peak = Math.max(...bins);
+  const peak = Math.max(...bars.map(b=>b.count));
   ink += label(54,168,peak,'end')+label(54,265,0,'end')
-    +line(60,163,460,163,'var(--grid)')+line(60,260,460,260);
-  bins.forEach((n,i) => {
-    const h = 97*n/peak;
-    ink += `<rect x="${60+8*i}" y="${260-h}" width="7.4" height="${h}" fill="${teal}" opacity=".76"/>`;
-  });
+    +line(60,163,460,163,'var(--grid)')+line(60,260,460,260)
+    +histogramInk(bars,x,260,97,peak);
   ink += line(x(full),148,x(full),421,'currentColor','5 4');
   if (rows[selected]) {
     for (const t of rows[selected]) ink += line(x(t),150,x(t),263,orange);
@@ -99,7 +117,7 @@ function drawIntervals(sorted,row,stat) {
   });
   if (!ci) ink += label(240,344,'Intervals appear after 1,000 resamples.');
   ink += line(60,425,460,425)+label(260,474,stat+' (seconds)','middle','axis');
-  for (const t of grid(lo,hi,4)) ink += label(x(t),447,+t.toPrecision(4));
+  for (const t of ticks(bars,lo,hi,stat)) ink += label(x(t),447,t);
   const detail = !ci ? (1000-sorted.length)+' more resamples needed.' :
     ci.bca ? 'z₀ = '+ci.z0.toFixed(3)+' · a = '+jack.acceleration.toFixed(3)
       +' · BCa percentiles '+ci.adjusted.map(p => (100*p).toFixed(2)+'%').join(' and ') :
@@ -124,32 +142,39 @@ get('jackPlay').onclick = () => {
 document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
 function resample(count) {
   const row = currentRow();
-  for (let i=0;i<count;i++) {
-    const values = bootstrap(row).sort((a,b) => a-b);
-    latest = values;
-    samples.push({Mean:average(values),Median:values[16]});
+  const h=bandwidth();
+  for(let i=0;i<count;i++){
+    samples.push({values:bootstrap(row),noise:row.map(()=>normal())});
   }
+  // Preserve the record choices and standard normal deviates across bandwidths.
+  for(const sample of samples){
+    if(sample.h===h) continue;
+    latest=perturb(sample.values,sample.noise,h);
+    sample.Mean=average(latest);
+    sample.Median=latest[16];
+    sample.h=h;
+  }
+  document.querySelectorAll('.noiseSize').forEach(out=>{
+    out.textContent=h?'Noise SD '+h.toFixed(3)+' s':'No added noise';
+  });
   const stat = get('stat').value;
   const estimates = samples.map(s => s[stat]).sort((a,b) => a-b);
   const full=estimate(row,stat);
   const ends=estimates.length>=1000?settings.bounds(estimates,full,()=>jackknife(row,stat).acceleration):null;
-  const [lo,hi]=estimates.length?effectDomain(estimates,full,ends):[0,40];
+  const {lo,hi,bars}=layout(estimates,estimates.length?effectDomain(estimates,full,ends):[0,40],row,stat);
   const x=t=>50+410*(t-lo)/(hi-lo);
-  const time=t=>50+410*t/40;
-  let ink = axis(x,grid(lo,hi,4).map(t=>+t.toPrecision(5)),stat+' (seconds)')+label(8,19,'Original','start')
+  const left=samples.length?Math.min(0,Math.floor(latest[0])):0;
+  const right=samples.length?Math.max(40,Math.ceil(latest.at(-1))):40;
+  const time=t=>50+410*(t-left)/(right-left);
+  let ink = axis(x,ticks(bars,lo,hi,stat),stat+' (seconds)')+label(8,19,'Original','start')
     +strip(row,time,38,teal,6)+label(8,75,'Resample','start');
-  for(const t of grid(0,40,4)) ink+=label(time(t),125,t+' s');
-  const bins=Array(50).fill(0);
-  for(const t of estimates) bins[Math.floor(50*(t-lo)/(hi-lo))]++;
-  const peak = Math.max(1,...bins);
+  for(const t of grid(left,right,4)) ink+=label(time(t),125,t+' s');
+  const peak=Math.max(1,...bars.map(b=>b.count));
   let result = estimates.length.toLocaleString()+' resamples';
   if (samples.length) {
     ink += strip(latest,time,95,orange,5)+label(8,143,'Count','start')
       +label(44,161,peak,'end')+line(50,156,460,156,'var(--grid)');
-    bins.forEach((b,i) => {
-      const h = b*75/peak;
-      ink += `<rect x="${50+8.2*i}" y="${231-h}" width="7.6" height="${h}" fill="${teal}"/>`;
-    });
+    ink+=histogramInk(bars,x,231,75,peak);
     result += ' · Latest '+samples.at(-1)[stat].toFixed(2)+' s';
   }
   if (estimates.length>1) {
@@ -176,7 +201,7 @@ function resetSamples() {
   resample(0);
 }
 get('clear').onclick = resetSamples;
-for (const selector of ['.sourceMachine','.sourceStat']) {
+for (const selector of ['.sourceMachine','.sourceStat','.sourceNoise']) {
   const menus = document.querySelectorAll(selector);
   for (const menu of menus) menu.onchange = () => {
     stop();

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spatial and temporal clustering · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+  <link rel="stylesheet" href="src/css/spatial.css">
+  <link rel="stylesheet" href="src/css/clustering.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral spatial cluster">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Did nearby events happen together?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>Two investigators bring you identical maps of an outbreak. They also agree on the number of deaths each day. Could one have evidence of a wave moving through the neighborhood while the other sees no connection between place and time?</p></section>
+<div class="lesson-links"><a href="#explore">Find neighbors</a><a href="#math">Count pairs</a><a href="#shuffle">Shuffle days</a><a href="#what-if">Change the scale</a></div>
+<div class="lesson-text"><section id="explore"><h2>Give the map a clock</h2>
+<p>On the <a href="spatial.html">Soho map</a>, 320 of 510 symbols fell closest to the Broad Street pump. We could see a concentration of marks, but the drawing alone cannot tell us whether neighbors died on the same day.</p>
+<p><strong>Both calendars below are invented.</strong> Each mark gets one day from 1 to 11. For <strong>Moving wave</strong>, earlier days tend to fall toward the left of the map. For <strong>Mixed days</strong>, we randomly redistribute those same dates. Predict which of the two bar charts will change when you switch calendars.</p>
+<p class="source">Data · The author’s reconstruction of John Snow’s 1854 Soho map, with 510 death marks and 12 pumps. Dates are simulated for this experiment. Distances use the drawing’s coordinate units. Stacked marks may be displaced from their addresses.</p></section></div>
+<div class="lab"><div class="bar"><label>Calendar <select id="calendar"><option value="wave">Moving wave</option><option value="mixed">Mixed days</option></select></label>
+<label>Radius <input id="radius" type="range" min="10" max="200" step="10" value="80"><output id="radiusOut">80</output> map units</label>
+<label>Day gap ≤ <input id="lag" type="range" min="0" max="10" value="1"><output id="lagOut">1</output></label><button class="expand"></button></div>
+<div class="pairCharts"><figure><svg id="neighborhood" viewBox="0 0 460 510" role="img" aria-label="Selected mark and neighbors on the Soho map"></svg><figcaption>Click a mark to move the ring. Crosses show pumps. Inside the circle, orange marks also meet the day cutoff. Teal marks fall outside it.</figcaption></figure>
+<figure><label>Inspect mark <input id="event" type="range" min="1" max="510" value="1"></label><svg id="days" viewBox="0 0 350 304" role="img" aria-label="Daily counts for all marks and for spatial neighbors"></svg><strong id="local" aria-live="polite"></strong><figcaption>Bar heights count marks on each day. Each chart has its own scale. The lower chart excludes the selected mark. Shading spans the eligible days.</figcaption></figure></div>
+<div id="summary" class="results"></div></div>
+<div class="lesson-text"><section id="math"><h2>From one circle to the whole map</h2><p>In the <a href="image-bootstrap.html#shiftImage">image experiment</a> we held the shift fixed and compared pixel values. Here we hold the locations fixed and shuffle dates. The question is whether nearby events share timing beyond what the overall calendar would predict. Pump proximity alone cannot establish shared exposure.</p>
+<p>Imagine moving the ring to every mark and adding the orange counts. When Alice counts Ben, Ben also counts Alice. Divide by two to count each pair once. With 510 marks there are <math><mn>510</mn><mo>×</mo><mn>509</mn><mo>/</mo><mn>2</mn><mo>=</mo><mn>129,795</mn></math> possible pairs.</p>
+<p>The <strong>Knox statistic</strong> counts pairs that pass both cutoffs. Let dᵢⱼ be straight-line distance, r the radius, tᵢ the assigned day and τ the maximum day gap. Each bracket contributes 1 when true and 0 otherwise.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>K</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo stretchy="false">[</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mi>r</mi><mo stretchy="false">]</mo><mspace width="0.167em"></mspace><mo stretchy="false">[</mo><mo stretchy="false">|</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">|</mo><mo>≤</mo><mi>τ</mi><mo stretchy="false">]</mo></mrow></math>
+</p>
+<p>At 80 map units, 5,928 pairs are close in space. With a gap of at most one day, the wave has 2,936 pairs close in both dimensions. The mixed calendar has 1,888. Inspecting another mark leaves these totals unchanged. How many would we expect just because the middle days are busy?</p></section>
+<section id="shuffle"><h2>Keep the busy days and crowded streets</h2>
+<p>Our null hypothesis says that, given these locations and daily totals, all assignments of dates to marks are equally likely. If S pairs are close in space and T pairs are close in time out of M possible pairs, each spatial pair has probability T/M of getting two nearby dates. The expected count is <strong><math><mrow><mi>S</mi><mo>×</mo><mi>T</mi><mi>/</mi><mi>M</mi></mrow></math></strong>, about 1,888.3 at the default settings.</p>
+<p>Choose <strong>One shuffle</strong>. Each point keeps its horizontal map coordinate and receives a shuffled day. Its vertical position shows that day, with a slight offset to separate overlapping dots. The histogram collects one K per shuffle. Try 999 shuffles for each calendar.</p>
+<details class="reasoning"><summary>What survives a shuffle of dates?</summary>
+<p>Each location keeps its death count and each date keeps its total. A peak in the epidemic curve will therefore appear in every shuffle. The comparison asks whether nearby deaths are particularly close in time beyond what these two patterns already explain.</p></details>
+</section></div>
+<div class="lab"><div class="bar"><button class="primary" id="one">One shuffle</button><button id="play">Play</button><button id="batch">Add 999</button><button id="clear">Reset</button><button class="expand"></button></div>
+<div class="readout"><strong id="settings"></strong><a href="#explore">Change calendar or cutoffs ↑</a></div>
+<div class="pairCharts"><figure><strong>Day by location</strong><svg id="cloud" viewBox="0 0 360 265" role="img" aria-label="Simulated day versus horizontal map position"></svg><figcaption id="current"></figcaption></figure>
+<figure><strong>Null distribution</strong><svg id="nullCounts" viewBox="0 0 360 265" role="img" aria-label="Histogram of close pair counts under random assignment of dates"></svg><figcaption id="test" aria-live="polite"></figcaption></figure></div>
+<div class="readout">The observed count appears above the histogram. An orange line marks it when it falls within the displayed range. Purple hatching shows the upper rejection region once 99 shuffles are available. Changing either cutoff or calendar clears the draws.</div></div>
+<div class="lesson-text"><p>For B random shuffles, count how many give K at least as large as the observed value. Add one to that count and divide by B + 1. Even if none of 999 shuffles reaches the observed count, the one-sided Monte Carlo p-value is 0.001. Changing α changes the decision threshold while leaving that evidence intact.</p>
+<p>Pairs that share a mark can be dependent. Shuffling whole dates across the marks preserves those shared endpoints. The <a href="image-bootstrap.html">image bootstrap</a> kept patches together to estimate uncertainty. Here we deliberately break the link between time and place to test whether it matters.</p>
+<section id="what-if"><h2>What if every day qualifies?</h2><p>Set the gap to 10 days. Every spatial pair now qualifies in every shuffle. The histogram collapses to one count and <math><mi>p</mi><mo>=</mo><mn>1</mn></math>. At zero days, only same-day pairs qualify. A scientifically useful cutoff depends on the process and the precision of the records. Choose it before testing. Searching many cutoffs and reporting the smallest p-value makes false alarms more likely.</p></section>
+<section id="evaluate"><h2>How good is our answer?</h2><p>A count unusually high relative to the shuffled calendars tells us that nearby marks tend to have similar dates under the chosen definition of proximity. A shared exposure, changing neighborhood populations or differences in reporting could all produce such a pattern. We would need actual dated records and exposure histories to investigate the 1854 outbreak. This calculation cannot identify a transmission route or locate a source.</p>
+<p>Each mark carried a single date. How would we compare two locations if we had a full recording at each one?</p><a href="calcium.html">When do two cells behave alike? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>John Snow (1855), <a target="_blank" rel="noopener noreferrer" href="https://epi-snow.ph.ucla.edu/Stream1_introduction_d12.html">On the Mode of Communication of Cholera</a>, second edition, Broad Street investigation. <a href="src/data/soho.json">Reconstructed coordinates</a>. Pumps are landmarks only. Each simulated day is the sum of two independent six-sided dice minus one. We assign sorted days by horizontal coordinate plus uniform noise from −250 to 250 map units, then permute once for the mixed example. Seed 912 fixes the two examples.</p>
+<p>E. G. Knox (1964), <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.2307/2985220">The Detection of Space-Time Interactions</a>, Applied Statistics 13, 25–29. Here both cutoffs include equality.</p>
+<p>B. Phipson and G. K. Smyth (2010), <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/21044043/">Permutation P-values Should Never Be Zero</a>, Statistical Applications in Genetics and Molecular Biology 9, article 39.</p>
+</section><a data-back href="./#spatiotemporal">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/clustering.js"></script></body></html>

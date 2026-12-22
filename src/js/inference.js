@@ -37,15 +37,15 @@ export function anova(groups) {
 }
 
 // Known population SD = 5 seconds. One-sided standard normal critical values.
-export function testDesign(n,delta,alpha) {
+export function testDesign(n,delta,alpha,sd=5) {
   const critical = centralCutoff(gaussian,1-2*alpha/100);
-  const se = 5/Math.sqrt(n);
+  const se = sd/Math.sqrt(n);
   const cutoff = 20+critical*se;
-  const z = critical-delta/se;
+  const z = Math.max(-9,critical-delta/se);
   const step = (9-z)/1000;
   let power = 0;
   for (let i=0;i<1000;i++) power += step*gaussian(z+(i+.5)*step);
-  return {se,cutoff,power};
+  return {se,cutoff,power:Math.min(1,power)};
 }
 
 // A cyclic shift breaks the match while preserving both marginal samples.

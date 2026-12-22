@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import './expand.js';
 import {playback} from './playback.js';
 import {line,path,label,grid,dot,teal,orange} from './plot.js';
@@ -62,6 +63,7 @@ function cooling(id,adaptive){
           'Weight the four slopes '+[k1,k2,k3,k4].map(fmt).join(', ')+' in the ratio 1 : 2 : 2 : 1.';
         note.innerHTML=heading+rule+'<div>New temperature ≈ '+fmt(before)+' °C + '+h+' s × ('+fmt(average)+' °C/s) = <strong>'+fmt(T)+' °C</strong></div>';
       }
+      if(!adaptive) showMath(note.lastElementChild,note.lastElementChild.textContent);
       note.innerHTML+='<div>At '+fmt(t)+' s the orange estimate is '+(Math.abs(T-exact(t))<1e-9?'within 10⁻⁹ °C of':fmt(Math.abs(T-exact(t)))+' °C '+(T>exact(t)?'above':'below'))+' the teal solution.</div>';
     }
     results(id+'Stats',[['Computed',fmt(T)+' °C'],['Exact',fmt(exact(t))+' °C'],['Absolute error',fmt(Math.abs(T-exact(t)))+' °C'],['Slope evaluations',calls]]);
@@ -110,6 +112,8 @@ function spatial(){
       const neighbors=offsets.map(k=>20+prev[center+k]);
       get('meshNote').innerHTML+='<div><strong>White center node · '+fmt((i-1)*dt)+' → '+fmt(i*dt)+' s</strong></div>'+
         '<div>Old center × its weight + neighbors × r</div><div>'+fmt(prev[center]+20)+' × ('+fmt(1-2*d*r)+') + ('+neighbors.map(fmt).join(' + ')+') × '+fmt(r)+' ≈ <strong>'+fmt(temp)+' °C</strong></div>';
+      const equation=get('meshNote').lastElementChild;
+      showMath(equation,equation.textContent);
     }
     results('meshStats',[['Time',fmt(i*dt)+' s'],['Spacing',fmt(8/n)+' cm'],['r',fmt(r)],['Center weight',fmt(1-2*d*r)],['Center error',noise?'—':fmt(Math.abs(temp-centerExact(i*dt,d)))+' °C']]);
   });

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="src/css/book.css">
   <script src="src/js/book.js"></script>
   <link rel="stylesheet" href="src/css/chance.css">
-  <link rel="stylesheet" href="src/css/distributions.css">
+  <link rel="stylesheet" href="src/css/distributions.css?v=2">
 </head>
 <body>
 <header>
@@ -27,49 +27,121 @@
     <p>A mill cuts metal rod from a continuous production line. Suppose an inspector usually finds two surface defects per ten metres. A customer needs a ten-metre length with no defects. Would you promise one clean piece in every five?</p>
     <p>In <a href="chance.html#venn">Understanding chance</a> we asked which outcomes belong to an event. Here two inspectors describe the same event with different numbers. One counts defects. The other measures how far the rod runs before the first one appears.</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Inspect a rod</a><a href="#math">The mathematics</a><a href="#measure">Check a tolerance</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a></div>
-  <h2 id="explore">Explore</h2>
-  <p class="lead">Assume a constant defect rate and independent counts on disjoint lengths. Each inspection starts at a fresh location. Orange marks show defects within the cut. Move the cut along the same rod before inspecting another one. When does the count first change from zero? Changing the rate starts a new series.</p>
-  <p class="source">Data · Simulated defect locations from a homogeneous Poisson process. Each trial uses one new 20 m stretch of rod.</p>
+  <div class="lesson-links"><a href="#explore">Inspect a rod</a><a href="#math">Counts and distances</a><a href="#life">Roller lifetime</a><a href="#measure">Check a tolerance</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a></div>
+  <h2 id="explore">Two ways to find a clean cut</h2>
+  <p class="lead">Choose <strong>One inspection</strong> and follow the two dots. The first records how many defects lie in the cut. The second records the distance to the first defect, even when it lies beyond the cut. Can the first dot land at zero while the second lands inside the cut?</p>
+  <p class="source">Data · Each simulated inspection starts on a fresh 20 m stretch of rod. We assume a constant defect rate and independent counts on disjoint lengths, a homogeneous Poisson process.</p>
   <div class="lab distribution" id="rod">
-    <div class="bar"><h3>Two ways to find a clean cut</h3><button class="expand"></button></div>
+    <div class="bar">
+      <button class="primary" id="nextRod">One inspection</button><button id="playRod">Play</button>
+      <label>Speed <input type="range" id="rodSpeed" data-speed min=".25" max="8" step=".25" value="1"><output id="rodSpeedOut">1×</output></label>
+      <button id="moreRods">Add 100</button><button id="manyRods">Add 1,000</button>
+      <button id="resetRod">Reset</button><button class="expand"></button>
+    </div>
     <div class="split">
       <figure>
-        <svg viewBox="0 0 500 430" role="img" aria-label="Simulated rod, Poisson defect count and exponential distance to first defect"></svg>
-        <figcaption>The dots on the two graphs mark the latest count and first defect distance, when visible. The orange bar at zero equals the orange tail area, including the part beyond 20 m.</figcaption>
+        <svg id="rodPlot" viewBox="0 0 540 464" role="img" aria-label="Latest rod and observed histograms with Poisson probabilities and selected arrival density"></svg>
+        <figcaption>Bars show the observations. Small dots and the smooth curve show the model. Orange bars represent accepted cuts. The ring marks the selected defect when visible. The two larger dots track the latest inspection. The last count bar includes 15 or more defects.</figcaption>
       </figure>
       <div class="panel">
-        <label>Defects per 10 m <output id="rateOut"></output><input id="defectRate" type="range" min="1" max="5" step=".5" value="2"></label>
-        <label>Cut length <output id="cutOut"></output><input id="cut" type="range" min="1" max="15" step=".5" value="10"></label>
+        <label for="defectRate">Defects per 10 m <output id="rateOut"></output><input id="defectRate" type="range" min="1" max="5" step=".5" value="2"></label>
+        <label for="cut">Cut length <output id="cutOut"></output><input id="cut" type="range" min="1" max="15" step=".5" value="10"></label>
+        <label for="arrival">Reject at defect <output id="arrivalOut"></output><input id="arrival" type="range" min="1" max="5" value="1"></label>
         <div id="inspection"></div>
-        <button id="nextRod">Inspect another rod</button>
-        <button id="moreRods">Inspect 100 more</button>
-        <button id="resetRod">Reset</button>
-        <div class="reading">Chance of a clean cut<strong id="clean"></strong><div id="observed"></div></div>
+        <div class="reading"><span id="rodRule"></span> · model probability<strong id="clean"></strong></div>
+        <div class="reading">Observed acceptance rate<strong id="rodFraction"></strong><div id="observed"></div></div>
+        <div id="rodOverflow"></div>
+        <div class="reading">Mean wait for first rejection<strong id="waitCuts"></strong>Including the rejected cut</div>
       </div>
     </div>
   </div>
   <div class="lesson-text">
+    <p>Press <strong>Play</strong> to inspect one rod at a time. Add 100 or 1,000 to update both plots immediately. The upper histogram shows the fraction of inspections at each count. The lower one divides the fraction in each half-metre interval by its width. Its <em>area</em> gives the fraction in the interval.</p>
+    <p>With rejection at the first defect, if the entire rod is clean, we only know that the first defect lies beyond 20 m. Those rods still count toward the clean fraction. Their distances are tallied separately beyond the graph. Include that fraction with the orange bars on the right to recover the fraction at zero above.</p>
+    <p>Move the cut without changing the rods. Which histogram changes shape? Changing the defect rate starts a new experiment.</p>
     <section id="math">
-      <h2>The mathematics</h2>
+      <h2>Counts and distances</h2>
       <p>A <strong>random variable</strong> assigns a number to an outcome. Here the outcome is a pattern of defects. For a cut of length L, call the number of defects N and the distance to the first defect D. Even if the first defect lies beyond the displayed rod, we know whether the cut is clean.</p>
-      <p class="formula">N = 0 &nbsp; exactly when &nbsp; D &gt; L</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>N</mi><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mtext mathvariant="normal">exactly when</mtext><mspace width="1.0em"></mspace><mi>D</mi><mo>&gt;</mo><mi>L</mi></mrow></math>
+</p>
       <h3>Counting defects</h3>
       <p>N takes whole-number values. Its <strong>probability mass function</strong> (PMF) gives each possible count a probability. In the binomial experiment we knew how many trials we had. Here there is no fixed number of opportunities for a flaw. In the Poisson model the expected count λ is the rate r per metre times L.</p>
-      <p class="formula">P(N = k) = e<sup>−λ</sup> λ<sup>k</sup> / k!</p>
-      <p>At two defects per ten metres, a ten-metre cut has λ = 2. Both the expected count and the variance equal 2. The expected value weights each possible count by its probability. The variance weights the squared distance of each count from that mean. A count of two is only one possible result. The chance of zero is e<sup>−2</sup> ≈ 13.53%.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>N</mi><mo>=</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup><msup><mi>λ</mi><mi>k</mi></msup></mrow><mrow><mi>k</mi><mi>!</mi></mrow></mfrac></mrow></math>
+</p>
+      <p>At two defects per ten metres, a ten-metre cut has <math><mi>λ</mi><mo>=</mo><mn>2</mn></math>. Both the expected count and the variance equal 2. The expected value weights each possible count by its probability. The variance weights the squared distance of each count from that mean. A count of two is only one possible result. The chance of zero is <math><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>≈</mo><mn>13.53</mn><mo>%</mo></math>.</p>
       <h3>Measuring the first gap</h3>
       <p>D can take any positive distance. Its <strong>probability density function</strong> (PDF) has units of inverse metres. A single position has zero probability under this continuous model. Integrating the density across a length gives a probability.</p>
-      <p class="formula">f(d) = r e<sup>−rd</sup> &nbsp; for d ≥ 0</p>
-      <p>The distance follows an exponential distribution. Since the event D &gt; L means no defects in the first L metres, we already know its probability. The area from L onward is e<sup>−rL</sup>. The mean distance is 1/r, or 5 m at the initial rate. Try a five-metre cut. Does “average distance” mean half the cuts are clean?</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>d</mi></mrow></msup><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for </mtext><mspace width="0.333em"></mspace></mrow><mi>d</mi><mo>≥</mo><mn>0</mn></mrow></math>
+</p>
+      <p>The distance follows an exponential distribution. Since the event D &gt; L means no defects in the first L metres, we already know its probability. The area from L onward is <math><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>L</mi></mrow></msup></math>. The mean distance is 1/r, or 5 m at the initial rate. Try a five-metre cut. Does “average distance” mean half the cuts are clean?</p>
       <p>The <strong>cumulative distribution function</strong> (CDF) asks how much probability has accumulated through a threshold. For counts we add bars. For distance we take the area to the left.</p>
-      <p class="formula">F<sub>D</sub>(L) = P(D ≤ L) = 1 − e<sup>−rL</sup></p>
+      <p class="formula">
+  <math display="block"><mrow><msub><mi>F</mi><mi>D</mi></msub><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>D</mi><mo>≤</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>r</mi><mi>L</mi></mrow></msup></mrow></math>
+</p>
+      <h3>What if one flaw can be repaired?</h3>
+      <p>Add 1,000 inspections. Leave the cut at 10 m and move <strong>Reject at defect</strong> to 2. A cut now passes with zero or one flaw. The same rods give a new question. How far must we go to reach the second defect? The count bars keep their heights while the distance bars move.</p>
+      <p>Let <math><msub><mi>D</mi><mi>k</mi></msub></math> be the distance to defect k. To reach it we add k independent exponential gaps. Their sum has an <strong>Erlang distribution</strong>, a gamma distribution with integer shape k and rate r. Its mean is k/r. Counting the acceptable outcomes gives the area to the right of L.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo>&gt;</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>N</mi><mo>&lt;</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p>At the original rate, <math><mi>P</mi><mo>(</mo><mi>N</mi><mo>&lt;</mo><mn>2</mn><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>)</mo><mo>≈</mo><mn>40.60</mn><mo>%</mo></math>. Include the distances beyond 20 m when comparing the orange area with the accepted counts. At <math><mi>k</mi><mo>=</mo><mn>5</mn></math> the mean distance is 25 m, even though the inspector stops measuring at 20 m.</p>
+      <h3>How many cuts until the first rejection?</h3>
+      <p>Return to one defect. Imagine checking independent cuts of the same length until one fails. If each fails with probability q, waiting until cut j requires j − 1 passes followed by one failure. We count the failed cut too.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>J</mi><mo>=</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>q</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>j</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi></mrow></math>
+</p>
+      <p>This <strong>geometric distribution</strong> has mean 1/q cuts. Some texts, including Evans and Rosenthal, count only the trials before the event. That convention gives J − 1 accepted cuts before the first rejection. Try reducing the cut length. You may inspect many more pieces before rejecting one, even though the expected distance to a first defect stays at 5 m.</p>
+<details class="reasoning"><summary>What can the inspector learn from half a clean rod?</summary>
+<p>In a homogeneous Poisson model, disjoint lengths have independent defect counts. After half a meter without a defect, the chance of a clean next half meter is exactly what it was at the start. Wear that accumulates with distance would give us reason to test that assumption.</p></details>
+</section>
+    <section id="life">
+      <h2>Would you replace a working roller?</h2>
+      <p>Surface defects can also come from worn equipment. A roller has already lasted 1,000 hours. Would a new one be more likely to survive the next 500? The answer depends on how failure risk changes with age.</p>
+      <p>Let T be lifetime in hours. The <strong>survival function</strong> <math><mi>S</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo>(</mo><mi>t</mi><mo>)</mo></math> describes the fraction expected to last past t. Among rollers that survived to age a, only those reaching a + t survive another t hours. Divide those two fractions.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo>&gt;</mo><mi>a</mi><mo>+</mo><mi>t</mi><mo>∣</mo><mi>T</mi><mo>&gt;</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</p>
+      <p>Set the shape to 1 and change the age. Then try 2 and 0.5. When does the used roller have the advantage?</p>
+    </section>
+  </div>
+  <p class="source">Data · Theoretical Weibull lifetimes with scale 1,000 h and adjustable shape. Both rollers operate under identical conditions. No measured failure records are used.</p>
+  <div class="lab distribution" id="reliability">
+    <div class="bar"><h3 id="trend"></h3><button class="expand"></button></div>
+    <div class="split">
+      <figure><svg id="lifePlot" viewBox="0 0 500 335" role="img" aria-label="Conditional survival of a working roller compared with a new roller"></svg>
+        <figcaption><span class="observed">Solid · working roller</span> and <span class="theory">dashed · new roller</span>. Read both curves at the vertical line. When the curves coincide, age gives no advantage.</figcaption></figure>
+      <div class="panel">
+        <label for="shape">Shape β <output id="shapeOut"></output><input id="shape" type="range" min=".5" max="2.5" step=".1" value="1"></label>
+        <label for="age">Current age <output id="ageOut"></output><input id="age" type="range" min="0" max="2000" step="50" value="1000"></label>
+        <label for="shift">Additional time <output id="shiftOut"></output><input id="shift" type="range" min="50" max="1500" step="50" value="500"></label>
+        <div class="reading">Working roller survival<strong id="survive"></strong>New roller survival<strong id="newRoller"></strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <section>
+      <h3>What does the shape control?</h3>
+      <p>The <strong>hazard</strong> h(t) is the instantaneous failure rate among rollers still operating at t. Over a short interval Δt, their chance of failure is approximately h(t) Δt. In this Weibull model the scale η is 1,000 hours and β controls how the rate changes.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">[</mo><mi>−</mi><mo stretchy="false">(</mo><mi>t</mi><mi>/</mi><mi>η</mi><msup><mo stretchy="false">)</mo><mi>β</mi></msup><mo stretchy="false">]</mo></mrow></math>
+</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>β</mi><mi>η</mi></mfrac><mo stretchy="false">(</mo><mi>t</mi><mi>/</mi><mi>η</mi><msup><mo stretchy="false">)</mo><mrow><mi>β</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow></math>
+</p>
+      <p>At <math><mi>β</mi><mo>=</mo><mn>1</mn></math> the rate is constant. The exponential model forgets elapsed time, just as a clean stretch of rod leaves the next gap unchanged in distribution. At β &gt; 1 the rate rises with age. At β &lt; 1 it falls. A replacement decision also needs the cost of downtime and evidence that the model fits.</p>
     </section>
     <section id="measure">
       <small>From a model to a measurement</small>
       <h2>Will the rod fit?</h2>
-      <p>A clean surface clears only the first inspection. A sleeve also imposes an upper limit on diameter. Record the measured diameter minus the target, in micrometres (µm), once per rod. A positive value means oversize. For this check any deviation at or below the chosen upper limit passes.</p>
-      <p>Imagine two processes, both centered at zero with standard deviation 10 µm. One produces normal deviations. The other spreads them uniformly between −10√3 and +10√3 µm. Which process can produce a deviation above 20 µm?</p>
+      <p>Even with a working roller and a clean surface, a rod can be too thick. A sleeve also imposes an upper limit on diameter. Record the measured diameter minus the target, in micrometres (µm), once per rod. A positive value means oversize. For this check any deviation at or below the chosen upper limit passes.</p>
+      <p>Imagine two processes, both centered at zero with standard deviation 10 µm. One produces normal deviations. The other spreads them uniformly between <math><mo>−</mo><mn>10</mn><msqrt><mn>3</mn></msqrt></math> and <math><mo>+</mo><mn>10</mn><msqrt><mn>3</mn></msqrt></math> µm. Which process can produce a deviation above 20 µm?</p>
+      <h3>Do errors add or multiply?</h3>
+      <p>Several small, independent adjustments can add to an approximately normal error. A coating process might instead multiply thickness by a series of positive factors. Their logarithms add. If the sum of the logs is normal, the coating contribution is <strong>lognormal</strong>.</p>
+      <p>Choose <strong>Multiplicative</strong> for both menus. We model a positive contribution Y to diameter with mean 20 µm and SD 10 µm. The plotted deviation <math><mi>X</mi><mo>=</mo><mi>Y</mi><mo>−</mo><mn>20</mn></math> µm has the same mean and SD as the other deviations. Can X go below −20 µm? How far can it extend to the right?</p>
+      <details><summary>How do we match the spread?</summary><p>For a standard normal Z, set <math><mi>Y</mi><mo>=</mo><mn>20</mn><mi>exp</mi><mo>(</mo><mi>σ</mi><mi>Z</mi><mo>−</mo><msup><mi>σ</mi><mrow><mn>2</mn></mrow></msup><mo>/</mo><mn>2</mn><mo>)</mo></math> µm. This keeps the mean at 20 µm. The variance in squared micrometres is <math><mrow><msup><mn>20</mn><mn>2</mn></msup><mo stretchy="false">[</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math>. Setting <math><msup><mi>σ</mi><mrow><mn>2</mn></mrow></msup><mo>=</mo><mi>ln</mi><mo>(</mo><mn>1.25</mn><mo>)</mo></math> gives variance 100.</p></details>
     </section>
   </div>
   <p class="source">Data · Simulated independent diameter deviations from the selected process. The comparison curve is a theoretical model.</p>
@@ -81,13 +153,13 @@
         <figcaption>The shaded area under the model density equals the height of the teal CDF at the limit. Each tick is one measured rod. The orange staircase counts the fraction of the sample at or below each value.</figcaption>
       </figure>
       <div class="panel">
-        <label>Process generating rods<select id="process"><option>Normal</option><option>Uniform</option></select></label>
-        <label>Model to compare<select id="model"><option>Normal</option><option>Uniform</option></select></label>
-        <label>Upper limit <output id="limitOut"></output><input id="tolerance" type="range" min="-30" max="30" value="10"></label>
+        <label>Process generating rods<select id="process"><option>Normal</option><option>Uniform</option><option>Multiplicative</option></select></label>
+        <label>Model to compare<select id="model"><option>Normal</option><option>Uniform</option><option>Multiplicative</option></select></label>
+        <label for="tolerance">Upper limit <output id="limitOut"></output><input id="tolerance" type="range" min="-30" max="30" value="10"></label>
         <label><input id="standard" type="checkbox"> Show z-scores</label>
         <button id="fresh">New sample of 25</button>
         <button id="add">Add 100 rods</button>
-        <div class="reading">Model pass rate<strong id="pass"></strong><div id="actual"></div></div>
+        <div class="reading">Model pass rate<strong id="pass"></strong>Model oversize probability <b id="fail"></b><div id="actual"></div></div>
       </div>
     </div>
   </div>
@@ -95,21 +167,27 @@
     <section id="what-if">
       <h2>What if…?</h2>
       <h3>What if we change units?</h3>
-      <p>Select the normal model and set the upper limit to +10 µm. A <strong>z-score</strong> measures the distance from the mean in standard deviations. Here μ = 0 and σ = 10 µm.</p>
-      <p class="formula">Z = (X − μ) / σ</p>
-      <p>Switch to z-scores. The limit moves to +1. The density changes height because its units changed. The shaded probability stays at Φ(1) ≈ 84.13%, where Φ is the standard normal CDF. Standardize the uniform model too. What happens to its shape?</p>
+      <p>Select the normal model and set the upper limit to +10 µm. A <strong>z-score</strong> measures the distance from the mean in standard deviations. Here <math><mi>μ</mi><mo>=</mo><mn>0</mn></math> and <math><mi>σ</mi><mo>=</mo><mn>10</mn></math> µm.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></math>
+</p>
+      <p>Switch to z-scores. The limit moves to +1. The density changes height because its units changed. The shaded probability stays at <math><mi>Φ</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>≈</mo><mn>84.13</mn><mo>%</mo></math>, where Φ is the standard normal CDF. Standardize the uniform model too. What happens to its shape?</p>
       <h3>What if the model is wrong?</h3>
+      <p>The pass rate at limit x is F(x). The oversize probability is <math><mi>S</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>, the same right-tail calculation we used for lifetime. Which side represents a bad outcome here?</p>
       <p>Generate uniform rods and keep the normal comparison curve. Add several hundred measurements. Each jump in the <strong>empirical CDF</strong> represents the fraction of observations at that value. The height at x is the count at or below x divided by the sample size. Change only the comparison model to keep every measurement fixed.</p>
     </section>
     <section id="evaluate">
       <h2>How good is our answer?</h2>
-      <p>At zero both models predict a 50% pass rate. At +20 µm the uniform model predicts 100% and the normal model about 97.72%. A model can agree at the center and still give a poor estimate of how often a sleeve will jam.</p>
+      <p>At zero the normal and uniform models predict a 50% pass rate. At +20 µm the uniform model predicts 100% and the normal model about 97.72%. A model can agree at the center and still give a poor estimate of how often a sleeve will jam.</p>
       <p>Back at the first inspection, a damaged roller might leave marks at regular intervals. Which assumption behind the clean-cut calculation would you question? What would you record besides the total defect count?</p>
       <p>Suppose the mill changes the lubricant in its machinery and the next batch passes inspection more often. What else changed between batches? To isolate the effect of the lubricant, we need to plan the comparison before we run the machines.</p>
       <a href="experiments.html">Which lubricant would you choose? →</a>
     </section>
     <section id="sources">
       <h2>References</h2>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §§2.3–2.5 and 11.6. Here the geometric count includes the final trial.</p>
+      <p>George R. Cooper and Clare D. McGillem, <a href="https://ci.nii.ac.jp/ncid/BA38160648" target="_blank" rel="noopener noreferrer">Probabilistic Methods of Signal and System Analysis</a>, 3rd ed. (1999), §2-7, exponential and gamma waiting times.</p>
+      <p>NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i>, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3668.htm" target="_blank" rel="noopener noreferrer">Weibull distribution</a> and <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3669.htm" target="_blank" rel="noopener noreferrer">lognormal distribution</a>. All mill examples and parameter choices are illustrative.</p>
       <p>Penn State, STAT 414 · <a href="https://online.stat.psu.edu/stat414/Lesson12" target="_blank" rel="noopener noreferrer">The Poisson Distribution</a> and <a href="https://online.stat.psu.edu/stat414/Lesson15" target="_blank" rel="noopener noreferrer">Exponential, Gamma and Chi-Square Distributions</a>.</p>
       <p>NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3661.htm" target="_blank" rel="noopener noreferrer">Normal Distribution</a> and <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3662.htm" target="_blank" rel="noopener noreferrer">Uniform Distribution</a>.</p>
       <p>R statistical documentation · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html" target="_blank" rel="noopener noreferrer">Empirical Cumulative Distribution Function</a>.</p>
@@ -118,6 +196,7 @@
   </div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
-<script type="module" src="src/js/distributions.js"></script>
+<script type="module" src="src/js/distributions.js?v=3"></script>
+<script type="module" src="src/js/rod.js?v=3"></script>
 </body>
 </html>

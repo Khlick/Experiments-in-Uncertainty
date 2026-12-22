@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import './expand.js';
 import {playback} from './playback.js';
 import {factor,solve,iterate,chain,stiffness,loads} from './linear-model.js';
@@ -7,7 +8,11 @@ const get=id=>document.getElementById(id),num=id=>+get(id).value;
 const fmt=v=>Number(v.toPrecision(5));
 const col=v=>v.map(x=>[x]);
 function matrix(A,highlight=-1){
-  return '<table class="matrix"><tbody>'+A.map((row,i)=>'<tr class="'+(i===highlight?'activeRow':'')+'">'+row.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const rows=A.map((row,i)=>{
+    const cells=row.map(v=>'<mtd><mn>'+fmt(v)+'</mn></mtd>').join('');
+    return '<mtr class="'+(i===highlight?'activeRow':'')+'">'+cells+'</mtr>';
+  });
+  return '<mrow><mo>[</mo><mtable class="matrix">'+rows.join('')+'</mtable><mo>]</mo></mrow>';
 }
 function spring(a,b,y){
   const points=[[a,y],[a+10,y]];
@@ -17,9 +22,9 @@ function spring(a,b,y){
 let K,F,f,u,stage,jacobi,seidel;
 const showSteps=playback('eliminate',i=>{
   const s=stage[i];
-  get('augmented').innerHTML=matrix(s.A.map((row,j)=>[...row,s.b[j]]),s.row);
+  get('augmented').innerHTML='<math>'+matrix(s.A.map((row,j)=>[...row,s.b[j]]),s.row)+'</math>';
   get('operation').textContent=s.text;
-  get('partial').textContent='u = [ '+s.sol.join('   ')+' ] m';
+  showMath(get('partial'),'u = [ '+s.sol.join('   ')+' ] m');
   get('stepTitle').textContent='Step '+i+' of '+(stage.length-1);
 });
 function eliminate(){
@@ -41,7 +46,7 @@ function eliminate(){
     sol[i]=fmt(u[i]);
     stage.push(frame(fac.U,'Back substitution · solve row '+(i+1)+' for u'+(i+1)+'. Subtract known terms from '+fmt(b[i])+' N, then divide by '+fmt(fac.U[i][i])+' N/m to get '+fmt(u[i])+' m.',i));
   }
-  get('factors').innerHTML=fac.error?fac.error:'L = '+matrix(fac.L)+' U = '+matrix(fac.U);
+  get('factors').innerHTML=fac.error?fac.error:'<math><mi>L</mi><mo>=</mo>'+matrix(fac.L)+'</math><math><mi>U</mi><mo>=</mo>'+matrix(fac.U)+'</math>';
   get('permutation').textContent=fac.error?'':'Row order after pivoting · '+fac.order.map(i=>i+1).join(', ');
   showSteps(stage.length-1);
 }
@@ -82,7 +87,7 @@ function update(){
   }
   get('rig').innerHTML='<defs><marker id="forceTip" orient="auto" refX="5" refY="3" markerWidth="6" markerHeight="6"><path d="M0 0L6 3L0 6Z" fill="'+orange+'"/></marker></defs>'+ink;
   const focus=num('node');
-  get('system').innerHTML=matrix(K,focus)+matrix(col(u),focus)+' = '+matrix(col(f),focus);
+  showSystem(focus);
   const left=-k[0]*u[0],right=-k[3]*u[2];
   get('balance').textContent='Left reaction '+fmt(left)+' N · right reaction '+fmt(right)+' N · net force '+fmt(left+right+f.reduce((a,b)=>a+b,0))+' N';
   eliminate();
@@ -90,7 +95,10 @@ function update(){
   sweep(36,1);
 }
 for(const el of document.querySelectorAll('#chain input')) el.oninput=update;
-get('node').onchange=()=>{get('system').innerHTML=matrix(K,num('node'))+matrix(col(u),num('node'))+' = '+matrix(col(f),num('node'));};
+function showSystem(row){
+  get('system').innerHTML='<math>'+matrix(K,row)+matrix(col(u),row)+'<mo>=</mo>'+matrix(col(f),row)+'</math>';
+}
+get('node').onchange=()=>showSystem(num('node'));
 get('reverse').onchange=get('pivot').onchange=eliminate;
 get('restore').onclick=()=>{
   [...stiffness,...loads].forEach((v,i)=>get(i<4?'k'+i:'f'+(i-4)).value=v);

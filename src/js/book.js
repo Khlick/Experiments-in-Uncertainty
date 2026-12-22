@@ -17,6 +17,16 @@ applyTheme();
 systemTheme.addEventListener('change', applyTheme);
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
+  const main = document.querySelector('main');
+  if (main) {
+    main.id ||= 'main-content';
+    main.tabIndex = -1;
+    const skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + main.id;
+    skip.textContent = 'Skip to main content';
+    document.body.prepend(skip);
+  }
   document.querySelector('#theme').onclick = () => {
     preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('book-theme', preference); } catch {}

@@ -6,7 +6,7 @@
   <title>Understanding chance · Experiments in Uncertainty</title>
   <link rel="stylesheet" href="src/css/book.css">
   <script src="src/js/book.js"></script>
-  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/chance.css?v=7">
 </head>
 <body>
 <header>
@@ -23,52 +23,174 @@
   <h1>When is a coin toss a good model?</h1>
   <section class="predict">
     <h2>What would you expect?</h2>
-    <p>A coin lands heads six times in ten flips. A turbine fails twice in ten tests. Four of five mouse pups are female. In each case there are two possible outcomes. When would you give them equal odds?</p>
+    <p>Imagine a fair coin lands heads on its first six flips. Is a tail due? If you keep flipping, how can the fraction of heads approach one half when the coin has no memory?</p>
   </section>
-  <div class="lesson-links">
-    <a href="#explore">Explore</a><a href="#dice">Dice</a><a href="#venn">Venn diagram</a><a href="#batches">Binomial counts</a><a href="#mice">Breeding like mice</a><a href="#math">The mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a>
-  </div>
+  <div class="lesson-links"><a href="#explore">Convergence</a><a href="#turbine">Failures</a><a href="#batches">Is the coin fair?</a><a href="#mice">Breeding Mice</a><a href="#math">Binomial model</a><a href="#dice">Dice</a><a href="#random-variables">Random variables</a><a href="#venn">Venn diagram</a></div>
   <section id="explore">
-    <h2>Explore</h2>
-    <p class="lead">Imagine testing a new turbine design. A test records whether a fresh unit fails during a fixed operating period. How many units would you test before trusting the observed failure rate?</p>
-    <p class="lead">Start with a simulated fair coin, where you know the answer. The <strong>running relative frequency plot</strong> shows how the fraction of heads changes with the number of flips. Try ten flips, then a thousand. Switch to turbine tests and predict where the line will settle.</p>
+    <h2>One flip at a time</h2>
+    <p class="lead">A <strong>random experiment</strong> has a known set of possible outcomes, but we don’t know which one will occur. For one coin flip, the <strong>sample space</strong> is <math><mi>Ω</mi><mo>=</mo><mo>{</mo><mtext>heads</mtext><mo>,</mo><mtext>tails</mtext><mo>}</mo></math>. An <strong>event</strong> is a subset of those outcomes. Let’s count heads.</p>
+    <p>A <strong>Bernoulli trial</strong> records whether our event occurs. Write 1 for heads and 0 for tails. For a fair coin, <math><mi>P</mi><mo>(</mo><mtext>heads</mtext><mo>)</mo><mo>=</mo><mi>p</mi><mo>=</mo><mn>0.5</mn></math>. If flips are independent, even after six heads the next flip has the same odds.</p>
+    <p>Press <strong>Run 10</strong>. Each dot on the <strong>running relative frequency plot</strong> gives the fraction of heads through that flip. Now choose <strong>100</strong> under Replicates. Each line is a separate repetition of the experiment with the same number of flips. Press <strong>Run 1,000</strong> to add 1,000 flips to each line. What changes more, the spread of the endpoints or their center?</p>
+    <p class="source">Data · Simulated fair coins with independent flips and independent replicates. The teal line and the recent flips belong to the first replicate. Changing the number of visible replicates keeps that history.</p>
     <div class="lab">
       <div class="bar">
-        <button id="coin" aria-pressed="true">Coin flips</button>
-        <button id="turbine" aria-pressed="false">Turbine tests</button>
+        <button class="primary" id="single">Flip once</button>
+        <button id="ten">Run 10</button><button id="hundred">Run 100</button><button id="thousand">Run 1,000</button>
+        <button id="play">▶ Play</button><button id="clear">Reset</button>
+        <div class="replicatePicker" role="group" aria-label="Replicates">Replicates
+          <div id="runCount"><button aria-pressed="true" value="1">1</button><button aria-pressed="false" value="10">10</button><button aria-pressed="false" value="50">50</button><button aria-pressed="false" value="100">100</button></div>
+        </div>
         <button class="expand">⛶</button>
       </div>
       <div class="split">
         <figure>
           <h3 id="trialTitle">Running fraction of heads</h3>
           <svg id="history" viewBox="0 0 620 280" role="img"></svg>
-          <figcaption><span class="observed">Observed fraction</span><span class="theory"> · Model probability</span></figcaption>
+          <figcaption><span class="observed">First replicate</span><span id="repeatKey" hidden> · Other replicates in gray</span><span class="theory"> · Model probability</span></figcaption><small id="density"></small>
         </figure>
         <div class="panel">
           <small id="event"></small>
           <div id="fraction" class="big"></div>
           <p id="total"></p>
-          <label><input type="checkbox" id="reveal"> Show probability</label>
+          <label><input type="checkbox" checked id="reveal"> Show probability</label>
           <p id="probability"></p>
-          <div id="recent" aria-hidden="true"></div>
+          <div class="recentTrials" id="recent" aria-hidden="true"></div>
           <p id="latest"></p>
+          <div id="compareSpread" hidden><strong>Spread across replicates</strong>
+            <div>Observed SD <output id="measuredSpread"></output></div>
+            <div>Model SE <output id="modelSpread"></output></div>
+            <p>pp = percentage points</p>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
+  <div class="lesson-text" id="convergence"><h3>What does convergence mean?</h3>
+    <p>After n flips, the running fraction <math><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover></math> is the number of heads divided by n. It is also the average of the zeros and ones. If you start with six heads and then get three heads in the next six flips, the fraction falls from 6/6 to 9/12. The original streak still counts, but its share of the record keeps shrinking.</p>
+    <p>The <strong>law of large numbers</strong> gives a precise meaning to <strong>convergence</strong>. For independent trials with the same probability p, choose any tolerance, say two percentage points. The probability that <math><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover></math> differs from p by more than that tolerance tends to zero as n grows. A single replicate can wander away from the line or cross it many times.</p>
+  </div>
+  <div class="lesson-text">
+    <h3>How fast do the lines come together?</h3>
+    <p>Read the end of each line as one estimate. The standard deviation (SD) of those estimates measures how much they differ across replicates. The model predicts that spread before we flip a single coin. We call this predicted standard deviation the <strong>standard error</strong> (SE) of the fraction.</p>
+    <p class="formula"><math display="block" aria-label="Standard error of p hat equals the square root of p times one minus p divided by n"><mi>SE</mi><mo>(</mo><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>)</mo><mo>=</mo><msqrt><mfrac><mrow><mi>p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>n</mi></mfrac></msqrt></math></p>
+    <p>Choose 50 replicates and press <strong>Run 100</strong> from a fresh start. For a fair coin, 100 flips give an SE of 5 percentage points. To cut that in half, each replicate needs 400 flips. Press the same button three more times and compare the measured spread with the prediction. Showing more replicates helps us measure the spread more reliably. Making each replicate longer actually reduces the spread we expect.</p>
+    <details><summary>Why does the square root appear?</summary>
+      <p>Let Xᵢ equal 1 for heads and 0 for tails. Its mean is p. Squaring a zero or a one leaves it unchanged, so <math><mi>E</mi><mo>[</mo><msup><msub><mi>X</mi><mrow><mi>i</mi></mrow></msub><mrow><mn>2</mn></mrow></msup><mo>]</mo><mo>=</mo><mi>p</mi></math> and <math><mi>Var</mi><mo>(</mo><msub><mi>X</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo><mo>=</mo><mi>p</mi><mo>−</mo><msup><mi>p</mi><mrow><mn>2</mn></mrow></msup></math>. Independent flips have variances that add. The variance of the total is <math><mrow><mi>n</mi><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math>.</p>
+      <p>The fraction <math><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>X</mi><mrow><mn>1</mn></mrow></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>X</mi><mrow><mi>n</mi></mrow></msub></mrow><mi>n</mi></mfrac></math> divides the total by n, so its variance is divided by n². That gives <math><mi>Var</mi><mo>(</mo><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>n</mi></mfrac></math>. Take its square root to return to the scale of the fraction.</p>
+    </details>
+    <p><strong>What if the sensor repeats its first reading?</strong> Imagine a faulty counter that copies the first flip into every subsequent row. Each row still has a 50% chance of showing heads before the experiment starts. The fraction stays at 0 or 1 forever. Which assumption did we lose?</p>
+  </div>
+  <section id="turbine"><h2>Do two outcomes mean equal odds?</h2>
+    <p class="lead">Test a fresh turbine for a fixed operating period. Its <strong>sample space</strong> is {pass, fail}. Our event is failure. If its probability is p, the probability of passing is 1 − p. Listing the two possibilities tells us nothing about their relative chances.</p>
+    <p>Set the failure probability to 10%. Predict the number of failures in ten tests. Repeat with 1,000. The running failure rate divides failures by units tested. Here each test lasts the same amount of time, so we measure a probability per test, not failures per hour.</p>
+    <p class="source">Data · Simulated independent tests under identical conditions. The slider sets an illustrative probability and starts a fresh series.</p>
+    <div class="lab">
       <div class="bar">
-        <button class="primary" id="single">Flip once</button>
-        <button id="ten">Run 10</button><button id="thousand">Run 1,000</button>
-        <button id="play">▶ Play</button><button id="clear">Reset</button>
+        <button class="primary" id="unit-single">Test once</button>
+        <button id="unit-ten">Run 10</button><button id="unit-thousand">Run 1,000</button>
+        <button id="unit-play">▶ Play</button><button id="unit-clear">Reset</button>
+        <button class="expand">⛶</button>
+      </div>
+      <div class="split">
+        <figure>
+          <h3 id="unit-trialTitle">Running failure rate</h3>
+          <svg id="unit-history" viewBox="0 0 620 280" role="img"></svg>
+          <figcaption><span class="observed">Observed fraction</span><span class="theory"> · Model probability</span></figcaption><small id="unit-density"></small>
+        </figure>
+        <div class="panel">
+          <label for="unit-risk">Failure probability <output id="unit-riskOut">10%</output><input type="range" min="0" max="100" value="10" id="unit-risk"></label><small id="unit-event"></small>
+          <div id="unit-fraction" class="big"></div>
+          <p id="unit-total"></p>
+          <label><input type="checkbox" checked id="unit-reveal"> Show probability</label>
+          <p id="unit-probability"></p>
+          <div class="recentTrials" id="unit-recent" aria-hidden="true"></div>
+          <p id="unit-latest"></p>
+        </div>
       </div>
     </div>
-    <p class="source">Data · Simulated independent coin and turbine trials. The turbine model is hypothetical. Its failure rate describes no particular manufacturer or machine.</p>
   </section>
+  <section id="batches">
+    <h2>Is the coin fair?</h2>
+    <p class="lead">You plan five flips. The first four are tails. Would a fifth tail convince you the coin is biased? Would a head change your mind?</p>
+    <p>With a fair coin and independent flips, four tails in a row have probability <math><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mo>)</mo><mrow><mn>4</mn></mrow></msup><mo>=</mo><mn>1</mn><mo>/</mo><mn>16</mn></math>. Given those four tails, either ending still has probability ½. From the start, each complete sequence has probability <math><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mo>)</mo><mrow><mn>5</mn></mrow></msup><mo>=</mo><mn>1</mn><mo>/</mo><mn>32</mn></math>.</p>
+    <ul><li><strong>TTTTT</strong> is the only way to get five tails. Its probability is 1/32.</li>
+    <li><strong>TTTTH</strong> gives four tails. The head could occupy any of five positions, so the probability of exactly four tails is 5/32.</li></ul>
+    <p>If we suspected an excess of tails in advance, we would count <strong>four or more</strong> tails in 6 of the 32 sequences. If either face would make us suspicious, we must also count four or more heads. That gives 12/32. Decide what to count and when to stop before flipping.</p>
+    <p>Press <strong>Flip five times</strong>. One repetition contributes one count to the histogram. Repeat 1,000 times and compare the teal bars with the orange model probabilities. Let X count tails in a batch of five flips. Move the highlighted count from 4 to 5. How often does a fair coin produce each result?</p>
+    <p class="source">Data · Simulated independent fair flips. The optional settings let you try other event probabilities and batch sizes.</p>
+    <div class="lab">
+      <div class="bar">
+        <button class="primary" id="oneBatch">Flip five times</button>
+        <button id="manyBatches">Repeat 1,000 times</button><button id="resetBatch">Reset</button><button class="expand">⛶</button>
+      </div>
+      <div class="split">
+        <figure>
+          <h3 id="batchTitle">Events per batch</h3>
+          <svg id="counts" viewBox="0 0 620 280" role="img"></svg>
+          <figcaption><span class="observed">Observed frequency</span> · <span class="theory">Binomial probability</span><span id="normalKey"> · Normal approximation (dashed)</span></figcaption>
+          <p id="batchReadout"></p>
+          <p id="tail"></p>
+        </figure>
+        <div class="panel">
+          <label for="k">Highlighted count k <output id="kValue"></output><input type="range" min="0" max="5" value="4" id="k"></label>
+          <p id="expected"></p>
+          <details><summary>Try another experiment</summary>
+            <p>Choose the event and how many trials to group into one batch. Failures uses the turbine slider. A dice hit means rolling the <a href="#dice">selected sum</a>.</p>
+            <button data-preset="coin">Tails</button> <button data-preset="turbine">Failures</button> <button data-preset="dice">Dice hit</button>
+            <label for="n">Trials per batch <output id="nValue"></output><input type="range" min="1" max="60" value="5" id="n"></label>
+            <label for="p">Event probability <output id="pValue"></output><input type="range" min="0" max="1" step="0.0001" value="0.5" id="p"></label>
+            <label><input type="checkbox" id="normal"> Normal approximation</label>
+            <p id="zero"></p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="mice"><h2>Breeding Mice</h2>
+    <p class="lead">Suppose we decide in advance to look for an excess of female pups. In a hypothetical litter of 28, we observe 19 females and 9 males. Could equal odds alone produce a count this high?</p>
+    <p>One pup gives one <strong>Bernoulli trial</strong>. Record 1 for a female and 0 for a male. Group the 28 trials into one <strong>batch</strong> and add the ones. The result is a single count X. A new simulated litter gives one more count, just as five coin flips gave one count of tails.</p>
+    <p>A <strong>binomial experiment</strong> fixes the number n of trials, assumes independent outcomes and uses the same event probability p on every trial. Then X follows a binomial distribution. For equal odds, <math><mi>X</mi><mo>∼</mo><mtext>Binomial</mtext><mo>(</mo><mn>28</mn><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></math> and the expected count is <math><mi>n</mi><mi>p</mi><mo>=</mo><mn>14</mn></math>.</p>
+    <div class="lesson-text" id="math"><h3>Exactly 19 or at least 19?</h3>
+      <p>One ordering with k females has probability <math><mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow></math>. There are <math><mi>C</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo>)</mo><mo>=</mo><mi>n</mi><mo>!</mo><mo>/</mo><mo>[</mo><mi>k</mi><mo>!</mo><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>!</mo><mo>]</mo></math> ways to choose their positions. Multiply to get the probability of the count.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo stretchy="false">)</mo><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow></math>
+</p>
+      <p><strong>Exactly the observed count.</strong> <math><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mn>19</mn><mo>)</mo><mo>=</mo><mi>C</mi><mo>(</mo><mn>28</mn><mo>,</mo><mn>19</mn><mo>)</mo><mo>/</mo><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup><mo>≈</mo><mn>2.57</mn><mo>%</mo></math>. This is one bar.</p>
+      <p><strong>At least the observed count.</strong> Let O denote the observed count, here 19. A count of 20 would give us even more reason to question equal odds. Include every count from 19 through 28 in the upper tail.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>≥</mo><mi>O</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>19</mn></mrow><mn>28</mn></munderover><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false">)</mo><mo>≈</mo><mn>4.36</mn><mi>%</mi></mrow></math>
+</p>
+    </div>
+    <p>Press <strong>One replicate</strong> and compare the two rows of mice. Each side makes one batch of 28. Then add 1,000 replicates.</p>
+    <ul><li><strong>Left · Simulate equal odds.</strong> Each pup has probability ½ of being female. How close does the orange fraction come to 4.36%?</li>
+    <li><strong>Right · Resample the records.</strong> Pick one of the 28 original records at random, put it back and repeat until you have 28 picks. In this <strong>bootstrap</strong>, the female probability on each pick is the observed fraction <math><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mfrac><mn>19</mn><mn>28</mn></mfrac></math>. Where should this histogram be centered?</li></ul>
+    <p class="source">Data · Constructed litter and simulated replicates. The litter size and equal odds are teaching assumptions. Moving the slider changes the observation and restarts both simulations. No animal observations were collected.</p>
+    <div class="lab">
+      <div class="bar"><button class="primary" id="breed">One replicate</button><button id="breedPlay">Play</button><button id="breedTen">Add 10</button><button id="breedMany">Add 1,000</button><button id="clearMice">Reset</button><button class="expand"></button></div>
+      <div class="bar"><label>Observed females <input id="female" type="range" min="0" max="28" value="19"><output id="femaleValue"></output></label><strong id="difference"></strong>
+        <label data-inference="effects">Horizontal axis <select id="mouseScale"><option value="count">Female count</option><option value="difference">Difference from 14</option></select></label></div>
+      <div class="litterPair">
+        <figure><h3>What if the odds are equal?</h3><div id="lineup" class="pupRow"></div><div id="lastLitter"></div>
+        <svg viewBox="0 0 460 245" id="litterChart" role="img" aria-label="Female counts under equal odds"></svg><strong id="mouseScore"></strong><figcaption id="litterExact"></figcaption></figure>
+        <figure><h3>What if we resample the records?</h3><div id="copies" class="pupRow"></div><div id="lastCopy"></div>
+        <svg viewBox="0 0 460 245" id="copyChart" role="img" aria-label="Female counts after resampling the observed records"></svg><strong id="copyScore"></strong><figcaption id="spread">Female fraction <math><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover></math><span id="resampleRate"></span></figcaption></figure>
+      </div>
+      <div class="bar">Each bar counts replicates. The mice show the latest batch. Orange marks counts at least as high as observed under equal odds. Dashed lines mark the expected values.</div>
+    </div>
+<details class="reasoning"><summary>Would a second litter settle the question?</summary>
+<p>Imagine that we plan to report whichever of two independent litters has more females. If the chance of reaching 19 in one litter is q, the chance that both fall short is (1 − q)². Our chance of reporting 19 or more is now <math><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>. We changed the reporting rule without changing the biology.</p></details>
+</section>
   <div class="lesson-text">
-    <h3>What are we counting?</h3>
-    <p>A <strong>trial</strong> is one repetition of an experiment. Its <strong>sample space</strong> is the set of possible outcomes. An <strong>event</strong> is the subset we decide to count. For a turbine the outcomes are pass and fail. If failure is our event, passing is its complement, with probability 1 − p.</p>
-    <p>Suppose two of the first ten units fail. The <strong>empirical probability</strong> is 2/10 = 0.20. It describes the record so far. The model probability p describes the chance of failure on the next independent test. Would you change your estimate if the next ten units all passed?</p>
-    <p class="question">After a streak of heads, is a tail due?</p>
-    <p>The next flip still has a one-half chance of heads. A single new flip moves the running fraction less and less as the record grows. Turn on Show probability. Does the distance to the line decrease at every step?</p>
-    <p>The turbine follows the same rule with a different probability. Each test starts under identical conditions with a fresh unit. A failure is the event we count. In the model its probability is 0.1299. Ten tests can easily give a fraction far from that value.</p>
+    <section id="what-if"><h2>How often would chance fool us?</h2>
+    <p>Even when equal odds hold, about 44 in every 1,000 simulated litters will have 19 or more females on average. A single litter like ours can look striking even when the model is right. The 4.36% describes results generated under equal odds. It tells us nothing directly about the probability that equal odds are true.</p>
+    <p>Each simulated litter gives another yes or no. Did the count reach 19? The fraction of yeses estimates the exact probability by <strong>Monte Carlo simulation</strong>. As the number of replicates grows, look for <a href="#convergence">convergence</a> again.</p>
+    <p><strong>What if either sex mattered?</strong> A count of 9 females is just as far below 14 as 19 is above it. Under equal odds, symmetry gives <math><mi>P</mi><mo>(</mo><mi>X</mi><mo>≤</mo><mn>9</mn><mtext>or</mtext><mi>X</mi><mo>≥</mo><mn>19</mn><mo>)</mo><mo>≈</mo><mn>8.72</mn><mo>%</mo></math>. The same litter answers two different questions.</p>
+    <h3>How large is the difference?</h3>
+    <p>We observed five more females than expected, or <math><mn>19</mn><mo>/</mo><mn>28</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>≈</mo><mn>17.9</mn></math> percentage points above the model. On the right the bootstrap count follows Binomial(28, 19/28). Its expected count is 19. The width shows how much the estimate varies when the observed mix supplies the probabilities.</p>
+    <p>Open <strong>Inference settings</strong> and choose <strong>Difference from 14</strong>. This subtracts 14 from each replicate without generating new data. The center moves from 19 to +5 and the spread stays the same. Using that distribution to ask how surprising 19 is under equal odds would answer the wrong question.</p></section>
+    <section id="evaluate"><h2>Would five extra females matter?</h2>
+    <p>That depends on what size shift would matter biologically. A small tail probability alone cannot answer it. Pups from one mother may share conditions that make their outcomes dependent. For a claim about breeding across many litters, we would need independent litters and a model that accounts for shared conditions. See <a href="units.html">what counts as a replicate</a>.</p>
+    <p>Our calculation counted all the ways to arrange 19 females. What happens when the individual outcomes are equally likely but some totals can occur in more ways than others?</p></section>
   </div>
   <section id="dice">
     <small>Counting outcomes</small>
@@ -88,7 +210,7 @@
           <p id="diceReadout"></p>
         </figure>
         <div class="panel">
-          <label>Selected sum <output id="sumValue"></output><input id="sum" type="range" min="2" max="12" value="7"></label>
+          <label for="sum">Selected sum <output id="sumValue"></output><input id="sum" type="range" min="2" max="12" value="7"></label>
           <div id="pairs" aria-label="Rows give the first die and columns the second"></div>
           <p id="ways"></p>
         </div>
@@ -102,15 +224,98 @@
     <p>There is just one way to make 12. For 7, every first die has exactly one partner. Now call a roll of 7 a hit. Each roll becomes a yes-or-no trial with probability 6/36. We can count hits just as we counted heads or failures.</p>
     <details>
       <summary>What if you learn that at least one die shows a four?</summary>
-      <p>Call that event A and a sum of seven B. Count the six cells in row four and the six in column four. The pair (4, 4) appears in both, so their union contains 6 + 6 − 1 = 11 cells.</p>
+      <p>Call that event A and a sum of seven B. Count the six cells in row four and the six in column four. The pair (4, 4) appears in both, so their union contains <math><mn>6</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>11</mn></math> cells.</p>
       <p>Now select 7. Just (4, 3) and (3, 4) lie in the intersection of A and B. Given A, the sample space shrinks to those 11 equally likely cells. This is <strong>conditional probability</strong>.</p>
-      <p class="formula">P(B | A) = P(A ∩ B) / P(A) = 2/11</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>11</mn></mfrac></mrow></math>
+</p>
       <p>Compare 2/11 with 1/6. The dice are independent, but these two events are dependent. Knowing A changes the chance of B.</p>
     </details>
   </div>
+  <section id="random-variables">
+    <h2>Can one outcome give us two different numbers?</h2>
+    <p class="lead">Suppose you roll (2, 5). You could record the sum, 7, or the larger face, 5. The roll stays the same. The rule you choose determines the number you record. We write that rule as <strong>X(ω)</strong>, the value of a random variable X for outcome ω in the sample space Ω.</p>
+    <div class="lesson-text">
+      <div class="rvMap" role="group" aria-label="From one outcome to its recorded value">
+        <div>Outcome ω<strong>(2, 5)</strong></div><span>→</span>
+        <div>Rule X<strong>Add the faces</strong></div><span>→</span>
+        <div>Value X(ω)<strong>7</strong></div>
+      </div>
+      <p>We write <strong>X : Ω → ℝ</strong> to say that the rule takes an outcome from the sample space and returns a real number. The event <math><mo>{</mo><mi>X</mi><mo>=</mo><mn>7</mn><mo>}</mo></math> gathers all six pairs that return 7. Their combined probability is 6/36.</p>
+      <p>Now let the outcome be the location of a point dropped uniformly onto the colored hexagons. Imagine a ruler along the bottom, running from 0 to 1. Record the horizontal position <strong>U</strong> and the number <strong>X</strong> of the colored group the point lands in.</p>
+      <p><strong>U is continuous.</strong> The probability of landing exactly at 0.5 is zero. For an interval such as 0.4 to 0.6, the probability is the fraction of colored area inside that vertical strip. The display rounds the measurement.</p>
+      <p><strong>X is discrete.</strong> Its possible values form a finite or countably infinite list. Here there are only as many values as groups. Many locations give the same X, just as six different rolls give a sum of seven.</p>
+    </div>
+    <p>Start with one group. Drop a point, then switch to two groups and finally four. Watch the grid resize. Which group contains the point now? Add 1,000 points with <strong>PMF of X</strong> selected. Should every group get exactly one quarter of the drops?</p>
+    <p>Now move <strong>Group imbalance</strong> to the right. Which outcome becomes more likely? Watch the colors change underneath the same points. Predict which bar will be tallest, then add another 1,000 drops. Pause, select <strong>PDF of U</strong> and move the slider back. What changes in the grid? What stays fixed in the histogram? Switch back to the PMF to compare the same drops.</p>
+    <p class="source">Data · Simulated drops. Each complete hexagon is equally likely, and the position within it is uniform. The striped border is off limits. The chart counts all drops and the map shows the latest 80.</p>
+    <div class="lab" id="rvLab">
+      <div class="bar">
+        <button class="primary" id="rvOne">Drop one</button><button id="rvPlay">Play</button>
+        <button id="rvMany">Add 1,000</button><button id="rvReset">Reset</button>
+        <label>Speed <input id="rvSpeed" type="range" data-speed min=".5" max="12" value="1" step=".5"><output id="rvRate">1×</output></label>
+        <button class="expand"></button>
+      </div>
+      <div class="bar">
+        <label>Groups <input id="rvGroups" type="range" min="1" max="7" value="1"><output id="rvGroupOut">1</output></label>
+        <label>Group imbalance <input id="rvImbalance" type="range" min="-10" max="10" value="0" disabled><output id="rvTilt">Equal</output></label>
+        <div role="group" aria-label="Distribution to plot">
+          <button id="rvPMF" aria-pressed="true">PMF of X</button>
+          <button id="rvPDF" aria-pressed="false">PDF of U</button>
+        </div>
+        <label id="rvScale">Show <select id="rvMode"><option value="frequency">Relative frequency</option><option value="count">Counts</option></select></label>
+      </div>
+      <div id="rvWindow" role="group" aria-label="Horizontal interval" hidden>
+        <output id="rvBounds" for="rvLow rvHigh"></output>
+        <div id="rvTrack">
+          <input type="range" id="rvLow" min="0" max="1" step=".01" value=".4" aria-label="Lower bound of U">
+          <input type="range" id="rvHigh" min="0" max="1" step=".01" value=".6" aria-label="Upper bound of U">
+        </div>
+      </div>
+      <div class="rvPair">
+        <figure><h3>Where did it land?</h3>
+          <svg viewBox="0 0 400 260" role="img" aria-label="Point locations grouped by hexagon, with horizontal position from zero to one">
+            <g id="rvKeys"></g>
+            <svg x="20" y="17" width="360" height="194" overflow="hidden">
+              <defs><pattern id="rvFence" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V6" stroke="currentColor" stroke-width="2" opacity=".22"/></pattern></defs>
+              <rect width="360" height="194" fill="url(#rvFence)"/>
+              <defs><clipPath id="rvCells"></clipPath></defs><g id="rvGrid"></g><g id="rvStrip"></g><g id="rvMarks" opacity=".45"></g><g id="rvPoint"></g></svg>
+            <path d="M20 211H380 M20 211v5 M200 211v5 M380 211v5" stroke="currentColor"/>
+            <text x="20" y="232" text-anchor="middle">0</text><text x="200" y="232" text-anchor="middle">0.5</text><text x="380" y="232" text-anchor="middle">1</text>
+            <text x="200" y="251" text-anchor="middle">Horizontal position U</text>
+          </svg>
+          <figcaption id="rvReading"></figcaption>
+        </figure>
+        <figure><h3 id="rvTitle">Which number did we record?</h3>
+          <svg viewBox="0 0 400 260" id="rvBars" role="img" aria-label="Observed group frequencies and model predictions"></svg>
+          <figcaption id="rvScore"></figcaption>
+        </figure>
+      </div>
+      <div class="rvMap" aria-label="Measurement rules for the latest point">
+        <div>Outcome ω<strong id="rvLocation">Drop a point</strong></div><span>→</span>
+        <div>Read the ruler<strong id="rvPosition">U = —</strong></div><span>or</span>
+        <div>Read the color group<strong id="rvValue">X = —</strong></div>
+      </div>
+      <div id="rvArea" aria-label="Group areas and probabilities"></div>
+      <div class="results" id="rvStats"></div>
+    </div>
+    <div class="lesson-text">
+      <h3>Where does the probability come from?</h3>
+      <p>In the PMF view each bar shows the count or relative frequency for one group. The dot identifies the latest group. The short horizontal marks show the expected counts or probabilities. Since the point is uniform, <strong><math><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo></math></strong> equals the fraction of the colored area covered by group k. At the center setting, four groups have 28 hexagons each out of 112, so each probability is ¼. The observed bars can still differ. What happens to those differences in relative frequency as you add drops?</p>
+      <p>Moving the slider transfers whole hexagons between groups. Every hexagon is still equally likely. With four groups and the slider all the way right, group 3 has 42 cells and group 0 has 14. You are three times as likely to record <math><mi>X</mi><mo>=</mo><mn>3</mn></math> as <math><mi>X</mi><mo>=</mo><mn>0</mn></math>, even though each drop still follows the same rule. The <strong>probability mass function</strong> (PMF) gives that probability for each discrete value of X. In relative frequency mode, the short horizontal marks show the PMF and the bars estimate it.</p>
+      <p>What happens to the continuous position U when we change only the colors? Its <strong>probability density function</strong> (PDF) stays the same. For example, the probability that U falls between 0.4 and 0.6 is the area under its density curve over that interval. Drag either handle to change the interval or drag the orange segment to move both ends together. The orange strip on the grid and the shaded area under the curve represent the same probability. Try moving a narrow interval from the middle to the striped edge. Why does its probability fall even when its width stays the same? Each histogram bar has height equal to the fraction of drops in its bin divided by the bin width, so its area gives the observed fraction. Density can exceed 1 even though the total area is 1.</p>
+      <p>The orange curve follows the height of the colored region at each horizontal position, scaled to have unit area. It tapers near the outer tips of the hexagons and reaches zero at the striped margins. Moving <strong>Group imbalance</strong> only recolors the cells. Changing the number of groups can resize the grid and change the curve slightly.</p>
+      <p>Change the number of groups again. The grid resizes to keep at least half a hexagon of clearance along each edge. The experiment replays the same random choices on the new grid, so positions can shift while the total stays fixed. With two groups, X is a Bernoulli variable again. It records 1 for the right group and 0 for the left.</p>
+      <details><summary>How can the average be a number we never record?</summary>
+        <p>Weight each group number k by its probability pₖ. The <strong>expected value</strong> <math><mi>μ</mi><mo>=</mo><mo>∑</mo><mi>k</mi><msub><mi>p</mi><mrow><mi>k</mi></mrow></msub></math> is the long-run average. With four equal groups, <math><mi>μ</mi><mo>=</mo><mn>1.5</mn></math> even though a single point can only give 0, 1, 2 or 3. Watch the running average as you add more drops.</p>
+        <p>The <strong>variance</strong> <math><mo>∑</mo><msup><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><msub><mi>p</mi><mi>k</mi></msub></math> measures the spread of these numbers around their mean. With one group it is zero, even as the points scatter across the entire rectangle. Which part of the experiment does the variance describe?</p>
+      </details>
+      <p>One point can belong to only one colored group. But consider two events, <math><mi>A</mi><mo>=</mo><mo>{</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>}</mo></math> and <math><mi>B</mi><mo>=</mo><mo>{</mo><mi>U</mi><mo>&gt;</mo><mn>0.35</mn><mo>}</mo></math>. With four equal groups, could a point satisfy both? Look for the part of group 1 to the right of 0.35. To see the overlap directly, let’s draw the events themselves.</p>
+    </div>
+  </section>
   <section id="venn">
     <h2>How much of the sample space belongs to each event?</h2>
-    <p class="lead">With fair dice we divided the number of favorable outcomes by 36. Now imagine dropping a point uniformly at random into a rectangle, Ω. Every equal patch of area has the same chance of catching it. A and B are events. What happens to the chance of hitting either circle when you slide them together?</p>
+    <p class="lead">Now let the entire rectangle Ω receive points uniformly, including its edges. This time define A and B by two circles in a <strong>Venn diagram</strong>. A point in their overlap satisfies both events. What happens to the chance of hitting either circle when you slide them together?</p>
     <p class="source">Model · Constructed event space with uniform probability per unit area.</p>
     <div class="lab">
       <div class="bar"><div id="operations"></div><button class="expand"></button></div>
@@ -119,8 +324,8 @@
           <div class="eventNames"><strong id="probA"></strong><strong id="probB"></strong></div>
           <svg id="space" viewBox="-3 -3 486 286" role="group" aria-label="Probability space with movable circles A and B">
             <g id="regions"></g>
-            <circle id="eventA" tabindex="0" aria-label="Event A" />
-            <circle id="eventB" tabindex="0" aria-label="Event B" />
+            <circle id="eventA" role="group" aria-roledescription="movable circle" tabindex="0" aria-label="Event A" />
+            <circle id="eventB" role="group" aria-roledescription="movable circle" tabindex="0" aria-label="Event B" />
             <g id="regionText" pointer-events="none"></g>
           </svg>
           <div id="regionKey"></div>
@@ -131,7 +336,7 @@
           <div id="eventValue" class="big"></div>
           <div id="eventMath"></div>
           <div id="reason"></div>
-          <div id="independentNote" hidden>P(A ∩ B) = P(A) × P(B). Drag either circle to move the pair. Turn off independence to allow containment.</div>
+          <div id="independentNote" hidden><math><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>×</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></math>. Drag either circle to move the pair. Turn off independence to allow containment.</div>
         </div>
       </div>
       <div class="bar">
@@ -143,113 +348,21 @@
     </div>
     <div class="lesson-text">
       <h3>What changes when the circles move?</h3>
-      <p>Choose Both and slide B without resizing it. The individual probabilities stay fixed. The intersection changes. Only for <a href="https://online.stat.psu.edu/stat414/Lesson05" target="_blank" rel="noopener noreferrer">independent events</a> does P(A ∩ B) equal P(A) × P(B). If the circles separate, can two events with positive probability still be independent?</p>
+      <p>For any two events, <math><mi>P</mi><mo>(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>+</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mo>−</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo></math>. Adding both circles counts their overlap twice. Subtracting it once gives the chance of reaching at least one circle. If we learn that B occurred, only B remains possible. For P(B) &gt; 0, the fraction of B shared with A is <math><mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mo>/</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></math>.</p>
+      <p>Choose Both and slide B without resizing it. The individual probabilities stay fixed. The intersection changes. Only for <a href="https://online.stat.psu.edu/stat414/Lesson05" target="_blank" rel="noopener noreferrer">independent events</a> does P(A ∩ B) equal <math><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>. If the circles separate, can two events with positive probability still be independent?</p>
       <p>Check Maintain independence and make A smaller than B. Switch to A given B and compare the result with P(A). Then compare B given A with P(B). Both calculations use the same overlap. Why are the answers different? Resize B while watching A given B. Why does the answer stay fixed? Uncheck Maintain independence, then drag B to change the overlap.</p>
       <p>Compare Exclusive OR with Symmetric difference. Both select exactly one event. The disjoint setting lets you see what happens when the overlap vanishes. Then try containing B inside A. Which part must have probability zero?</p>
     </div>
   </section>
-  <section id="batches">
-    <small>From one trial to a batch</small>
-    <h2>How many failures should we expect?</h2>
-    <p class="lead">One observation in this histogram is now a whole batch. Each batch contains n independent trials with the same event probability p. Predict how often a batch will contain zero events, then compare the simulation with the binomial model.</p>
-    <p class="source">Data · Simulated batches of independent trials with a fixed event probability.</p>
-    <div class="lab">
-      <div class="bar">
-        <button data-preset="coin">Heads</button><button data-preset="turbine">Failures</button>
-        <button data-preset="dice">Selected dice sum</button><button class="expand">⛶</button>
-      </div>
-      <div class="split">
-        <figure>
-          <h3 id="batchTitle">Events per batch</h3>
-          <svg id="counts" viewBox="0 0 620 280" role="img"></svg>
-          <figcaption><span class="observed">Observed frequency</span> · <span class="theory">Binomial probability</span><span id="normalKey"> · Normal approximation (dashed)</span></figcaption>
-          <p id="batchReadout"></p>
-          <p id="tail"></p>
-        </figure>
-        <div class="panel">
-          <label>Trials per batch <output id="nValue"></output><input type="range" min="1" max="60" value="10" id="n"></label>
-          <label>Event probability <output id="pValue"></output><input type="range" min="0" max="1" step="0.0001" value="0.1299" id="p"></label>
-          <label><input type="checkbox" id="normal"> Normal approximation</label>
-          <label>Event count k <output id="kValue"></output><input type="range" min="0" max="10" value="2" id="k"></label>
-          <p id="expected"></p><p id="zero"></p>
-        </div>
-      </div>
-      <div class="bar">
-        <button class="primary" id="oneBatch">Run one batch</button>
-        <button id="manyBatches">Run 1,000 batches</button><button id="resetBatch">Reset</button>
-      </div>
-    </div>
-    <div class="lesson-text">
-      <p>Try ten turbine tests. Turn on Normal approximation. At p = 0.1299, a mean of 1.299 failures per ten tests sounds odd until you average many batches. Now choose Heads and increase n. Where does the dashed normal approximation track the exact probabilities most closely?</p>
-    </div>
-  </section>
-  <section id="mice">
-    <small>Monte Carlo simulation</small>
-    <h2>Breeding like mice</h2>
-    <p class="lead">Imagine a litter of five pups. Four are female. Before observing the litter, we decided to look for an excess of females. How often would we see four or more if each pup independently had an equal chance of being female or male?</p>
-    <p>That proposed explanation is our <strong>null hypothesis</strong>, H₀: p = 0.5. Keep the litter size fixed and generate new litters under that rule. Each litter contributes one count X. Its distribution under H₀ is the <strong>null distribution</strong>.</p>
-    <p class="source">Data · Hypothetical litter and simulated independent outcomes. The equal probability assumption is a model for this exercise.</p>
-    <div class="lab">
-      <div class="bar"><button id="breed">Breed</button><button id="breedPlay">Play</button><button id="breedTen">Add 10</button><button id="breedMany">Add 1,000</button><button id="clearMice">Reset</button><button class="expand"></button></div>
-      <div class="split">
-        <figure>
-          <div id="lineup"></div><div id="lastLitter"></div>
-          <svg viewBox="0 0 490 255" id="litterChart" role="img" aria-label="Simulated litters by number of female pups"></svg>
-          <figcaption>F and M identify the latest pups. Each dot is a litter. Stacks become bars as they grow. Orange marks the observed count and everything above it.</figcaption><p id="mouseAlphaKey" class="alphaKey"></p>
-        </figure>
-        <div class="panel">
-          <label>Draw from<select id="litterModel"><option value="null">Null model · 50–50</option><option value="observed">Observed litter</option></select></label>
-          <label>Pups per litter <output id="pupValue"></output><input id="pups" type="range" min="2" max="12" value="5"></label>
-          <label>Observed females <output id="femaleValue"></output><input id="female" type="range" min="0" max="5" value="4"></label>
-          <strong id="mouseScore"></strong><div id="litterExact"></div><div id="pupTotals"></div>
-        </div>
-      </div>
-    </div>
-  </section>
   <div class="lesson-text">
-    <section id="math">
-      <h2>The mathematics</h2>
-      <h3>How surprising is four out of five?</h3>
-      <p>Under the null model the 32 possible ordered sequences are equally likely. Five have exactly four females and one has five. Our one-sided tail probability is</p>
-      <p class="formula">P(X ≥ 4 | H₀) = (5 + 1) / 32 = 18.75%</p>
-      <p>Choose a false alarm rate before looking at the data. At <strong>α = 0.05</strong>, reject the null only for counts whose upper-tail probability is at most 5%. With five pups, only five females qualify. That happens 1 time in 32 under the null, so the actual false alarm probability is 3.125%. The purple hatching marks this decision rule. Orange follows the count we observed.</p>
-      <p>Counting the orange outcomes across simulated litters estimates this probability by <strong>Monte Carlo simulation</strong>. For the preselected alternative p &gt; 0.5, the exact upper-tail probability is the one-sided <strong>p-value</strong>. It tells us how often the model generates a count at least this high. It does not give the probability that H₀ is true.</p>
-      <h3>A fraction that settles down</h3>
-      <p>A single yes-or-no experiment with a fixed event probability is a <strong>Bernoulli trial</strong>. The conventional word “success” means the event we count. In a reliability test that can be a failure.</p>
-      <p>Write Xᵢ = 1 when the event occurs and 0 otherwise. If the probability is p, then E[Xᵢ] = p. Because Xᵢ² = Xᵢ, its variance is p − p². For n independent trials with the same p, their sum K counts the events.</p>
-      <p class="formula">E[K] = np &nbsp; &nbsp; Var(K) = np(1 − p)</p>
-      <p>Divide by n to estimate p. The standard deviation of the observed fraction is</p>
-      <p class="formula">SD(K / n) = √(p(1 − p) / n).</p>
-      <p>Four times as many trials halve this standard deviation. The law of large numbers says the observed fraction converges to p as n grows. A particular run can still wander away from p along the way.</p>
-      <h3>How many ways can it happen?</h3>
-      <p>For two heads in three flips, the sequences HHT, HTH and THH each have probability p²(1 − p). Choosing which k of n positions contain the events gives n! / [k!(n − k)!] arrangements. Adding their probabilities gives the binomial distribution.</p>
-      <p class="formula">P(K = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup></p>
-      <p>For zero failures every unit must pass. The probability is (1 − p)ⁿ. With ten independent turbine tests that is about 25%. If one overheated test rig affects the whole batch, independence becomes a questionable assumption.</p>
-      <h3>Exactly 19 or at least 19?</h3>
-      <p>Imagine recording 19 heads in 28 flips. Choose <a href="#batches">Heads</a>, set n to 28 and k to 19. The highlighted position answers “exactly 19.” If you want to know how often a fair coin gives 19 <em>or more</em>, include every possible count to its right.</p>
-      <p>The <strong>cumulative distribution function</strong>, F(k), adds the probability masses up through k. The upper tail includes k itself, so we subtract the cumulative probability through k − 1.</p>
-      <p class="formula">P(K ≥ k) = 1 − F(k − 1)</p>
-      <p>Run several thousand batches. Which probability does the observed fraction at or above your threshold approach? Move k without generating new batches to check another threshold.</p>
-      <details><summary>Why does the normal approximation miss some bars?</summary>
-        <p>We give the normal curve mean np and variance np(1 − p). Each dashed value uses the area from k − 0.5 to k + 0.5, a continuity correction. A symmetric curve struggles near zero when failures are rare. It even assigns some probability to impossible counts. More simulated batches reveal the discrepancy more clearly. Changing n or p changes the model itself.</p>
-      </details>
-    </section>
-    <section id="what-if">
-      <h2>What if…?</h2>
-      <h3>What if we draw from the litter we saw?</h3>
-      <p>Switch to <strong>Observed litter</strong>. Pick one of the five records at random, copy it and put it back. Repeat five times. This is a nonparametric <strong>bootstrap</strong>. With four female records the chance on each pick is 4/5. The new histogram describes how the count varies when the observed litter supplies the probabilities.</p>
-      <p>Why is the orange fraction so much larger? We changed the rule generating the data. Using that fraction as a p-value for a 50–50 null would answer the wrong question. We’ll return to <a href="uncertainty.html#boot">resampling to measure uncertainty</a> after studying sample statistics.</p>
-    </section>
-    <section id="evaluate">
-      <h2>How good is our answer?</h2>
-      <p>Return to five pups, four observed females and the null model. Compare ten simulated litters with a thousand. Does your estimate approach 18.75%? More simulations improve numerical precision. They cannot establish whether pups in a real litter are independent. If you had decided in advance that either extreme mattered, which counts would you include?</p>
-      <p>We have been deciding which outcomes count as an event. Suppose a mill inspects a metal rod. How does the event “at least one defect” change when the inspector records a distance instead of a count?</p>
-      <a href="distributions.html">How far until the first defect? →</a>
-    </section>
-    <details><summary>Models and teaching credits</summary>
-      <p>All outcomes on this page are generated in your browser. The coin and dice are fair. Turbine tests use an illustrative 12.99% event rate per test under identical operating conditions.</p>
-    </details>
-    <section id="sources"><h2>References</h2>
+    <p>We have been deciding which outcomes count as an event. Suppose a mill inspects a metal rod. How does the event “at least one defect” change when the inspector records a distance instead of a count?</p>
+    <a href="distributions.html">How far until the first defect? →</a>
+    <section id="sources"><h2>Data and references</h2>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §§1.2–1.5, 2.1–2.5, 3.1, 3.3 and 4.2.1. Probability models, recording rules, moments and convergence of averages. The faulty counter adapts the repeated-variable example on p. 205.</p>
+      <p>George R. Cooper and Clare D. McGillem, <a href="https://ci.nii.ac.jp/ncid/BA38160648" target="_blank" rel="noopener noreferrer">Probabilistic Methods of Signal and System Analysis</a>, 3rd ed., Oxford University Press (1999), §§1-4, 1-8, 1-10–1-11 and 2-1–2-4. Relative frequency and repeated engineering trials.</p>
+      <p>Joel A. Tropp, <a href="https://www.tropp.caltech.edu/notes/Tro24-Probability-Theory-LN.pdf" target="_blank" rel="noopener noreferrer">Probability Theory &amp; Computational Mathematics</a>, Caltech, Fall 2024, chapters 7–9, 13 and 15. Probability spaces, independence and the weak law of large numbers.</p>
+      <p>All examples are constructed or simulated. Hossein Pishro-Nik, <a target="_blank" rel="noopener noreferrer" href="https://www.probabilitycourse.com/chapter7/7_1_1_law_of_large_numbers.php">Introduction to Probability, Statistics, and Random Processes, §7.1.1</a>, law of large numbers.</p>
+      <p>Random variables · Penn State, STAT 414, <a href="https://online.stat.psu.edu/stat414/Lesson14" target="_blank" rel="noopener noreferrer">Continuous Random Variables</a> and <a href="https://online.stat.psu.edu/stat414/Lesson08" target="_blank" rel="noopener noreferrer">Mathematical Expectation</a>. The hexagon experiment adapts the author’s uniform point simulation.</p>
       <p>Probability spaces · <a href="https://online.stat.psu.edu/stat414/Lesson05" target="_blank" rel="noopener noreferrer">Penn State, Independent Events</a> · Wolfram MathWorld, <a href="https://mathworld.wolfram.com/SymmetricDifference.html" target="_blank" rel="noopener noreferrer">Symmetric Difference</a> and <a href="https://mathworld.wolfram.com/Circle-CircleIntersection.html" target="_blank" rel="noopener noreferrer">Circle-Circle Intersection</a>.</p>
       <p><a href="https://openstax.org/books/introductory-business-statistics-2e/pages/3-5-venn-diagrams" target="_blank" rel="noopener noreferrer">OpenStax, Venn Diagrams</a> · <a href="https://online.stat.psu.edu/stat414/Lesson06" target="_blank" rel="noopener noreferrer">Penn State, Bayes’ Theorem</a></p>
       <p>Penn State’s <a href="https://online.stat.psu.edu/stat414/Lesson10" target="_blank" rel="noopener noreferrer">The Binomial Distribution</a> develops the model for repeated trials. See <a href="https://online.stat.psu.edu/stat500/Lesson11" target="_blank" rel="noopener noreferrer">Bootstrap methods</a> for resampling with replacement.</p>
@@ -258,7 +371,9 @@
   </div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
-<script type="module" src="src/js/chance.js"></script>
-<script type="module" src="src/js/sets.js"></script>
+<script type="module" src="src/js/chance.js?v=4"></script>
+<script type="module" src="src/js/random-variables.js?v=6"></script>
+<script type="module" src="src/js/venn.js"></script>
+<script type="module" src="src/js/mice.js?v=3"></script>
 </body>
 </html>

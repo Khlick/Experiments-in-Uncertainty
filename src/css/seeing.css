@@ -99,3 +99,40 @@
 #summaryValues dt {color:var(--muted)}
 #summaryValues dd {margin:0;font-weight:600}
 @media(max-width:560px){#waitSummary svg text {font-size:18px} #waitSummary figure {padding:.6em} #summaryValues {font-size:.78em}}
+
+#balanceLab .expand {margin-left:auto}
+#balanceLab > figure {padding:.3em 1em 1em}
+#beam {display:block;width:100%;max-width:900px;height:auto;margin:auto}
+#beam [role=slider],#ruler {cursor:ew-resize;touch-action:none}
+#beam [role=slider] circle {fill:var(--teal);stroke:var(--paper);stroke-width:2}
+#beam [role=slider] text {fill:var(--paper);font:bold 16px system-ui;pointer-events:none}
+#beam [role=slider]:focus circle,#beam [role=slider]:hover circle {stroke:var(--orange);stroke-width:3}
+#beam [role=slider]:focus {outline:none}
+#beam text {font-size:16px}
+#support text,#balanceLab .cost {fill:var(--orange);font-weight:bold}
+#pull {text-align:center;font-variant-numeric:tabular-nums}
+#balanceLab .pair svg {min-height:0;max-height:32vh}
+#balanceLab .pair {border-top:1px solid var(--grid)}
+#balanceLab .pair figure {padding:.8em 1.2em}
+#balanceLab > p {padding:.8em 1.2em;border-top:1px solid var(--grid);font-size:.88em}
+#prediction {width:clamp(95px,21vw,300px);accent-color:var(--orange)}
+#guessOut {min-width:8ch}
+#balanceLab .controls {gap:.8em}
+
+@media(max-width:600px){
+  #balanceLab > figure {padding:.3em}
+  #balanceLab .controls {padding:.8em}
+  #balanceLab .controls label {flex-wrap:wrap}
+  #beam text {font-size:23px}
+  #beam [role=slider] text {font-size:18px}
+  #pull {font-size:.85em}
+}
+
+#waitEditor {display:none}
+@media(max-width:680px),(pointer:coarse){
+  #waitEditor {display:flex;align-items:center;gap:.7em;padding:.7em;font-size:.9em}
+  #waitEditor select {width:auto;margin:0}
+  #editWait {flex:1;min-width:60px;width:0}
+  #editMinutes {min-width:6ch}
+  #balanceLab .pair svg text {font-size:16px}
+}

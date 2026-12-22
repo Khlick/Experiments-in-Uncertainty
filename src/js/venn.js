@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import {initial,independent,allowed,change,conditionalShares,probabilities,width,height} from './events.js';
 
 const get = id => document.getElementById(id);
@@ -43,8 +44,8 @@ function select(i) {
   if (!lock.checked && !allowed(pair,rule)) pair = initial(rule);
   buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
   get('eventTitle').textContent = title+' · '+symbol;
-  get('eventMath').textContent = formula.startsWith('P('+symbol+') =') || current[5]==='inside' || current[5]==='outside'
-    ? formula : 'P('+symbol+') = '+formula;
+  showMath(get('eventMath'),formula.startsWith('P('+symbol+') =') || current[5]==='inside' || current[5]==='outside'
+    ? formula : 'P('+symbol+') = '+formula);
   get('reason').textContent = lock.checked && rule==='apart'
     ? 'Exactly one event occurs. Independence allows overlap, so subtract it twice. Turn off independence to try disjoint circles.'
     : note;

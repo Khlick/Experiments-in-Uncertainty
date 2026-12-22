@@ -1,3 +1,4 @@
+import {readout} from './math.js';
 import {confidence,acceleration,omitEach,effectDomain} from './effect-ci.js';
 import {alphaControl,markNull} from './rejection.js';
 import {stage,pairStage} from './box-motion.js';
@@ -27,9 +28,9 @@ function experiment() {
   get('yields').innerHTML=ink+label(250,224,'Yield (mol)');
   const [student,welch]=tests(a,b);
   for(const [id,r] of [['student',student],['welch',welch]]) {
-    get(id).textContent='SE '+fmt(r.se)+' mol · t = '+r.t.toFixed(3)+' · df '+fmt(r.df)+' · p = '+r.p.toFixed(4);
+    readout(get(id),'SE '+fmt(r.se)+' mol · t = '+r.t.toFixed(3)+' · df '+fmt(r.df)+' · p = '+r.p.toFixed(4));
   }
-  get('gap').textContent='Mean B − A = '+fmt(center(b)-center(a))+' mol';
+  readout(get('gap'),'Mean B − A = '+fmt(center(b)-center(a))+' mol');
   stat=get('descriptor').value;
   return boxes(a,b,stat,get('boxMethod').value);
 }

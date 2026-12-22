@@ -1,7 +1,8 @@
+import {coinPath,stoppingRule,firstCrossing} from './stop-rule.js';
 import {get,num,fmt,pct,results,listen,stream} from './study-ui.js';
 import {normal,gaussian,cutoff} from './sampling.js';
 import {alphaControl} from './rejection.js';
-import {line,label,dot,orange,teal} from './plot.js';
+import {line,label,dot,path,orange,teal} from './plot.js';
 import {pairs,discoveries,twoTail} from './study-model.js';
 
 const alpha=alphaControl(get('effectPlot'),effect,'effectAlpha');
@@ -56,3 +57,54 @@ const stop=stream('family',draw,render);
 function clear(){stop();experiments=[];render();}
 listen('groups',clear);listen('correction',render);
 get('familyReset').onclick=clear;clear();
+
+const sequences=[];
+let review=false;
+const lookAlpha=alphaControl(get('spacing').closest('label'),updateRules,'lookAlpha');
+const ruleNames=['Final only','Repeated','Bonferroni'];
+let rules;
+function updateRules(){
+  const step=num('spacing'),alpha=+lookAlpha.value/100;
+  rules=[stoppingRule(100,100,alpha),stoppingRule(100,step,alpha),stoppingRule(100,step,alpha*step/100)];
+  for(const rule of rules) rule.hits=sequences.filter(row=>firstCrossing(row,rule)>=0).length;
+  showLooks();
+}
+function sequence(){
+  review=false;
+  const row=coinPath(100);
+  sequences.push(row);
+  for(const rule of rules) if(firstCrossing(row,rule)>=0) rule.hits++;
+}
+function showLooks(){
+  const example=review?sequences.findIndex(row=>firstCrossing(row,rules[1])>=0&&firstCrossing(row,rules[0])<0):-1;
+  const row=example>=0?sequences[example]:sequences.at(-1),rule=rules[num('rule')];
+  get('earlyLook').disabled=!sequences.length||num('spacing')===100;
+  get('lastLook').disabled=!review;
+  const crossing=row?firstCrossing(row,rule):-1;
+  const top=Math.max(70,Math.ceil((row?.[100]||0)/10)*10);
+  const x=t=>45+520*t/100,y=k=>242-204*k/top;
+  let ink=label(16,18,'Tails','start')+label(305,286,'Flips');
+  for(let k=0;k<=top;k+=10) ink+=line(45,y(k),565,y(k),'var(--grid)')+label(38,y(k)+5,k,'end');
+  for(let t=0;t<=100;t+=10) ink+=label(x(t),263,t);
+  ink+=line(x(0),y(0),x(100),y(50),'currentColor','4 4');
+  if(row) ink+=path(row.map((k,t)=>[x(t),y(k)]),teal);
+  rule.boundaries.forEach((k,t)=>{
+    if(k===null||k>t) return;
+    ink+='<g><title>'+t+' flips · flag at '+k+' tails</title>'+line(x(t),y(k),x(t),38,'var(--reject)','2 4')+dot(x(t),y(k),4,'var(--reject)')+'</g>';
+  });
+  if(crossing>=0) ink+='<circle cx="'+x(crossing)+'" cy="'+y(row[crossing])+'" r="8" fill="none" stroke="'+orange+'" stroke-width="3"/>';
+  ink+=label(565,18,'Final cutoff · '+rule.boundaries[100]+' tails','end');
+  get('lookPlot').innerHTML=ink;
+  get('lookNote').textContent=sequences.length+' sequences · '+(review?(example>=0?'Selected #'+(example+1)+' · ':'No early-only alarm found. Showing latest · '):'')+(row?
+    (crossing>=0?'Alarm at flip '+crossing+' with '+row[crossing]+' tails':'No alarm')+' · Finished with '+row[100]+' tails.':
+    'Choose One sequence to follow a fair coin.');
+  get('lookStats').innerHTML=rules.map((r,i)=>'<div>'+ruleNames[i]+'<strong>'+pct(r.risk)+' exact</strong>'+
+    (row?pct(r.hits/sequences.length)+' simulated':'—')+'</div>').join('');
+}
+const pauseLooks=stream('looks',sequence,showLooks);
+get('earlyLook').onclick=()=>{pauseLooks();review=true;get('rule').value='1';showLooks();};
+get('lastLook').onclick=()=>{review=false;showLooks();};
+get('spacing').onchange=()=>{review=false;updateRules();};
+get('rule').onchange=showLooks;
+get('looksReset').onclick=()=>{pauseLooks();review=false;sequences.length=0;updateRules();};
+updateRules();

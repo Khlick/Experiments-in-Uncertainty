@@ -38,11 +38,16 @@
 <div id="payLegend">Loading the 2025 payroll…</div><div class="results" id="payStats"></div></div>
 <div class="lesson-text"><section id="math"><h2>Why are the two centers so far apart?</h2>
 <p>The file contains $6,710,186,013 in gross pay. Divide that by 75,286 entries to get the mean, about $89,129. Sort the records and average the two middle amounts to get the median, $66,026.50. A few very large amounts pull the mean upward. Their exact sizes matter little to the median while they remain above the middle.</p>
-<p>For a payroll budget, the mean multiplied by the count recovers the total. If the question is where half the entries fall below and half above, use the median. Neither identifies the most frequent amount.</p></section>
+<p>For a payroll budget, the mean multiplied by the count recovers the total. If the question is where half the entries fall below and half above, use the median. Neither identifies the most frequent amount.</p>
+<details class="reasoning"><summary>Who disappears when we raise the lower cutoff?</summary>
+<p>A small annual payment can reflect a short appointment. Excluding it changes the population we describe. Even a perfectly precise estimate for the retained records cannot tell us what a full year of work would have paid without information about hours and duration.</p></details>
+</section>
 <section id="what-if"><h2>What if we leave some records out?</h2>
 <p>Both endpoints are inclusive. Use the sliders for broad changes and the number fields for exact dollars. Slider steps widen at higher amounts. Each range change draws a fresh sample without replacement from the included entries. With 50 or fewer, you see all of them. Switching pay measures restores the full range.</p>
 <p>Set the minimum to $50,000. The new median describes entries meeting that threshold. It cannot tell us the median for full-time employees. These fields do not distinguish a short appointment from a low annual rate. Switching from gross to base pay also changes which entries meet a given cutoff.</p></section>
 <section id="evaluate"><h2>Which uncertainty remains?</h2>
+<p>Choose <strong>Full range</strong> and press <strong>Draw 50</strong> several times. Each draw changes the estimation error, the sample mean minus the file mean. Under simple random sampling every entry has the same chance of inclusion. The signed errors average to zero over repeated draws in expectation, even with a long upper tail.</p>
+<p>Now exclude the lowest amounts. Even infinitely many repetitions will recover only the mean of the included entries. If we report it as the mean of the full file, we have introduced selection bias. What changed, our precision or the population we are describing?</p>
 <p>We know the mean of the published file exactly to the precision reported. A random sample of 50 estimates it with sampling error. Neither calculation answers what UCLA will pay next year or how much two employees with comparable hours earn.</p>
 <p>What can we say about uncertainty when we have only one sample and no complete file to check it against? <a href="uncertainty.html">Uncertainty in a measurement →</a></p></section>
 <section id="sources"><h2>Data and references</h2>

@@ -1,3 +1,5 @@
+import {mathMarkup,showMath} from './math.js';
+import {mixTable} from './information-geometry.js';
 import {inference} from './association-lab.js';
 import {nearest,saturation} from './dependence.js';
 const miTest=inference('miTest'),nullComparison=inference('miNull',true);
@@ -56,7 +58,7 @@ function experiments() {
     set('noiseOut',a.toFixed(2));
     set('slopeOut',slope.toFixed(1));
     const rule={linear:slope.toFixed(1)+'x',quadratic:'x²',wave:'sin(πx)',independent:'U'}[shape];
-    set('rule','y = '+rule+(a?' + noise':''));
+    showMath(get('rule'),'y = '+rule+(a?' + noise':''));
     const model=fit(points);
     set('correlation',fmt(model.r));
     set('determination',fmt(model.r2));
@@ -121,7 +123,66 @@ function experiments() {
     for(let i=0;i<=4;i++) svg+=label(44+65*i,310,-1+i*.5)+label(36,297-65*i,i-2,'end');
     get(id).innerHTML=svg+label(174,332,'x')+label(12,163,'y');
   }
+  const geometry=get('miGeometry');
+  const maps=geometry.querySelectorAll('svg');
+  const asNumber=v=>v===0?'0':Number(v.toPrecision(4)).toString();
+  function showMix() {
+    const t=value('blend')/100;
+    const {cells:table,positive,negative,total}=mixTable(original,t);
+    const [i,j]=selected, focus=table[i*bins+j], w=240/bins;
+    get('mixBins').value=bins;
+    set('mixBinsOut',bins);
+    set('blendOut',value('blend')+'%');
+    // Hold both color scales fixed over the blend. Negative p log₂(p/q)
+    // reaches its minimum at p = q/e when that point is on the path.
+    const start=mixTable(original,0).cells;
+    const peak=Math.max(...start.map(c=>Math.max(c.mass,c.q)));
+    const magnitude=Math.max(...start.map(c=>c.mass<c.q/Math.E?
+      c.q/(Math.E*Math.LN2):Math.abs(c.bits)));
+    const edge=Math.max(...original.cols,...original.rows);
+    maps.forEach((svg,k)=>{
+      const key=['mass','q','bits'][k];
+      let marks='';
+      for(const cell of table) {
+        const v=cell[key],x=27+w*cell.i,y=264-w*(cell.j+1);
+        marks+=rect(x,y,w-1,w-1,v<0?orange:teal,v?Math.sqrt(Math.abs(v)/(k===2?magnitude:peak)):0);
+      }
+      if(k!==2) for(let a=0;a<bins;a++) {
+        const h=18*original.cols[a]/edge;
+        marks+=rect(27+a*w,21-h,w-1,h,'currentColor',.6);
+        marks+=rect(270,264-(a+1)*w,18*original.rows[a]/edge,w-1,'currentColor',.6);
+      }
+      svg.innerHTML=rect(27,24,240,240,'var(--grid)',.28)+marks+
+        '<rect x="'+(27+i*w)+'" y="'+(264-(j+1)*w)+'" width="'+w+'" height="'+w+'" stroke="currentColor" stroke-width="2" fill="none"/>'+
+        label(146,286,'x →')+label(13,149,'↑ y');
+      svg.nextElementSibling.textContent=['p = ','q = ','Bits = '][k]+asNumber(focus[key]);
+    });
+    set('mixReadout','Column '+(i+1)+' · Row '+(j+1)+' from bottom · '+(focus.mass?
+      asNumber(focus.mass)+' × log₂('+asNumber(focus.mass)+' / '+asNumber(focus.q)+') = '+asNumber(focus.bits)+' bits':
+      'Zero probability contributes zero bits.'));
+    geometry.querySelectorAll('.metrics output').forEach((out,k)=>out.value=asNumber([positive,negative,total][k]));
+  }
+  get('mixBins').oninput=()=>{
+    get('bins').value=get('mixBins').value;
+    get('bins').oninput();
+  };
+  get('blend').oninput=showMix;
+  get('mixReset').onclick=()=>{get('blend').value=0;showMix();};
+  maps.forEach(svg=>{
+    svg.setAttribute('viewBox','0 0 300 295');
+    svg.setAttribute('tabindex','0');
+    svg.setAttribute('role','group');
+    svg.setAttribute('aria-label',svg.previousElementSibling.textContent+'. Arrow keys select a cell.');
+    svg.onkeydown=e=>get('joint').onkeydown(e);
+    svg.onclick=e=>{
+      const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      if(x<27||x>=267||y<=24||y>264) return;
+      selected=[Math.floor((x-27)*bins/240),Math.floor((264-y)*bins/240)];
+      inspect();
+    };
+  });
   function inspect() {
+    showMix();
     const other=shuffled(order);
     const peak=Math.max(...original.joint.flat(),...other.joint.flat());
     const marginPeak=Math.max(...original.rows,...original.cols);
@@ -134,14 +195,14 @@ function experiments() {
       set(id,count+' in cell · '+(100*count/n).toFixed(1)+'% of pairs · MI '+fmt(table.bits)+' bits');
     }
     const k=original.joint[i][j];
-    get('cellReadout').innerHTML='<strong>x '+range(i,2)+' · y '+range(j,4)+'</strong><br>Expected under independence: '+c+' in column × '+r+' in row ÷ '+n+' = '+(c*r/n).toFixed(2)
+    get('cellReadout').innerHTML='<strong>x '+range(i,2)+' · y '+range(j,4)+'</strong><br>Expected under independence: '+mathMarkup(c+' × '+r+' ÷ '+n+' ≈ '+(c*r/n).toFixed(2))
       +'<br>Original row probability: '+(100*r/n).toFixed(1)+'% overall · '+(c?(100*k/c).toFixed(1)+'% within this column':'undefined in an empty column');
     const expected=c*r/n;
     const contribution=k?k/n*Math.log2(k/expected):0;
-    get('cellReadout').innerHTML+='<br>Joint probability '+k+' / '+n+' = '+fmt(k/n)
+    get('cellReadout').innerHTML+='<br>Joint probability '+mathMarkup(k+' / '+n+' ≈ '+fmt(k/n))
       +' · Under independence '+fmt(expected/n)
-      +'<br>Contribution to MI: '+(k?fmt(k/n)+' × log₂('+k+' / '+expected.toFixed(3)+') = ':'')
-      +contribution.toFixed(4)+' bits';
+      +'<br>Contribution to MI: '+mathMarkup((k?fmt(k/n)+' × log₂('+k+' / '+expected.toFixed(3)+') ≈ ':'')
+      +contribution.toFixed(4))+' bits';
   }
   for(const id of ['joint','shuffled']) {
     const svg=get(id);

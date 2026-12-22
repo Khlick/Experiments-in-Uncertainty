@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="src/css/motion.css">
   <link rel="stylesheet" href="src/css/drawings.css">
   <link rel="stylesheet" href="src/css/monte.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
 </head>
 <body>
 <header>
@@ -29,12 +30,16 @@
 <div class="lesson-links"><a href="#math">The target</a><a href="#explore">Walk the posterior</a><a href="#what-if">Dependence</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="math"><h2>Return to the maize experiment</h2>
 <p>In <a href="bayes.html#maize">Darwin’s 15 early maize pairs</a>, the crossed plant was taller in 13 pairs. Let p be the probability of that outcome in another pair under the same conditions. Assume independent pairs with common p and a uniform prior. The posterior density is proportional to</p>
-<p class="formula">π(p) ∝ p¹³(1 − p)², &nbsp; 0 &lt; p &lt; 1.</p>
-<p>We know the exact answer here. This is a Beta(14, 3) distribution with mean 14/17 ≈ 0.8235. That makes it a useful test before we tackle a posterior whose normalizing integral is hard to compute.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>∝</mo><msup><mi>p</mi><mn>13</mn></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="1.0em"></mspace><mn>0</mn><mo>&lt;</mo><mi>p</mi><mo>&lt;</mo><mn>1</mn></mrow></math>
+</p>
+<p>We know the exact answer here. This is a Beta(14, 3) distribution with mean <math><mn>14</mn><mo>/</mo><mn>17</mn><mo>≈</mo><mn>0.8235</mn></math>. That makes it a useful test before we tackle a posterior whose normalizing integral is hard to compute.</p>
 <p><strong>Markov chain Monte Carlo (MCMC)</strong> generates dependent samples. The current value determines the distribution of the next one. A well-designed chain spends time in different regions in proportion to their target probability once it reaches equilibrium.</p></section>
 <section id="explore"><h2>Decide whether to move</h2>
 <p>Choose Next. From the orange point p, propose a new value y uniformly within one jump radius on either side. The gray marker shows the proposal, pinned to the nearest edge if it falls outside the interval. Reject outside proposals. Inside the interval, compute</p>
-<p class="formula">A = min(1, π(y) / π(p)).</p>
+<p class="formula">
+  <math display="block"><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mi>/</mi><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+</p>
 <p>Move uphill in density every time. Downhill, accept if a fresh uniform draw between 0 and 1 is smaller than A. A rejected move <strong>records p again</strong>. Deleting repeats would change the time spent in each region.</p>
 <p>Data · Simulated random walks targeting the posterior from <a href="#sources">Darwin’s observed height comparisons</a>. Changing the starting point or jump radius generates a new run. Restart replays it. Warm-up excludes an initial segment from the estimates without rerunning the chain.</p></section></div>
 <div class="lab" id="chain" data-experiment>
@@ -51,23 +56,40 @@
 <div class="lesson-text"><h2>Why does that rule work?</h2>
 <p>The proposal is symmetric. A jump from p to y is as likely to be proposed as the reverse jump. At equilibrium the probability flow in either direction has the same density, the proposal density times the smaller of π(p) and π(y). This is <strong>detailed balance</strong>. It leaves the target distribution unchanged. It does not tell us how quickly a particular run reaches it.</p>
 <p>The full Metropolis–Hastings rule also works for asymmetric proposals q. The ratio of proposal densities corrects for a move being easier to propose in one direction. The unknown normalizing constant of π cancels.</p>
-<p class="formula">A = min(1, π(y) q(p | y) / [π(p) q(y | p)])</p>
+<p class="formula">
+  <math display="block"><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true">(</mo><mn>1</mn><mo>,</mo><mfrac><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac><mo stretchy="true">)</mo></mrow></mrow></math>
+</p>
 <section id="what-if"><h2>What if almost every proposal succeeds?</h2>
 <p>Start at 0.4 with a jump radius of 0.005 and add 1,000 moves. The chain can accept nearly every proposal and still travel slowly. Repeat with a radius of 1. Many proposals now miss the interval or land at low density. Try 0.15. Compare the trace, histogram and mean across fresh runs.</p>
 <p>The <strong>autocorrelation plot</strong> measures how closely retained values resemble others k steps later. At lag zero, a varying series correlates perfectly with itself. High positive bars over many lags suggest that each new value adds little independent information about the mean.</p>
-<p>For a stationary, sufficiently well-behaved chain, the <strong>effective sample size</strong> for the mean is approximately n / (1 + 2 Σ ρₖ), summing correlations over positive lags. The displayed bars stop at 30. Simply cutting off the sum there could miss longer dependence.</p>
+<p>For a stationary, sufficiently well-behaved chain, the <strong>effective sample size</strong> for the mean is approximately <math><mrow><mi>n</mi><mi>/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>∑</mo><msub><mi>ρ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math>, summing correlations over positive lags. The displayed bars stop at 30. Simply cutting off the sum there could miss longer dependence.</p>
 <h2>Estimate uncertainty with batches</h2>
-<p>Group the n retained values into consecutive batches of length b = ⌊√n⌋. If the batches are long enough to be roughly independent, the variance of their means, s²<sub>B</sub>, estimates the variability of an average over b steps.</p>
-<p class="formula">Monte Carlo SE ≈ √(b s²<sub>B</sub> / n) <br> ESS ≈ n s² / (b s²<sub>B</sub>)</p>
+<p>Group the n retained values into consecutive batches of length <math><mi>b</mi><mo>=</mo><mo>⌊</mo><msqrt><mi>n</mi></msqrt><mo>⌋</mo></math>. If the batches are long enough to be roughly independent, the variance of their means, <math><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup></math>, estimates the variability of an average over b steps.</p>
+<p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Monte Carlo SE</mtext><mo>≈</mo><msqrt><mfrac><mrow><mi>b</mi><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup></mrow><mi>n</mi></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi></mrow><mo>≈</mo><mfrac><mrow><mi>n</mi><msup><mi>s</mi><mn>2</mn></msup></mrow><mrow><mi>b</mi><msubsup><mi>s</mi><mi>B</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math>
+</p>
 <p>Here s² is the variance of the retained states. We use complete batches for the batch variance and all retained values for the mean. These estimates need variation and at least 16 full batches in this display. Slowly mixing chains can make the reported error much too small. A large ESS cannot establish convergence.</p></section>
+<section id="starts"><h2>Do four starting points tell the same story?</h2><p>Reduce the proposal width to 0.005. Compare the spread of the four means with the apparent precision of each chain. Try a wider proposal before adding more iterations.</p>
+<details class="reasoning"><summary>Can agreement between chains be misleading?</summary>
+<p>Imagine starting every chain in the same narrow peak of a distribution with two distant peaks. They may all agree while missing the second peak. Start from separated values and compare the estimated mean with the analytic result available for the maize model. In harder problems we may have only the first of these checks.</p></details>
+</section></div>
+<p class="source">Data · Four simulated Metropolis chains for the same 13 wins among 15 maize pairs and uniform prior. Each uses a separate seeded stream.</p>
+<div class="spectral"><div class="lab" id="chainCheck"><div class="bar"><h3>Four starts, one posterior</h3><button id="rerunChains">New chains</button><button class="expand"></button></div>
+<div class="bar"><label>Proposal half-width <input type="range" id="widthCheck" min="0.005" max="0.5" step="0.005" value="0.15"><output for="widthCheck"></output></label>
+<label>Warm-up <input type="range" id="discard" min="0" max="2000" step="100" value="500"><output for="discard"></output></label>
+<label>Retained <input type="range" id="retained" min="500" max="5000" step="500" value="2000"><output for="retained"></output></label></div>
+<div class="pairCharts"><figure><svg id="manyChains" role="img" aria-label="Four chains from different starting values. Dashed marks the end of warm-up. Every fifth state is shown." viewBox="0 0 520 275"></svg><figcaption>Four chains from different starting values. Dashed marks the end of warm-up. Every fifth state is shown.</figcaption></figure>
+<figure><svg id="chainMeans" role="img" aria-label="Means use all retained states. Compare each dot with the exact Beta(14, 3) mean, 14/17." viewBox="0 0 520 275"></svg><figcaption>Means use all retained states. Compare each dot with the exact Beta(14, 3) mean, 14/17.</figcaption></figure></div><div class="results" id="chainCheckStats"></div></div></div>
+<div class="lesson-text"><p>The first SE assumes independent samples. The second uses batch means to allow for dependence. A dash indicates insufficient variation or batches. Neither accounts for starting bias. Agreement across chains is useful evidence but cannot prove convergence.</p>
 <section id="evaluate"><h2>How good is our answer?</h2>
-<p>Run from 0.1 and 0.95. Compare the retained means with 14/17, then change warm-up. Removing the early climb can reduce starting bias but cannot rescue a chain that has barely explored the target. For an unknown target, compare multiple chains, inspect their traces and use diagnostics such as rank-normalized R̂ and effective sample sizes for quantities of interest.</p>
+<p>Run from 0.1 and 0.95. Compare the retained means with 14/17, then change warm-up. Removing the early climb can reduce starting bias but cannot rescue a chain that has barely explored the target. For an unknown target, compare multiple chains, inspect their traces and use diagnostics such as rank-normalized <math><mover class="hat" accent="true"><mi>R</mi><mo stretchy="false">ˆ</mo></mover></math> and effective sample sizes for quantities of interest.</p>
 <p>More steps can reduce uncertainty in our calculation of the posterior mean. They cannot narrow the exact posterior or resolve dependence among plants sharing a pot. That takes better information about the experiment.</p></section>
-<section id="sources"><h2>Data and references</h2>
+<section id="sources"><h2>Data and references</h2><p>Four-chain benchmark · Same maize posterior and batch-means calculation as above.</p>
 <p>Charles Darwin (1876), <a href="https://www.gutenberg.org/files/4346/4346-h/4346-h.htm" target="_blank" rel="noopener noreferrer">The Effects of Cross and Self Fertilisation in the Vegetable Kingdom</a>, chapter VI, Table 6/97. The simulation uses the first paired heights and the illustrative independence model from Bayesian inference.</p>
 <p>Antti Honkela, <a href="https://www.cs.helsinki.fi/u/ahonkela/teaching/compstats1/book/markov-chain-monte-carlo-basics.html" target="_blank" rel="noopener noreferrer">Markov chain Monte Carlo basics</a> · Flegal and Jones, <a href="https://arxiv.org/abs/0811.1729" target="_blank" rel="noopener noreferrer">Batch means and spectral variance estimators</a> · Stan Reference Manual, <a href="https://mc-stan.org/docs/reference-manual/analysis.html" target="_blank" rel="noopener noreferrer">Posterior analysis</a>.</p>
 </section><a data-back href="./#simulation">← Back to the chapter</a></div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
 <script type="module" src="src/js/monte.js"></script>
-</body></html>
+<script type="module" src="src/js/chain-lab.js"></script></body></html>

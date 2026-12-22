@@ -21,7 +21,7 @@ svg.innerHTML=`<g class="tables"></g>
   <path d="M25 365H615" stroke="var(--grid)" stroke-width="2"/>
   ${text(320,406,'Mutual information (bits)')}
   <g class="dots"></g><g class="moving"></g>
-  ${keys.map(key=>`<g role="button" tabindex="0" aria-label="Inspect ${+Number(key).toFixed(4)} bits">
+  ${keys.map(key=>`<g role="button" tabindex="0" aria-label="Inspect ${+Number(key).toFixed(3)} bits">
     <rect x="${x(key)-29}" y="184" width="58" height="206" fill="transparent"/>
     ${text(x(key),384,+Number(key).toFixed(3))}</g>`).join('')}`;
 const stacks=[...svg.querySelectorAll('[role=button]')];

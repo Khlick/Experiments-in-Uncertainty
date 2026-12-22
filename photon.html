@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can you detect a single photon? · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral">
+<small><a id="trail" href="./#chapters">Chapters</a> / Research in Practice</small>
+<h1>Can you detect a single photon?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>On the Mt. Fuji plot we asked whether a peak stood out above the noise. A retinal rod faces a related problem. Even in darkness its current fluctuates. If a photon changes that current for a fraction of a second, which fluctuations could hide the response?</p></section>
+<div class="lesson-links"><a href="#explore">Recording controls</a><a href="#power">Noise power</a><a href="#decide">Detection</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section id="explore"><h2>What can we switch off?</h2>
+<p>A photon activates rhodopsin in a rod’s outer segment. The cascade below lowers the concentration of cyclic GMP. Some ion channels close, reducing the inward current. Here an upward deflection represents that reduction.</p>
+<svg viewBox="0 0 560 128" role="img" aria-label="Light activates rhodopsin, transducin and PDE6, lowering cGMP and closing channels">
+<rect x="6" y="6" width="548" height="116" rx="12" stroke="var(--grid)" fill="var(--panel)"/>
+<g font-size="17" text-anchor="middle" fill="currentColor"><text x="280" y="37">Light → Rhodopsin → Transducin → PDE6</text>
+<path d="M95 51H465" stroke="var(--teal)" stroke-width="2"/><text x="280" y="81">Less cGMP → Fewer open channels</text><text x="280" y="106">↓ Inward current</text></g></svg>
+<p>Continuous noise produces small fluctuations. A rare spontaneous activation can also produce a discrete event resembling a photon response. Under saturating light the light-sensitive current is largely suppressed. The remaining fluctuations help estimate the recording background. Predict which features will survive before switching conditions.</p></section></div>
+<p class="source">Data · Simulated current deviations, first four seconds at 64 Hz. Dark current combines independent Gaussian background (SD 0.16 pA) and correlated fluctuations (SD 0.25 pA, lag-one correlation 0.9). The control retains only a separate background. Optional illustrative pulses peak 0.25 s after onset at 1 s or 2 s. No animal recordings are displayed.</p>
+<div class="lab" id="rodLab"><div class="bar"><h3>Which fluctuations survive the control?</h3><button id="newRod">New record</button><button class="expand"></button></div>
+<div class="bar"><label>Condition <select id="rodLight"><option value="dark">Darkness</option><option value="light">Saturating light</option><option value="flash">Dim flash</option></select></label>
+<label>Flash size (pA) <input type="range" id="rodScale" min="0" max="2" step="0.1" value="1"><output for="rodScale"></output></label>
+<label>Spontaneous event <select id="spontaneous"><option value="no">Absent</option><option value="yes">At 1 s</option></select></label></div>
+<div class="pairCharts"><figure><svg id="rodTrace" role="img" aria-label="Teal shows the selected condition. A dashed line marks the flash time when present." viewBox="0 0 520 275"></svg><figcaption>Teal shows the selected condition. A dashed line marks the flash time when present.</figcaption></figure>
+<figure><svg id="rodControl" role="img" aria-label="Orange shows a separate saturating-light measurement. Compare the vertical scales and time courses." viewBox="0 0 520 275"></svg><figcaption>Orange shows a separate saturating-light measurement. Compare the vertical scales and time courses.</figcaption></figure></div><div class="results" id="rodLabStats" role="status" aria-atomic="true"></div></div>
+
+<div class="lesson-text"><section id="power"><h2>How much noise comes from the rod?</h2><p>In darkness, write the recording as C + N, continuous fluctuations plus background. The spectrum contains both powers and twice the real part of their cross-spectrum. Subtracting the control spectrum estimates the power of C if the backgrounds match and the cross-term vanishes. Doubling the control gain quadruples its power.</p></section></div>
+<p class="source">Data · New 16-second pairs from the model above without pulses. The slower variant changes the lag-one correlation from 0.90 to 0.98 at fixed SD. Detrending removes a fitted straight line from each record before <a href="welch.html#math">Welch estimation</a>. The Blackman option approximates the dissertation’s 4.2 s window at this lower teaching rate.</p>
+<div class="lab" id="rodPSD"><div class="bar"><h3>Subtract two spectra</h3><button id="repeatPSD">New pair</button><button class="expand"></button></div>
+<div class="bar"><label>Dark record <select id="rodSource"><option value="base">Continuous noise</option><option value="equal">Background only</option><option value="slow">Slower fluctuations</option></select></label>
+<label>Segment <select id="rodLength"><option value="256">4 s</option><option value="128">2 s</option><option value="512">8 s</option></select></label>
+<label>Window <select id="rodWindow"><option value="hann">Hann</option><option value="rect">Rectangular</option><option value="blackman">Blackman · 4.2 s</option></select></label>
+<label>Overlap <select id="rodOverlap"><option value="1">50%</option><option value="0">None</option></select></label>
+<label>Remove trend <select id="removeTrend"><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label>Difference <select id="subtractMode"><option value="signed">Signed</option><option value="abs">Absolute</option><option value="clip">Clip at zero</option></select></label>
+<label>Control gain <input type="range" id="controlScale" min="0.5" max="1.5" step="0.1" value="1"><output for="controlScale"></output></label></div>
+<div class="pairCharts"><figure><svg id="rodSpectra" role="img" aria-label="Dark spectrum in teal and control in orange. The dashed line divides the bands at 1 Hz." viewBox="0 0 520 275"></svg><figcaption>Dark spectrum in teal and control in orange. The dashed line divides the bands at 1 Hz.</figcaption></figure>
+<figure><svg id="difference" role="img" aria-label="Estimated excess power density. Negative estimates can occur when the control happens to have more power." viewBox="0 0 520 275"></svg><figcaption>Estimated excess power density. Negative estimates can occur when the control happens to have more power.</figcaption></figure></div><div class="results" id="rodPSDStats" role="status" aria-atomic="true"></div></div>
+<div class="lesson-text"><section><h2>What if the true difference is zero?</h2>
+<p>In Chapter 3 of the dissertation, reducing transducin had little effect on continuous noise, whereas reducing PDE6 shifted power toward lower frequencies (Figures 3.7–3.8). A total alone can conceal that redistribution. Compare the two frequency bands here. We vary the time scale of simulated fluctuations without trying to infer a genotype from a spectrum.</p>
+<p>The archived analyses ask two different questions. A saved summary compares dark and light power densities by their ratio in decibels, <math><mrow><mn>10</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><mo stretchy="false">(</mo><msub><mi>S</mi><mtext mathvariant="normal">dark</mtext></msub><mi>/</mi><msub><mi>S</mi><mtext mathvariant="normal">light</mtext></msub><mo stretchy="false">)</mo></mrow></math>. Equal positive densities give 0 dB. Doubling the dark density gives about 3 dB, regardless of the starting level. To measure extra variance in pA², we instead integrate a signed difference of power densities over frequency.</p>
+<p>A separate Welch plotting routine takes the absolute difference between spectra. That choice matters if we want to estimate excess power. Suppose the dark spectrum exceeds the control by two units in one bin and falls short by two in another of equal width. The signed differences sum to zero. The absolute differences sum to four.</p>
+<p>Use Background only with gain one. Repeat with signed differences, then take absolute values or replace negative differences with zero. Equal backgrounds have identical expected spectra. Both changes keep positive errors while removing cancellation, biasing the estimate upward.</p>
+<p>The dissertation used 99.9% overlap. Here a one-sample step is the smallest possible, giving about 99.63% overlap for a 269-sample Blackman segment. Zero padding to 1,024 points gives a finer frequency grid without increasing the duration observed. This is a teaching approximation using real-input spectra. The band values integrate the displayed difference by trapezoids. Compare the full dark PSD bin sum through 32 Hz with the average window-weighted mean square. Longer segments narrow the frequency spacing but leave fewer segments. Overlapping segments share observations.</p>
+<details><summary>Predict first. If a molecule slows fluctuations, which band should gain power?</summary>
+<p>Try Slower fluctuations. More power moves toward low frequencies in expectation. Chapter 3, figures 3.7–3.8, reports changes in the distribution of noise power with PDE6 perturbation and no significant change in total noise for the tested transducin reductions. The simulated correlation illustrates timescales. We did not estimate it from a genotype.</p></details></section></div>
+<div class="lesson-text"><section id="decide"><h2>How costly is a false alarm?</h2>
+<p>Classify the trace by eye. Then choose a threshold. A detector reports a pulse when its score reaches that threshold. How many genuine events would you sacrifice to avoid one more false alarm?</p>
+<details class="reasoning"><summary>How many detections would we trust in dim light?</summary>
+<p>Consider 1,000 hypothetical trials with 10 signals. A detector with an 80% hit rate and a 10% false alarm rate gives eight expected hits and 99 expected false alarms. Only about 7.5% of detections would indicate a signal. This is the same conditioning question we faced in screening.</p></details>
+</section></div>
+<p class="source">Data · 200 noise trials and 200 pulse trials, each two seconds sampled at 64 Hz. Gaussian noise has SD 0.35 pA and adjustable lag-one correlation. The illustrative template is u² exp(2−2u) for <math><mi>u</mi><mo>≥</mo><mn>0</mn></math>, zero otherwise, with u measured in quarter seconds since onset. Pulse height is 0.65 pA. Changing correlation preserves the noise variance and random draws.</p>
+<div class="lab" id="rodDecision"><div class="bar"><h3>Did the pulse arrive?</h3><button id="yesPulse">Pulse</button><button id="noPulse">Noise alone</button><button id="nextPulse">Another trial</button><button class="expand"></button></div>
+<div class="bar"><label>Score <select id="detector"><option value="template">Template</option><option value="peak">Peak</option><option value="area">Area</option></select></label>
+<label>Threshold (pA) <input type="range" id="criterion" min="-1" max="2" step="0.025" value="0.45"><output for="criterion"></output></label>
+<label>Correlation <input type="range" id="memoryRod" min="0" max="0.95" step="0.05" value="0.75"><output for="memoryRod"></output></label>
+<label>Prior (%) <input type="range" id="arrival" min="1" max="99" step="1" value="20"><output for="arrival"></output></label></div>
+<div class="pairCharts"><figure><svg id="blindTrial" role="img" aria-label="One of the balanced trials. If present, a pulse begins at 0.25 s." viewBox="0 0 520 275"></svg><figcaption>One of the balanced trials. If present, a pulse begins at 0.25 s.</figcaption></figure>
+<figure><svg id="rocPlot" role="img" aria-label="The ROC curve sweeps all thresholds. The orange point uses your threshold. The diagonal gives equal hit and false alarm rates." viewBox="0 0 520 275"></svg><figcaption>The ROC curve sweeps all thresholds. The orange point uses your threshold. The diagonal gives equal hit and false alarm rates.</figcaption></figure></div><div class="results" id="rodDecisionStats" role="status" aria-atomic="true"></div></div>
+<div class="readout" id="trialResult" aria-live="polite"></div>
+<div class="lesson-text"><p>Peak takes the largest sample. Area divides the sum of readings by the sum of the unit template. Template divides the trace–template dot product by the template’s sum of squares. All three recover the height of an isolated noiseless pulse. Which is most vulnerable to a spike far from the expected arrival?</p>
+<p>The receiver operating characteristic (ROC) compares sensitivity with the false alarm rate among noise trials. Changing the prior reweights those rates using <a href="bayes.html#theorem">Bayes’ theorem</a> for a new population. It leaves the 400 benchmark trials untouched. Estimated rates are uncertain, especially when no false alarms occurred.</p></div>
+<div class="lesson-text"><section id="evaluate"><h2>What would you check next?</h2><p>A detector’s score depends on the background and the decision rule. Its performance cannot establish a human visual threshold. In the next investigation we have another proxy. Does the location of a death on a map tell us which water source a household used?</p><a href="spatial.html">Which pump was closest? →</a></section>
+<section id="sources"><h2>Data and references</h2><p>Christopher Gilbert Griffis (2022), <a href="https://escholarship.org/uc/item/4tt400wt" target="_blank" rel="noopener noreferrer">Mechanisms of Detection Sensitivity and Adaptation in the Rod Visual Pathway</a>, UCLA dissertation, chapter 3, §§3.3–3.5, figures 3.6–3.9. See also <a href="https://www.eneuro.org/content/10/11/ENEURO.0390-23.2023" target="_blank" rel="noopener noreferrer">Origin of Discrete and Continuous Dark Noise in Rod Photoreceptors</a> (eNeuro, 2023). For ROC construction see <a target="_blank" rel="noopener noreferrer" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_curve.html">scikit-learn, ROC curve</a>. All model parameters and diagrams here are illustrative.</p></section><a data-back href="./#chapters">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/photon.js"></script></body></html>

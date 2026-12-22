@@ -46,10 +46,16 @@
 <text x="128" y="191">C · heat capacity</text><text class="note" x="128" y="220">Time constant RC = 10 s</text></svg>
 </div><figcaption>One temperature represents the whole part. This approximation works when internal conduction equalizes temperature much faster than the surface loses heat.</figcaption></figure>
 <div class="lesson-text"><section id="math"><h2>How much heat leaves in one step?</h2>
-<p>Let C be heat capacity in joules per degree and R the thermal resistance to the air in degrees per watt. A temperature difference of T − 20 drives heat out at (T − 20)/R watts. With constant properties, negligible radiation and no internal heat source, the stored energy falls at that rate.</p>
-<p class="formula">C dT/dt = −(T − 20)/R &nbsp; · &nbsp; T(0) = 100 °C</p>
-<p>The differential equation gives a slope. The starting temperature selects one curve from all the curves with that rate law. Together they form an <strong>initial value problem</strong>. For RC = 10 s the exact solution is T(t) = 20 + 80 exp(−t/10). Each ten seconds leaves about 37% of the previous excess temperature.</p>
-<p>Write f(T) = (20 − T)/10. Forward Euler follows the tangent for h seconds, giving Tₙ₊₁ = Tₙ + h f(Tₙ). With h = 10 s it predicts 20 °C in one step. The exact temperature is still 49.43 °C. The part started cooling rapidly, but the rate changed during those ten seconds.</p></section>
+<p>Let C be heat capacity in joules per degree and R the thermal resistance to the air in degrees per watt. A temperature difference of T − 20 drives heat out at <math><mrow><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mn>20</mn><mo stretchy="false">)</mo><mi>/</mi><mi>R</mi></mrow></math> watts. With constant properties, negligible radiation and no internal heat source, the stored energy falls at that rate.</p>
+<p class="formula">
+  <math display="block"><mrow><mi>C</mi><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mrow><mi>T</mi><mo>−</mo><mn>20</mn></mrow><mi>R</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mi>°</mi><mi mathvariant="normal">C</mi></mrow></math>
+</p>
+<p>The differential equation gives a slope. The starting temperature selects one curve from all the curves with that rate law. Together they form an <strong>initial value problem</strong>. For <math><mi>R</mi><mi>C</mi><mo>=</mo><mn>10</mn></math> s the exact solution is <math><mi>T</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>80</mn><mi>exp</mi><mo>(</mo><mo>−</mo><mi>t</mi><mo>/</mo><mn>10</mn><mo>)</mo></math>. Each ten seconds leaves about 37% of the previous excess temperature.</p>
+<p>Write <math><mi>f</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><mo>(</mo><mn>20</mn><mo>−</mo><mi>T</mi><mo>)</mo><mo>/</mo><mn>10</mn></math>. Forward Euler follows the tangent for h seconds, giving <math><msub><mi>T</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>+</mo><mi>h</mi><mi>f</mi><mo>(</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>)</mo></math>. With <math><mi>h</mi><mo>=</mo><mn>10</mn></math> s it predicts 20 °C in one step. The exact temperature is still 49.43 °C. The part started cooling rapidly, but the rate changed during those ten seconds.</p>
+<details class="reasoning"><summary>How can a cooling step overshoot room temperature?</summary>
+<p>From 100 °C the initial rate is −8 °C per second. Euler’s method holds it fixed for the step. A 12-second step predicts 4 °C. In the model, the rate approaches zero as the part approaches 20 °C. The overshoot tells us about the step we chose.</p></details>
+</section>
 <section id="explore"><h2>Which slope should we use?</h2>
 <p>Start at the first orange step. The teal point gives the exact solution at that instant. Choose Next to advance the clock or Restart to see the initial condition. Compare the orange nodes with the teal solution at the same times. At 10 s switch from Euler to midpoint to RK4. Then halve h. Changing settings selects the first new node at or after the time you were inspecting. Check the cost in slope evaluations as well as the error.</p>
 <p>Data · Simulated cooling with illustrative temperatures and a 10 s time constant. The last step shortens when necessary to end at 60 s.</p></section></div>
@@ -57,15 +63,19 @@
 <div class="bar"><button class="expand"></button></div>
 <div class="split"><figure><svg viewBox="0 0 490 310" id="fixedPlot" role="img" aria-label="Computed temperatures in orange and exact cooling curve in teal"></svg>
 <figcaption>Orange segments join computed states. The horizontal dashed line marks room temperature. The vertical gap measures the error.</figcaption></figure><div class="panel"><label>Method<select id="method"><option>Euler</option><option>Midpoint</option><option>RK4</option></select></label>
-<label>Time step <output id="fixedValue"></output><input id="stepSize" type="range" min="1" max="30" value="10"></label><p id="gain"></p></div></div>
+<label for="stepSize">Time step <output id="fixedValue"></output><input id="stepSize" type="range" min="1" max="30" value="10"></label><p id="gain"></p></div></div>
 <div class="readout" id="fixedNote"></div><div class="results" id="fixedStats"></div></div>
-<div class="lesson-text"><p>The <strong>explicit midpoint method</strong> takes a half step using k₁ = f(Tₙ), evaluates k₂ = f(Tₙ + hk₁/2), then uses k₂ for the entire step. At h = 10 s the trial midpoint is 60 °C. Its slope is −4 °C/s, so the full step also ends at 60 °C.</p>
-<p><strong>Classical Runge–Kutta (RK4)</strong> tries another midpoint with k₃ = f(Tₙ + hk₂/2) and an endpoint with k₄ = f(Tₙ + hk₃). Its weighted average gives</p>
-<p class="formula">Tₙ₊₁ = Tₙ + h(k₁ + 2k₂ + 2k₃ + k₄)/6.</p>
+<div class="lesson-text"><p>The <strong>explicit midpoint method</strong> takes a half step using <math><msub><mi>k</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>)</mo></math>, evaluates <math><msub><mi>k</mi><mrow><mn>2</mn></mrow></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>+</mo><mi>h</mi><msub><mi>k</mi><mrow><mn>1</mn></mrow></msub><mo>/</mo><mn>2</mn><mo>)</mo></math>, then uses k₂ for the entire step. At <math><mi>h</mi><mo>=</mo><mn>10</mn></math> s the trial midpoint is 60 °C. Its slope is −4 °C/s, so the full step also ends at 60 °C.</p>
+<p><strong>Classical Runge–Kutta (RK4)</strong> tries another midpoint with <math><msub><mi>k</mi><mrow><mn>3</mn></mrow></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>+</mo><mi>h</mi><msub><mi>k</mi><mrow><mn>2</mn></mrow></msub><mo>/</mo><mn>2</mn><mo>)</mo></math> and an endpoint with <math><msub><mi>k</mi><mrow><mn>4</mn></mrow></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>T</mi><mrow><mi>n</mi></mrow></msub><mo>+</mo><mi>h</mi><msub><mi>k</mi><mrow><mn>3</mn></mrow></msub><mo>)</mo></math>. Its weighted average gives</p>
+<p class="formula">
+  <math display="block"><mrow><msub><mi>T</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>T</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow></math>
+</p>
 <p>For a smooth solution over a fixed time interval, halving a sufficiently small step typically divides the accumulated error by about 2, 4 or 16 for Euler, midpoint or RK4 respectively. These are first-, second- and fourth-order methods. Check at 20 s using steps of 4, 2 and 1 s.</p>
 <section id="what-if"><h2>What if the solution oscillates?</h2>
 <p>Try Euler at 15, 20 and 25 s. Subtract 20 from both sides of the update and call the excess θ. Each full step multiplies it by the same factor.</p>
-<p class="formula">θₙ₊₁ = (1 − h/10) θₙ</p>
+<p class="formula">
+  <math display="block"><mrow><msub><mi>θ</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mi>/</mi><mn>10</mn><mo stretchy="false">)</mo><msub><mi>θ</mi><mi>n</mi></msub></mrow></math>
+</p>
 <p>Above 10 s the sign flips. Below 20 s the oscillations still shrink. At 20 s the excess alternates forever with unchanged magnitude. Above 20 s it grows. Stability alone cannot guarantee a physically sensible answer. Even the shrinking oscillations cross a boundary the model never crosses.</p>
 <h2>Can the step size adapt to the part?</h2>
 <p>Compare one RK4 step of length h with two half steps from the same temperature. The leading one-step error scales as h⁵, so the two half steps together have about 1/16 of the full-step error. The absolute difference divided by 15 estimates the magnitude of the finer result’s error when that scaling holds.</p>
@@ -73,7 +83,7 @@
 <div class="lab" id="adaptive">
 <div class="bar"><button class="expand"></button></div>
 <div class="split"><figure><svg viewBox="0 0 490 310" id="adaptivePlot" role="img" aria-label="Computed temperatures in orange and exact cooling curve in teal"></svg>
-<figcaption>Each orange node is an accepted step. Watch the spacing widen as the temperature settles.</figcaption></figure><div class="panel"><label>Local tolerance <output id="adaptiveValue"></output><input id="tol" type="range" min="-6" max="0" step="1" value="-2"></label><p>Each trial uses 12 slopes, including rejected attempts.</p></div></div>
+<figcaption>Each orange node is an accepted step. Watch the spacing widen as the temperature settles.</figcaption></figure><div class="panel"><label for="tol">Local tolerance <output id="adaptiveValue"></output><input id="tol" type="range" min="-6" max="0" step="1" value="-2"></label><p>Each trial uses 12 slopes, including rejected attempts.</p></div></div>
 <div class="readout" id="adaptiveNote"></div><div class="results" id="adaptiveStats"></div></div>
 <div class="lesson-text"><section id="evaluate"><h2>How good is our answer?</h2>
 <p>Compare the estimated local error with the actual error at the final time. One measures a single advance from the current estimate. The other includes errors carried forward. A local tolerance gives no guarantee that the final error is below it.</p>

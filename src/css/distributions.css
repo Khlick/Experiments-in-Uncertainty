@@ -4,3 +4,13 @@
 .distribution .reading {border-top:1px solid var(--grid);padding-top:.8em;grid-column:1/-1}
 .distribution .reading strong {display:block;color:var(--teal);font:700 2em var(--serif);margin:.15em 0}
 @media(max-width:620px){.distribution svg text {font-size:18px}.distribution .panel {grid-template-columns:1fr}.distribution .panel output {float:right}}
+
+#rod .bar label {display:flex;align-items:center;gap:.5em}
+#rod .panel {font-variant-numeric:tabular-nums}
+#inspection {white-space:pre-line;line-height:1.55;min-height:4.65em}
+#rodOverflow {grid-column:1/-1;font-size:.92em}
+#rodPlot {width:100%;display:block}
+#rodPlot text {font-size:15px}
+#rodPlot .heading {font-weight:bold}
+#rodPlot .landing {fill:var(--orange);paint-order:stroke;stroke:var(--paper);stroke-width:4px;font-weight:bold}
+@media(max-width:620px){#rodPlot text {font-size:17px}}

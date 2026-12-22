@@ -1,3 +1,4 @@
+import {gaussianBits} from './information-geometry.js';
 import {get,num,fmt,results,listen,axes} from './study-ui.js';
 import {fit,response,crossValidation,mse} from './study-model.js';
 import {normal,cutoff,gaussian} from './sampling.js';
@@ -35,6 +36,9 @@ function render(){
   marks+=line(x(v),40,x(v),245,'currentColor','4 4')+dot(x(v),y(curve.at(v)),5,'currentColor')+'</g>';
   get('fitPlot').innerHTML=ink+marks;
   get('fitNote').textContent='At '+v+' V the fitted response is '+fmt(curve.at(v))+' mV. Half-width for the mean ±'+fmt(extent(v,0))+' mV. For one new reading ±'+fmt(extent(v,1))+' mV.';
+  get('fitBits').hidden=!get('truth').checked;
+  const gap=Math.abs(response(v)-curve.at(v));
+  get('fitBits').textContent='Mean gap at '+v+' V · '+fmt(gap/num('noise'))+' noise SD · Expected extra surprise '+fmt(gaussianBits(gap,num('noise')))+' bits per reading';
   results('fitStats',[['Training RMSE',fmt(Math.sqrt(mse(train,curve.at)))],['Five-fold RMSE',fmt(validation[index])],['Test RMSE',show?fmt(Math.sqrt(mse(test,curve.at))):'Hidden']]);
   get('scores').innerHTML=validation.map((v,i)=>'<div>'+get('model').options[i].text+'<strong>'+fmt(v)+(i===validation.indexOf(Math.min(...validation))?' · lowest':'')+'</strong></div>').join('');
 }

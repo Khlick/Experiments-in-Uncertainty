@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spatial statistics · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+  <link rel="stylesheet" href="src/css/spatial.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral spatial">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>Which pump was closest?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>Imagine you live in Soho in 1854. The nearest water pump is out of service. Would everyone on your street walk to the same alternative?</p></section>
+<div class="lesson-text"><section id="explore"><h2>Draw a neighborhood around each pump</h2>
+<p>In <a href="snow.html">Who was at risk?</a> we counted deaths and asked how many households supplied the population at risk. Here we have a different problem. We know where a death was marked on John Snow’s cholera map. Can we infer where that household collected water?</p>
+<p>Choose Broad Street (9) and trace the orange marks. Remove the pump from the calculation. The marks stay put. Watch which boundaries move and where each orange mark is reassigned.</p>
+<p class="source">Data · The author’s reconstruction of Snow’s Soho map, London, 1854. The 510 death symbols and 12 pumps are positions on a drawing. Stacked symbols can be displaced from the house they represent.</p></section></div>
+<div class="lab"><div class="bar"><label>Pump <select id="focus"></select></label><label><input type="checkbox" id="remove"> Exclude this pump</label><label><input type="checkbox" id="routes"> Connect affected marks</label><button id="restore">Reset</button><button class="expand"></button></div>
+<div class="split"><figure><svg id="district" viewBox="0 0 460 510" role="img" aria-label="Nearest pump regions and death marks in Soho"></svg><figcaption>Teal dots locate pumps. Orange tracks the original catchment. Its dashed outline remains after exclusion. Lines show direct distances on the map.</figcaption></figure>
+<div class="panel"><strong id="total"></strong><div id="destinations"></div><p id="interpret"></p></div></div></div>
+<div class="lesson-text"><section id="math"><h2>Where does one neighborhood end?</h2>
+<p>For a mark at (x, y), compute the straight-line distance to pump j,</p>
+<p class="formula">
+  <math display="block"><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><msqrt><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></math>
+</p>
+<p>Assign the mark to the smallest distance, breaking ties by map order. Halfway between two pumps, the perpendicular bisector separates points closer to one from points closer to the other. Keep the closer side against every rival and you have one <strong>Voronoi cell</strong>. The frame clips the outer cells.</p>
+<p>Removing a pump sends each of its marks to the runner-up. Every other mark keeps its nearest pump. Check that the destination counts add up to the number originally assigned to the excluded pump.</p>
+<details class="reasoning"><summary>Would another pump change yesterday’s exposure?</summary>
+<p>Remove a pump from the map and some addresses acquire a new nearest neighbor. Their recorded deaths stay fixed. We have changed the rule for assigning exposure. Evidence about actual water use would help decide whether either assignment is credible.</p></details>
+</section>
+<section id="what-if"><h2>What if a wall blocks the shortest path?</h2><p>Snow measured distance along roads. He also described a woman living in Hampstead who had Broad Street water delivered. Even an accurate walking map could miss that exposure. The switch above changes a geometric rule. It cannot tell us how many deaths closing a pump would prevent.</p></section>
+<section id="evaluate"><h2>How good is our answer?</h2><p>To compare risks we would need the people at risk in each region over the same period, evidence of actual water use and a check on the sensitivity of assignments near boundaries. People sharing a source may also share an exposure. Counting each person as independent could overstate our precision.</p>
+<p>We can study that last problem in a setting where we know exactly how much neighbors share. Replace the irregular map with a regular grid of pixels. How far must we shift that grid before a pixel and its neighbor stop sharing inputs?</p><a href="image-bootstrap.html">How many observations are in an image? →</a></section>
+<section id="sources"><h2>Data and references</h2><p>John Snow (1855), <a target="_blank" rel="noopener noreferrer" href="https://epi-snow.ph.ucla.edu/Stream1_introduction_d12.html">On the Mode of Communication of Cholera, 2nd edition</a>, Broad Street investigation and walking distances. <a href="src/data/soho.json">Download the reconstructed coordinates</a>. Both axes use the same scale. Exclusion is a hypothetical calculation.</p></section><a data-back href="./#spatial">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/spatial.js"></script></body></html>

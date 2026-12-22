@@ -1,7 +1,8 @@
 import {alphaControl,markNull,hatch,criticalLabel} from './rejection.js';
 import './expand.js';
 import {grid, dot, line, label, path, teal, orange} from './plot.js';
-import {gaussian} from './sampling.js';
+import {stream} from './study-ui.js';
+import {normal,gaussian} from './sampling.js';
 import {average} from './runs.js';
 import {pooledDraw,antCounts,permutationCounts,anova,shuffle,testDesign} from './inference.js';
 
@@ -152,23 +153,45 @@ get('antMode').onchange=get('original').onclick=()=>{pauseShuffles();compare(0);
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) pauseShuffles(); });
 compare(0);
 
-alphaControl(get('delta').closest('label'),power,'alpha');
-function power() {
-  const n = slider('size',''), delta = slider('delta',' s');
-  const {se,cutoff,power} = testDesign(n,delta,+get('alpha').value);
-  const margin = Math.ceil(3.5*se), left = 20-margin, right = Math.ceil(20+delta)+margin;
-  const x = t => 50+410*(t-left)/(right-left);
-  let ink = axis(x,grid(left,right,5).map(t => +t.toFixed(1)),'Sample mean (seconds)');
-  for (const [mean,y,color,title] of [[20,117,teal,'Target'],[20+delta,222,orange,'Slower']]) {
-    const curve = t => [x(t),y-180*gaussian((t-mean)/se)];
-    const tail = [[x(cutoff),y],...grid(cutoff,right,180).map(curve),[x(right),y]];
-    ink += label(8,y-78,title+' · '+mean+' s','start')+line(50,y,460,y,'var(--grid)')
-      +`<polygon points="${tail.join(' ')}" fill="${color}" opacity=".45"/>`
-      +path(grid(left,right,400).map(curve),color);
-  }
-  ink+=hatch('powerAlpha',[[x(cutoff),460,x(cutoff)]],43,117);
-  ink += line(x(cutoff),22,x(cutoff),231,'currentColor','4 4')+criticalLabel(Math.min(399,x(cutoff)),16,'Critical '+cutoff.toFixed(3)+' s');
-  render('power',ink,'Power '+(100*power).toFixed(1)+'% · Miss rate '+(100*(1-power)).toFixed(1)+'%');
+const tests=[];
+const alphaInput=alphaControl(get('delta').closest('label'),power,'alpha');
+function addTest(){
+  // Generate sample means directly from their exact normal sampling laws.
+  tests.push([normal(),normal()]);
 }
-for (const id of ['delta','size']) get(id).oninput = power;
+function power(){
+  const n=slider('size',''),delta=slider('delta',' s'),sd=slider('cycleSD',' s');
+  const alpha=+alphaInput.value;
+  const {se,cutoff,power:prob}=testDesign(n,delta,alpha,sd);
+  const means=[20,20+delta],colors=[teal,orange];
+  const last=tests.at(-1)?.map((z,i)=>means[i]+se*z);
+  const left=Math.min(20-3.6*se,...(last||[])),right=Math.max(20+delta+3.6*se,...(last||[]));
+  const x=v=>50+410*(v-left)/(right-left);
+  let ink=axis(x,grid(left,right,4).map(v=>+v.toFixed(2)),'Sample mean (seconds)');
+  ink+=label(50,42,'Target · 20 s','start','observed')+label(460,42,'Slower · '+means[1]+' s','end','theory');
+  ink+=hatch('powerAlpha',[[x(cutoff),460,x(cutoff)]],52,231);
+  means.forEach((mean,i)=>{
+    const curve=t=>[x(t),231-390*gaussian((t-mean)/se)];
+    const area=[[x(cutoff),231],...grid(cutoff,right,180).map(curve),[460,231]];
+    ink+='<polygon points="'+area.join(' ')+'" fill="'+colors[i]+'" opacity=".27"/>'+path(grid(left,right,400).map(curve),colors[i]);
+    if(last) ink+=dot(x(last[i]),219-i*13,5,colors[i]);
+  });
+  ink+=criticalLabel(Math.min(395,Math.max(95,x(cutoff))),17,'Critical '+cutoff.toFixed(3)+' s');
+  const state=last?'Latest · '+last.map((v,i)=>v.toFixed(3)+' s '+(v>cutoff?(i?'detected':'false alarm'):(i?'missed':'no alarm'))).join(' · '):'Choose One test to draw a mean from each process.';
+  render('power',ink,'SE '+se.toFixed(3)+' s · '+state);
+  let alarms=0,hits=0;
+  for(const [a,b] of tests){
+    if(20+a*se>cutoff) alarms++;
+    if(20+delta+b*se>cutoff) hits++;
+  }
+  const percent=p=>p>0&&p<.0005?'<0.05%':p>.9995?'≈100%':(100*p).toFixed(1)+'%';
+  const observed=k=>tests.length?(100*k/tests.length).toFixed(1)+'%':'—';
+  get('testRates').innerHTML=[['False alarm',alpha/100,alarms],['Miss',1-prob,tests.length-hits],['Power',prob,hits]].map(([name,p,k])=>
+    '<div>'+name+'<strong>'+percent(p)+'</strong>'+observed(k)+'</div>').join('');
+  get('testCount').textContent='Predicted above · observed below · '+tests.length.toLocaleString()+' tests per process';
+}
+const stopTests=stream('power',addTest,power);
+function clearTests(){stopTests();tests.length=0;power();}
+for(const id of ['delta','size','cycleSD']) get(id).oninput=clearTests;
+get('powerReset').onclick=clearTests;
 power();

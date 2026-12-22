@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="src/css/motion.css">
   <link rel="stylesheet" href="src/css/drawings.css">
   <link rel="stylesheet" href="src/css/monte.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
 </head>
 <body>
 <header>
@@ -28,29 +29,35 @@
 <p>A camera captures one temperature reading during the first minute of cooling. Its timestamp is missing. If every instant was equally likely, would you predict the temperature halfway through the minute? Would you average the first and last temperatures?</p></section>
 <div class="lesson-links"><a href="#math">Average temperature</a><a href="#explore">Random readings</a><a href="#what-if">Rare events</a><a href="#rare">Importance sampling</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="math"><h2>A random time becomes a random temperature</h2>
-<p>Use the <a href="cooling.html">cooling model</a> T(t) = 20 + 80 exp(−t/10). At 30 seconds the temperature is about 24 °C. The first few seconds are much hotter. They pull the mean above the temperature at the midpoint.</p>
+<p>Use the <a href="cooling.html">cooling model</a> <math><mi>T</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>80</mn><mi>exp</mi><mo>(</mo><mo>−</mo><mi>t</mi><mo>/</mo><mn>10</mn><mo>)</mo></math>. At 30 seconds the temperature is about 24 °C. The first few seconds are much hotter. They pull the mean above the temperature at the midpoint.</p>
 <p>If U is uniform on [0, 60] seconds, the expected reading is the area beneath the curve divided by the length of the interval.</p>
-<p class="formula">E[T(U)] = (1/60) ∫₀⁶⁰ T(t) dt = 20 + (80/6)(1 − e⁻⁶) ≈ 33.30 °C</p>
-<p><a href="integration.html">Midpoint quadrature</a> divides the minute into n equal pieces and evaluates each center. <strong>Monte Carlo integration</strong> instead selects n independent random times. Each simulated reading is one possible answer to the missing-timestamp problem. Their average estimates the expected reading.</p></section>
+<p class="formula">
+  <math display="block"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>=</mo><mfrac><mn>1</mn><mn>60</mn></mfrac><msubsup><mo>∫</mo><mn>0</mn><mn>60</mn></msubsup><mi>T</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow></math>
+  <math display="block"><mrow><mo>=</mo><mn>20</mn><mo>+</mo><mfrac><mn>80</mn><mn>6</mn></mfrac><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo stretchy="false">)</mo><mo>≈</mo><mn>33.30</mn><mspace width="0.167em"></mspace><mi>°</mi><mi mathvariant="normal">C</mi></mrow></math>
+</p>
+<p><a href="integration.html">Midpoint quadrature</a> divides the minute into n equal pieces and evaluates each center. <strong>Monte Carlo integration</strong> instead selects n independent random times. Each simulated reading is one possible answer to the missing-timestamp problem. Their average estimates the expected reading.</p>
+<details class="reasoning"><summary>How long does the part remain above 90 °C?</summary>
+<p>Set <math><mrow><mn>20</mn><mo>+</mo><mn>80</mn><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mi>−</mi><mi>t</mi><mi>/</mi><mn>10</mn><mo stretchy="false">)</mo></mrow></math> equal to 90. The crossing occurs at 10 ln(8/7) seconds, about 1.34 seconds. If the camera time is uniform over 60 seconds, the chance of a reading above 90 °C is about 2.23%. This gives us an independent check on the simulation.</p></details>
+</section>
 <section id="explore"><h2>Spend the same number of measurements</h2>
-<p>Choose Next a few times. Each orange point on the left contributes one reading to the running average on the right. At n = 1 the midpoint rule uses 30 s. At n = 2 it replaces that point with 15 and 45 s. Compare both methods after 100 evaluations.</p>
+<p>Choose Next a few times. Each orange point on the left contributes one reading to the running average on the right. At <math><mi>n</mi><mo>=</mo><mn>1</mn></math> the midpoint rule uses 30 s. At <math><mi>n</mi><mo>=</mo><mn>2</mn></math> it replaces that point with 15 and 45 s. Compare both methods after 100 evaluations.</p>
 <p>Data · Simulated timestamps and temperatures. Each run contains up to 10,000 trials. Restart replays the same sequence. New run generates a fresh one. Long traces display a subset of points while estimates include every trial.</p></section></div>
 <div class="lab" id="average" data-experiment>
 <div class="bar"><button data-add="100">+100</button><button data-add="1000">+1,000</button><button data-new>New run</button><button class="expand"></button></div>
 
 <div class="charts">
-<figure><svg id="averagePlot" viewBox="0 0 430 286" role="img" aria-label="The latest reading is orange. Teal squares show midpoint evaluations through n = 32. Dots show the latest 80 random readings."></svg><figcaption>The latest reading is orange. Teal squares show midpoint evaluations through n = 32. Dots show the latest 80 random readings.</figcaption></figure>
+<figure><svg id="averagePlot" viewBox="0 0 430 286" role="img" aria-label="The latest reading is orange. Teal squares show midpoint evaluations through n = 32. Dots show the latest 80 random readings."></svg><figcaption>The latest reading is orange. Teal squares show midpoint evaluations through <math><mi>n</mi><mo>=</mo><mn>32</mn></math>. Dots show the latest 80 random readings.</figcaption></figure>
 <figure><svg id="averageHistory" viewBox="0 0 430 286" role="img" aria-label="The orange running mean should settle near the dashed teal benchmark. Individual readings still vary."></svg><figcaption>The orange running mean should settle near the dashed teal benchmark. Individual readings still vary.</figcaption></figure>
 </div><div class="readout" id="averageNote"></div><div class="results" id="averageStats"></div>
 
 </div>
 <div class="lesson-text"><h2>Which uncertainty are we measuring?</h2>
-<p>The spread of the readings describes our uncertainty about the missing measurement. The <strong>Monte Carlo standard error</strong> describes how much the estimated mean would vary across independent runs. For independent readings with finite variance we estimate it by s/√n, where s is their sample standard deviation.</p>
+<p>The spread of the readings describes our uncertainty about the missing measurement. The <strong>Monte Carlo standard error</strong> describes how much the estimated mean would vary across independent runs. For independent readings with finite variance we estimate it by <math><mi>s</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>, where s is their sample standard deviation.</p>
 <p>Compare 100 readings with 10,000. Increasing the sample size one hundredfold typically shrinks the standard error by a factor of ten. It cannot recover the lost timestamp. The smooth one-dimensional integral favors quadrature. Random sampling becomes especially useful when many uncertain inputs would require a huge grid.</p>
 <section id="what-if"><h2>What if we care about overheating?</h2>
-<p>Suppose the camera flags readings above 90 °C. Solve T(t) &gt; 90 and the alarm window is just the first 10 ln(80/70) ≈ 1.335 seconds. A uniform timestamp lands there with probability about 2.23%. A short run might see no alarms at all.</p>
+<p>Suppose the camera flags readings above 90 °C. Solve T(t) &gt; 90 and the alarm window is just the first <math><mn>10</mn><mi>ln</mi><mo>(</mo><mn>80</mn><mo>/</mo><mn>70</mn><mo>)</mo><mo>≈</mo><mn>1.335</mn></math> seconds. A uniform timestamp lands there with probability about 2.23%. A short run might see no alarms at all.</p>
 <p>We can deliberately sample the first six seconds more often. This is <strong>importance sampling</strong>. If we change the sampling probabilities, we also have to change what each alarm contributes.</p>
-<p>Data · Same simulated part. With probability q, sample uniformly in the first six seconds. Otherwise sample uniformly in the remaining 54. Begin at q = 10%, then try 80%. Moving the slider starts a fresh run.</p></section></div>
+<p>Data · Same simulated part. With probability q, sample uniformly in the first six seconds. Otherwise sample uniformly in the remaining 54. Begin at <math><mi>q</mi><mo>=</mo><mn>10</mn><mo>%</mo></math>, then try 80%. Moving the slider starts a fresh run.</p></section></div>
 <div class="lab" id="rare" data-experiment>
 <div class="bar"><button data-add="100">+100</button><button data-add="1000">+1,000</button><button data-new>New run</button><button class="expand"></button></div>
 <div class="bar inputs"><label>Chance of sampling first 6 s <input type="range" id="mass" min="10" max="95" step="5" value="10"><output id="massOut"></output></label></div>
@@ -60,17 +67,29 @@
 </div><div class="readout" id="rareNote"></div><div class="results" id="rareStats"></div>
 
 </div>
-<div class="lesson-text"><p>Under uniform timing the early window has probability 0.1. At q = 0.8 we visit it eight times as often. Each early alarm therefore contributes ⅛ instead of 1. A reading below the threshold contributes zero. Divide the sum of these contributions by <em>all</em> trials.</p>
-<p class="formula">Weight = target density / sampling density<br>Early · 0.1/q &nbsp; &nbsp; Late · 0.9/(1 − q)</p>
+<div class="lesson-text"><p>Under uniform timing the early window has probability 0.1. At <math><mi>q</mi><mo>=</mo><mn>0.8</mn></math> we visit it eight times as often. Each early alarm therefore contributes ⅛ instead of 1. A reading below the threshold contributes zero. Divide the sum of these contributions by <em>all</em> trials.</p>
+<p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Weight</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">target density</mtext><mtext mathvariant="normal">sampling density</mtext></mfrac></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">Early</mtext><mspace width="1.0em"></mspace><mfrac><mn>0.1</mn><mi>q</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">Late</mtext><mspace width="1.0em"></mspace><mfrac><mn>0.9</mn><mrow><mn>1</mn><mo>−</mo><mi>q</mi></mrow></mfrac></mrow></math>
+</p>
 <p>Multiplying by the weight cancels the sampling density inside the expectation. The proposal must reach every region that contributes to the answer. The standard error now uses the spread of the weighted contributions, in percentage points on this display. It is hidden when all indicators agree.</p>
+<section id="budget"><h2>What should one evaluation buy?</h2><p>Estimate the probability of exceeding 90 °C three ways with the same number of temperature evaluations. Midpoints cover time evenly but can miss a short alarm interval. The random methods share uniform draws. Which benefits from concentrating samples early?</p></section></div>
+<p class="source">Data · Same constructed minute of cooling. The second experiment uses a 16 × 16 matrix with diagonal 2 and adjacent entries −1, zero elsewhere. Each probe uses independent fair signs.</p>
+<div class="spectral"><div class="lab" id="equalCost"><div class="bar"><h3>Spend the same budget</h3><button id="nextBudget">New draws</button><button class="expand"></button></div>
+<div class="bar"><label>Evaluations <input type="range" id="budgetN" min="20" max="1000" step="20" value="200"><output for="budgetN"></output></label>
+<label>Early probability <input type="range" id="proposal" min="0.1" max="0.95" step="0.05" value="0.75"><output for="proposal"></output></label></div>
+<div class="pairCharts"><figure><svg id="rareCost" role="img" aria-label="Uniform (teal) and weighted (orange) running alarm estimates. The endpoint dot uses midpoint quadrature. Dashed is exact." viewBox="0 0 520 275"></svg><figcaption>Uniform (teal) and weighted (orange) running alarm estimates. The endpoint dot uses midpoint quadrature. Dashed is exact.</figcaption></figure>
+<figure><svg id="traceCost" role="img" aria-label="A second budget counts matrix products. Teal averages random probe estimates. Dashed is the exact trace." viewBox="0 0 520 275"></svg><figcaption>A second budget counts matrix products. Teal averages random probe estimates. Dashed is the exact trace.</figcaption></figure></div><div class="results" id="equalCostStats"></div></div></div>
+<div class="lesson-text"><p>If a solver only offers matrix products, reading every diagonal entry could require one solve per basis vector. For a random sign vector z, compute Az once and form zᵀAz. Since E[zᵢzⱼ] is zero for distinct indices and one on the diagonal, the average targets the trace, here 32. This tiny matrix lets us check the result directly. Compare costs within each chart.</p>
 <section id="evaluate"><h2>How good is our answer?</h2>
 <p>Run each setting several times with the same number of trials. Which estimate varies less? Oversampling the early window helps for this alarm. For a different question, large weights on rarely sampled late readings could increase uncertainty.</p>
 <p>Here each timestamp was independent. Suppose the only way we know to explore a distribution is to take a small step from the last sample. <a href="mcmc.html">How much information is in a chain of 10,000 steps? →</a></p></section>
-<section id="sources"><h2>Data and references</h2>
+<section id="sources"><h2>Data and references</h2><p>Meyer et al. (2021), <a href="https://arxiv.org/abs/2010.09649" target="_blank" rel="noopener noreferrer">Hutch++</a>, background on Hutchinson’s estimator.</p>
 <p>All values come from the illustrative cooling equation, a constructed timing model and a hypothetical alarm threshold. The exact mean and alarm probability follow by integration and inversion above.</p>
 <p>Antti Honkela, <em>Computational Statistics I</em>, <a href="https://www.cs.helsinki.fi/u/ahonkela/teaching/compstats1/book/further-monte-carlo-techniques-and-approximate-bayesian-computation-abc.html" target="_blank" rel="noopener noreferrer">Further Monte Carlo techniques</a>.</p>
 </section><a data-back href="./#simulation">← Back to the chapter</a></div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
 <script type="module" src="src/js/monte.js"></script>
-</body></html>
+<script type="module" src="src/js/budget-lab.js"></script></body></html>

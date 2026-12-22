@@ -21,8 +21,8 @@ function draw() {
   slots.forEach((b,i)=>{
     const name = plan[i]?'New':'Standard';
     b.setAttribute('aria-pressed',Boolean(plan[i]));
-    b.setAttribute('aria-label','Bearing '+(i+1)+', '+name+'. Switch lubricant');
     b.textContent = (i+1)+' · '+(plan[i]?'N':'S');
+    b.setAttribute('aria-label',b.textContent+', bearing '+(i+1)+', '+name+'. Switch lubricant');
   });
   const x = t=>45+14*t-140;
   let ink = line(45,179,465,179);

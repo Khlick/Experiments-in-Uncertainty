@@ -25,9 +25,9 @@
   <section class="predict"><h2>What would you expect?</h2>
     <p>Two instruments agree on the order of every specimen. Does twice the reading on one imply twice the reading on the other? Could they agree on order while one increasingly compresses the scale?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Correlation and ranks</a><a href="#correlationTest">Test association</a><a href="#calibration">Calibration</a><a href="#slopeTest">Test the slope</a><a href="#resample">Bootstrap fits</a><a href="#olympics">Olympic sprints</a><a href="#evaluate">Evaluate</a></div>
+  <div class="lesson-links"><a href="#explore">Correlation and ranks</a><a href="#conditional">Conditional expectation</a><a href="#correlationTest">Test association</a><a href="#calibration">Calibration</a><a href="#slopeTest">Test the slope</a><a href="#resample">Bootstrap fits</a><a href="#olympics">Olympic sprints</a><a href="#evaluate">Evaluate</a></div>
   <section id="explore"><h2>Compare values, ranks and residuals</h2>
-    <p class="lead">Read across the three plots. The first shows measured pairs and their least-squares line. The second replaces each coordinate with its rank. The third shows each vertical miss, y − ŷ, against x. Try a monotone curve, then look for a fan.</p>
+    <p class="lead">Read across the three plots. The first shows measured pairs and their least-squares line. The second replaces each coordinate with its rank. The third shows each vertical miss, <math><mrow><mi>y</mi><mo>−</mo><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover></mrow></math>, against x. Try a monotone curve, then look for a fan.</p>
     <p class="source">Illustrative data · The monotone curve uses 25 equally spaced inputs. The other examples reuse 90 simulated inputs uniform from 1 to 9 and the same standard normal noise. Straight line and Widening fan share the same mean response. Only the fan increases the noise scale with x. U-shaped and Flat use a quadratic and a constant mean, respectively.</p>
     <div class="lab">
       <div class="bar"><label>Pattern <select id="example"><option value="Order">Monotone curve</option><option value="Line">Straight line</option><option value="Fan">Widening fan</option><option value="Curve">U-shaped</option><option value="Flat">Flat</option></select></label><span id="coefficients"></span><button class="expand"></button></div>
@@ -37,22 +37,81 @@
   <div class="lesson-text"><section id="math">
       <h3>From covariance to correlation</h3>
       <p>Subtract the sample means from each coordinate. A pair above both means contributes a positive product, as does one below both means. Opposite signs contribute a negative product. Add these products to get Sₓᵧ. Dividing by n − 1 gives the sample covariance.</p>
-      <p class="formula">Sₓᵧ = Σ (xᵢ − x̄)(yᵢ − ȳ)<br>r = Sₓᵧ / √(Sₓₓ Sᵧᵧ)</p>
+      <p class="formula">
+  <math display="block"><mrow><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mo>∑</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>r</mi><mo>=</mo><mfrac><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><msqrt><mrow><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><msub><mi>S</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub></mrow></msqrt></mfrac></mrow></math>
+</p>
       <p>Sₓₓ and Sᵧᵧ are the sums of squared deviations for x and y. The denominator removes the units. Swapping x and y leaves r unchanged. You can compute it for any paired sample with nonzero variation in both variables. A particular hypothesis test or confidence interval may require additional assumptions.</p>
     <h3>Does order tell a different story?</h3>
     <p>Recall the <a href="seeing-data.html#waitSummary">ordered waits</a>. Rank x and y separately, giving tied values their average position. Two equal readings occupying positions 4 and 5 both get 4.5. Keep the original rows together. <strong>Spearman’s ρₛ</strong> is Pearson’s correlation of those ranks.</p>
     <p>In the monotone example, every increase in x brings an increase in y. The ranks fall on a straight line even though the values bend. Switch to the U. Why does ranking fail to repair a reversal of direction?</p>
     <h3>Is the scatter constant?</h3>
     <p>Compare Straight line and Widening fan. A changing vertical spread at different x values is <strong>heteroscedasticity</strong>. The center can still follow a line. A curved residual pattern instead suggests that the mean function itself needs attention. Neither correlation summarizes these distinctions.</p>
-    </section><section><h2>Could random pairings explain this correlation?</h2>
-    <p>Choose Pearson or Spearman. Under the null of independent coordinates with exchangeable responses, reassign y without replacement. For a two-sided permutation test count |r*| ≥ |r|, including ties. Use (count + 1)/(draws + 1). Apply the same rule to ρₛ after recomputing the ranks.</p>
-    <p>Choose α = 0.05 before testing. Imagine repeating this experiment under independence. The rejection region picks out correlations so extreme that the null would produce them at most about 5% of the time. We estimate its boundary from absolute shuffled correlations and keep ties together. The observed tail gives the p-value. A <a href="uncertainty.html#intervals">confidence interval</a> instead estimates a population quantity.</p>
+    </section>
+    <section id="conditional"><h2>What response would you predict here?</h2>
+      <p>Suppose the next input is 5. On the U-shaped plot, would you predict the average of all 90 responses? Or would you look only at points near 5? Try moving the shaded window toward either end. Which way does the orange mean move?</p>
+<details class="reasoning"><summary>Can two instruments agree perfectly in rank and disagree in units?</summary>
+<p>Suppose the second reading is always twice the first plus three. As long as the first readings vary, Pearson and Spearman correlations are both one. A reading of ten still predicts 23 on the second instrument. To assess agreement in the same units, compare the fitted line with the line of equality.</p></details>
+</section>
+  </div>
+  <p class="source">Data · The same 90 simulated, unitless pairs as above. Each pair is one input X drawn uniformly from 1 to 9 and one response Y with independent standard normal noise scaled by the chosen model. Switching patterns reuses the inputs and noise.</p>
+  <div class="lab" id="windowLab">
+    <div class="bar">
+      <label>Pattern <select id="windowKind"><option value="Curve">U-shaped</option><option value="Line">Straight line</option><option value="Fan">Widening fan</option><option value="Flat">Flat</option></select></label>
+      <label><input id="windowTruth" type="checkbox" checked> Show mean curve</label>
+      <button id="windowReset">Reset</button><button class="expand"></button>
+    </div>
+    <div class="windowCharts">
+      <svg id="windowScatter" viewBox="0 0 450 320" role="img" aria-label="Drag the window across the scatterplot or adjust its center below"></svg>
+      <svg id="windowHistogram" viewBox="0 0 220 320" role="img" aria-label="Horizontal histogram of selected responses"></svg>
+    </div>
+    <div class="bar">
+      <label>Center <input type="range" id="windowCenter" min="1" max="9" step=".05" value="5"><output id="centerValue"></output></label>
+      <label>Width <input type="range" id="windowWidth" min=".1" max="8" step=".1" value="2"><output id="widthValue"></output></label>
+      <span id="windowRange"></span>
+    </div>
+    <div class="metrics" id="windowStats" aria-live="polite"></div>
+    <div class="bar" id="windowNote"></div>
+  </div>
+  <div class="lesson-text">
+    <p>Drag across the scatterplot or use <strong>Center</strong>. The histogram counts the teal responses in half-unit bins. Read across at the same height in both plots. Orange marks the average of those responses. The solid curve shows the mean response used to generate the data.</p>
+    <h3>One input or a range of inputs?</h3>
+    <p>The <strong>conditional expectation</strong> <math><mi>m</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>E</mi><mo>[</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>]</mo></math> is the mean response we would see over many repetitions at input x. Under squared error, this is the best prediction at that input. The <a href="seeing-data.html#balance">balance point</a> now depends on where we put the window.</p>
+    <p>For a continuous input, a random sample almost surely contains no observation exactly at a preselected x. We can instead average the responses in a window W around it. That sample average estimates E[Y | X ∈ W]. It may differ from m(x) even with unlimited data.</p>
+    <p>Reset and increase the width to 8. The U has its minimum at 5. The model mean at 5 stays at 1.5, while the mean across the full window rises to about 3.63. Narrow the window again. What do you gain in locality and lose in sample size? At the edges, the window stops at 1 or 9 and becomes asymmetric.</p>
+    <details><summary>How can we condition on an input with probability zero?</summary>
+      <p>For continuous variables with a joint density, take a vertical slice at x. Divide by the marginal density of X there, provided it is positive. The slice now has area one as a function of y.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><mi>y</mi><mi>f</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>y</mi></mrow></math>
+</p>
+      <p>The integral runs over all responses. Our histogram shows counts in a finite window. To estimate a density, divide each bar count by the number selected and by the bin width. A narrow window only helps when there are enough nearby observations and the conditional distribution changes gradually.</p>
+    </details>
+    <h3>Where does the spread come from?</h3>
+    <p>The <strong>conditional variance</strong> at x is the average squared distance of Y from m(x) at that input. Switch between Straight line and Widening fan. Both have the same mean curve. Move from 2 to 8. Which pattern makes an individual prediction less reliable as the input increases?</p>
+    <p>Inside a window, responses can differ because of noise at each input and because the mean itself moves. The display uses sample variance with divisor k − 1 for k selected points. The model splits the corresponding population variance into two contributions.</p>
+    <details><summary>Why do the two contributions add?</summary>
+      <p>Write <math><mi>Y</mi><mo>=</mo><mi>m</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>+</mo><mi>ε</mi></math>. The noise ε has conditional mean zero, so its cross term with the changing mean averages to zero, including within a window. Write v(X) for the conditional variance. The law of total variance within W gives</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo>∈</mo><mi>W</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false">[</mo><mi>v</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>∣</mo><mi>X</mi><mo>∈</mo><mi>W</mi><mo stretchy="false">]</mo></mrow></math>
+  <math display="block"><mrow><mo>+</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>∣</mo><mi>X</mi><mo>∈</mo><mi>W</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p>For the straight line, the noise SD is 0.78. A window of actual width w has input variance w²/12, so the changing mean adds 0.7²w²/12. Try Flat to remove this contribution.</p>
+    </details>
+    <details><summary>How are the model values calculated?</summary>
+      <p>Each response is <math><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>s</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>Z</mi></mrow></math>, where Z is standard normal. The line and fan use <math><mi>m</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1.4</mn><mo>+</mo><mn>0.7</mn><mi>x</mi></math> with SD 0.78 and <math><mrow><mn>0.1</mn><mo>+</mo><mn>0.16</mn><mi>x</mi></mrow></math> respectively. The U uses <math><mrow><mn>1.5</mn><mo>+</mo><mn>0.4</mn><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>5</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math> with SD 0.58. Flat uses mean 5 and SD 1.2.</p>
+      <p>For a window from a to b, the model averages over the uniform input distribution in that interval. Its mean response is the integral of m(x) from a to b divided by b − a. For a U-shaped response this equals the response at the interval midpoint plus <math><mrow><mn>0.4</mn><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi>/</mi><mn>12</mn></mrow></math>.</p>
+    </details>
+    <p>A window can reveal a clear pattern even when the overall correlation is small. If we focus specifically on a linear or ranked association, how unusual would our coefficient be under independence?</p>
+    <section><h2>Could random pairings explain this correlation?</h2>
+    <p>Choose Pearson or Spearman. Under the null of independent coordinates with exchangeable responses, reassign y without replacement. For a two-sided permutation test count <math><mo>|</mo><msup><mi>r</mi><mrow><mo>∗</mo></mrow></msup><mo>|</mo><mo>≥</mo><mo>|</mo><mi>r</mi><mo>|</mo></math>, including ties. Use <math><mrow><mo stretchy="false">(</mo><mtext mathvariant="normal">count</mtext><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>/</mi><mo stretchy="false">(</mo><mtext mathvariant="normal">draws</mtext><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>. Apply the same rule to ρₛ after recomputing the ranks.</p>
+    <p>Choose <math><mi>α</mi><mo>=</mo><mn>0.05</mn></math> before testing. Imagine repeating this experiment under independence. The rejection region picks out correlations so extreme that the null would produce them at most about 5% of the time. We estimate its boundary from absolute shuffled correlations and keep ties together. The observed tail gives the p-value. A <a href="uncertainty.html#intervals">confidence interval</a> instead estimates a population quantity.</p>
     <p>The question on the right is different. Sample intact rows with replacement to estimate how much the coefficient varies across samples of independent pairs. The middle 95% gives a percentile interval. Treat these calculations on fixed illustrative patterns as demonstrations of the algorithms.</p>
     <label>Correlation <select id="kindR"><option>Pearson</option><option>Spearman</option></select></label>
     </section></div>
   <div id="correlationTest" class="lab"></div>
   <p class="source">Resampled from the selected example. The upper scatterplots show the latest pairs. Bars count coefficients. Orange marks the latest draw and the null tails. Dashed vertical lines mark observed thresholds and, in the effects plot, interval endpoints.</p>
-  <div class="lesson-text"><p>A failure to reject independence with a correlation statistic cannot rule out a relationship. Try the U again. The <a href="nonlinear.html">next lesson</a> uses a statistic sensitive to changes in either direction.</p></div>
+  <div class="lesson-text"><p>A failure to reject independence with a correlation statistic cannot rule out a relationship. Try the U again. A <a href="nonlinear.html">later lesson on nonlinear dependence</a> uses a statistic sensitive to changes in either direction.</p></div>
   <section id="calibration">
     <small>From association to prediction</small>
     <h2>Can we calibrate a position sensor?</h2>
@@ -68,8 +127,8 @@
         </figure>
         <div class="panel">
           <label>Observation<select id="point"></select></label>
-          <label>Output (mV) <output id="voltageOut"></output><input type="range" min="0" max="10" step=".001" id="voltage"></label>
-          <label>Predict at (mm) <output id="positionOut"></output><input type="range" min="0" max="10" step=".01" value="6" id="position"></label>
+          <label for="voltage">Output (mV) <output id="voltageOut"></output><input type="range" min="0" max="10" step=".001" id="voltage"></label>
+          <label for="position">Predict at (mm) <output id="positionOut"></output><input type="range" min="0" max="10" step=".01" value="6" id="position"></label>
           <label><input type="checkbox" id="segments" checked> Show residual segments</label>
           <p id="prediction"></p>
           <button id="restore">Restore original data</button>
@@ -89,28 +148,70 @@
     <p>The orange line predicts voltage, and the orange point marks the prediction at the selected position. The scatterplot uses displacement as the explanatory variable and voltage as the response. A <strong>residual</strong> is the observed voltage minus the fitted voltage. Find the highlighted observation in both plots. If it sits below the line, where does it appear on the residual plot?</p>
     <h3>Which line fits best?</h3>
     <p>Positive and negative residuals can cancel when we add them. Squaring them makes large misses expensive. Ordinary least squares chooses the intercept b₀ and slope b₁ that minimize the sum of squared vertical errors.</p>
-    <p class="formula">SSE = Σ (yᵢ − b₀ − b₁xᵢ)²<br>b₁ = Sₓᵧ / Sₓₓ &nbsp; &nbsp; b₀ = ȳ − b₁x̄</p>
-    <p>For a given slope the best line passes through the point (x̄, ȳ). Substitute that intercept into SSE and differentiate with respect to slope. Setting 2b₁Sₓₓ − 2Sₓᵧ to zero gives the slope above. Here the slope is the fitted sensitivity in millivolts per millimeter.</p>
-    <p>The original data give x̄ = 5.500 mm and ȳ = 5.338 mV. The fitted slope is about 0.952 mV/mm. Predicting displacement from a noisy voltage is an inverse calibration problem. Swapping the axes and refitting generally gives a different line.</p>
+    <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mo>∑</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mn>0</mn></msub><mo>−</mo><msub><mi>b</mi><mn>1</mn></msub><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>
+  <math display="block"><mrow><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mfrac><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>−</mo><msub><mi>b</mi><mn>1</mn></msub><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow></math>
+</p>
+    <p>For a given slope the best line passes through the point (x̄, ȳ). Substitute that intercept into SSE and differentiate with respect to slope. Setting <math><mrow><mn>2</mn><msub><mi>b</mi><mn>1</mn></msub><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>−</mo><mn>2</mn><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow></math> to zero gives the slope above. Here the slope is the fitted sensitivity in millivolts per millimeter.</p>
+    <p>The original data give <math><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>=</mo><mn>5.500</mn></math> mm and <math><mover accent="true"><mi>y</mi><mo>¯</mo></mover><mo>=</mo><mn>5.338</mn></math> mV. The fitted slope is about 0.952 mV/mm. Predicting displacement from a noisy voltage is an inverse calibration problem. Swapping the axes and refitting generally gives a different line.</p>
+    <section id="projection"><h2>Where is the right angle in least squares?</h2>
+      <p>Imagine taking just three readings at 1, 2 and 3 mm. Move the middle reading. How much of its change can a straight line follow? Watch the vertical gaps in the scatterplot as you move through a perfect fit.</p>
+      <p class="source">Data · Constructed calibration example. The outer readings stay at 2 and 6 mV. The middle starts at 6 mV to make the bend visible.</p>
+    </section>
+  </div>
+      <div class="lab" id="projectionLab">
+        <div class="bar"><h3>Three readings, one fit</h3><button id="projectionReset">Reset</button><button class="expand">⛶</button></div>
+        <div class="bar">
+          <label>Middle reading <input id="middleReading" type="range" min="1" max="8" step=".25" value="6"> <output for="middleReading"></output></label>
+          <label><input type="checkbox" id="freeOffset" checked> Fit an intercept</label>
+        </div>
+        <div class="grids">
+          <figure><h3>Individual readings</h3><svg viewBox="0 0 380 250" role="img"></svg><figcaption></figcaption></figure>
+          <figure><h3>Response vectors</h3><svg viewBox="0 0 380 250" role="img"></svg><figcaption></figcaption></figure>
+        </div>
+        <div class="metrics">
+          <div>Residual sum Σeᵢ<output></output></div>
+          <div>Input · residual xᵀe<output></output></div>
+          <div>Fit · residual ŷᵀe<output></output></div>
+        </div>
+        <p class="source" aria-live="polite"></p>
+      </div>
+  <div class="lesson-text">
+      <p>Read each triple in order of position. The observed voltages form a single vector <strong>y</strong> in three dimensions. Every possible fit has the form <math><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><msub><mi>b</mi><mrow><mn>0</mn></mrow></msub><mo>(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>+</mo><msub><mi>b</mi><mrow><mn>1</mn></mrow></msub><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>)</mo></math>. Those two directions span a plane. The closest point on that plane is the <strong>projection</strong> of y.</p>
+      <p>The second diagram takes a slice through the origin, ŷ and y. Travel along the teal fit, then follow the orange residual e to reach the observations. Both lengths use the same scale. The slice follows the fit as you change the model.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>y</mi><mo>=</mo><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>+</mo><mi>e</mi></mrow></math>
+  <math display="block"><mrow><mo stretchy="false">∥</mo><mi>y</mi><msup><mo stretchy="false">∥</mo><mn>2</mn></msup><mo>=</mo><mo stretchy="false">∥</mo><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><msup><mo stretchy="false">∥</mo><mn>2</mn></msup><mi>+</mi><mo stretchy="false">∥</mo><mi>e</mi><msup><mo stretchy="false">∥</mo><mn>2</mn></msup></mrow></math>
+</p>
+      <p>Why a right angle? If we could move the fit a little along an allowed direction d, the squared distance would be <math><mrow><mo stretchy="false">∥</mo><mi>e</mi><mo>−</mo><mi>t</mi><mi>d</mi><msup><mo stretchy="false">∥</mo><mn>2</mn></msup></mrow></math>. Its derivative at <math><mi>t</mi><mo>=</mo><mn>0</mn></math> is −2dᵀe. At the minimum this vanishes for every allowed direction, including ŷ. The dot product multiplies corresponding entries and adds them.</p>
+      <p>Turn off the intercept. The line must now pass through zero, so only the slope can change. We still have <math><msup><mi>x</mi><mrow><mi>T</mi></mrow></msup><mi>e</mi><mo>=</mo><mn>0</mn></math>, but <math><mo>∑</mo><msub><mi>e</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><mn>0</mn></math> was guaranteed by the freedom to shift every prediction equally. Try 4 mV. Why do both models now agree?</p>
+      <p>See <a href="least-squares.html#what-if">how changing the load scale affects numerical conditioning</a>. Here, return to the ten sensor readings. Even a perfect right angle tells us nothing about how often random noise could produce a slope this steep.</p>
     <section id="slope"><h2>Does the sensor respond to displacement?</h2>
-      <p>Test H₀: β₁ = 0 against a nonzero slope. Under a linear mean with independent, normal errors of common variance, the slope divided by its estimated standard error follows Student’s t under H₀. Estimating the intercept and slope costs two degrees of freedom.</p>
-      <p class="formula">MSE = SSE/(n − 2) &nbsp; · &nbsp; SE(b₁) = √(MSE/Sₓₓ)<br>t = b₁/SE(b₁)</p>
-      <p>For ten readings the 95% interval is b₁ ± 2.306 SE(b₁). Edit a <a href="#calibration">sensor reading</a> and compare the two-sided t result with a permutation test of the same slope under exchangeable errors and a constant mean.</p>
+      <p>Test H₀: <math><msub><mi>β</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mn>0</mn></math> against a nonzero slope. Under a linear mean with independent, normal errors of common variance, the slope divided by its estimated standard error follows Student’s t under H₀. Estimating the intercept and slope costs two degrees of freedom.</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mfrac></msqrt></mrow></math>
+  <math display="block"><mrow><mi>t</mi><mo>=</mo><mfrac><msub><mi>b</mi><mn>1</mn></msub><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</p>
+      <p>For ten readings the 95% interval is <math><msub><mi>b</mi><mrow><mn>1</mn></mrow></msub><mo>±</mo><mn>2.306</mn><mi>SE</mi><mo>(</mo><msub><mi>b</mi><mrow><mn>1</mn></mrow></msub><mo>)</mo></math>. Edit a <a href="#calibration">sensor reading</a> and compare the two-sided t result with a permutation test of the same slope under exchangeable errors and a constant mean.</p>
       <div class="check" id="slopeResult"></div>
       <p>Shuffle voltages across positions on the left. Resample intact position–voltage rows on the right. Every draw refits the slope in mV/mm. The dashed orange thresholds use the observed magnitude. Orange bars count either tail. A widening fan would undermine exchangeability even under a flat mean.</p>
     </section></div>
     <div class="lab" id="slopeTest"></div>
     <div class="lesson-text">
-    <p>With an intercept and one predictor, b₁ = r sᵧ/sₓ. Shuffling holds both spreads fixed, so the slope and Pearson tests rank permutations identically on the same data. A slope also tells us how many millivolts correspond to a millimeter.</p>
+    <p>With an intercept and one predictor, <math><msub><mi>b</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mi>r</mi><msub><mi>s</mi><mrow><mi>y</mi></mrow></msub><mo>/</mo><msub><mi>s</mi><mrow><mi>x</mi></mrow></msub></math>. Shuffling holds both spreads fixed, so the slope and Pearson tests rank permutations identically on the same data. A slope also tells us how many millivolts correspond to a millimeter.</p>
     <section id="resample"><h2>How much could the line move?</h2>
       <p>Imagine repeating the calibration. Would we set the same positions again, or would we encounter a new set of positions? These experiments lead to different ways of using the <a href="uncertainty.html#bootstrap">bootstrap</a>.</p>
       <p><strong>Pairs.</strong> Sample n rows with replacement. Keep each x with its y. A point can be selected more than once, and a high-leverage point can disappear. This represents independent observations of random pairs.</p>
-      <p><strong>Residuals.</strong> Hold the x values fixed. Compute eᵢ = yᵢ − ŷᵢ, sample these residuals with replacement and add each sampled error to the fitted response at its destination. With an intercept, the residuals already average zero.</p>
-      <p class="formula">yᵢ* = β̂₀ + β̂₁xᵢ + eⱼ*</p>
+      <p><strong>Residuals.</strong> Hold the x values fixed. Compute <math><msub><mi>e</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub><mo>−</mo><msub><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mrow><mi>i</mi></mrow></msub></math>, sample these residuals with replacement and add each sampled error to the fitted response at its destination. With an intercept, the residuals already average zero.</p>
+      <p class="formula">
+  <math display="block"><mrow><msubsup><mi>y</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><msub><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mn>0</mn></msub><mo>+</mo><msub><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mn>1</mn></msub><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msubsup><mi>e</mi><mi>j</mi><mo>*</mo></msubsup></mrow></math>
+</p>
       <p>Refit both coefficients on each new dataset. Before drawing, predict where the lines will fan out. Try clicking a point far from the others in x. How does the method change the influence of that point?</p>
     </section>
   </div>
-  <p class="source">Data · Constructed unitless example. The fan uses 64 simulated inputs drawn uniformly from 1 to 9. We chose a fixed example that shows the widening spread across the full range. The mean response is 2.3 + 0.4x. Uniform noise extends equally above and below that line, widening from ±0.12 at x = 1 to ±4.12 at x = 9. Click either plot to add observations to both, or clear the example to sketch your own.</p>
+  <p class="source">Data · Constructed unitless example. The fan uses 64 simulated inputs drawn uniformly from 1 to 9. We chose a fixed example that shows the widening spread across the full range. The mean response is <math><mrow><mn>2.3</mn><mo>+</mo><mn>0.4</mn><mi>x</mi></mrow></math>. Uniform noise extends equally above and below that line, widening from ±0.12 at <math><mi>x</mi><mo>=</mo><mn>1</mn></math> to ±4.12 at <math><mi>x</mi><mo>=</mo><mn>9</mn></math>. Click either plot to add observations to both, or clear the example to sketch your own.</p>
   <div class="lab" id="regLab">
     <div class="bar"><button id="clearFit">Clear points</button><button id="undoFit">Undo point</button><button id="fanFit">Fan example</button><button id="resetFits">Reset fits</button><button class="expand"></button></div>
     <div class="bar"><button data-fits="1">One draw</button><button id="playFits">Play</button><button data-fits="100">Add 100</button><button data-fits="1000">Add 1,000</button><label>Speed <input id="fitSpeed" type="range" min=".25" max="5" step=".25" value="1"><output id="fitRate">1x</output></label><span id="baseFit"></span></div>
@@ -125,10 +226,12 @@
   <div class="lesson-text">
     <p>Teal shows the observations and original fit. Orange rings mark the latest resample. Concentric rings show repeated selections. On the right, follow the vertical segments from the fitted line to the resampled responses. Faint orange lines record earlier fits. A draw with only one distinct x has no unique slope and is omitted. Frequent omissions make the pairs estimate unreliable.</p>
     <p>The red curves connect the selected interval endpoints for fitted values <em>at each x</em>. Use 1,000 or more draws to stabilize the tails. The display stops at 2,000 attempts. Editing a point clears both runs.</p>
-    <p class="formula">ŷ*(x) = β̂₀* + β̂₁*x</p>
+    <p class="formula">
+  <math display="block"><mrow><msup><mover class="hat" accent="true"><mi>y</mi><mo stretchy="false">ˆ</mo></mover><mo>*</mo></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mn>0</mn><mo>*</mo></msubsup><mo>+</mo><msubsup><mover class="hat" accent="true"><mi>β</mi><mo stretchy="false">ˆ</mo></mover><mn>1</mn><mo>*</mo></msubsup><mi>x</mi></mrow></math>
+</p>
     <p>Try changing the confidence level while keeping the fitted lines. The default percentile method uses the middle 95%. Pivotal reflects the two endpoints around the original estimate. BCa adjusts the tail probabilities using the bootstrap rank and a leave-one-observation-out fit at each x. We use this case-deletion approximation for both panels, including the fixed-position residual bootstrap. If deleting a point makes the slope undefined, BCa may be unavailable.</p>
     <p>Each successful fit contributes one slope and one intercept to the histograms. Compare the same coefficient across panels using the shared scales. Bar height counts fits. The teal line marks the original estimate, the orange dots drop into the bins for the latest fit and red marks show the selected interval.</p>
-    <p><strong>Where does the intercept interval appear on the plot?</strong> At x = 0 every fitted value equals its intercept. The red bounds there match the intercept interval. Farther from zero the slope matters more, but a steeper line can also start lower. Combining the separate upper endpoints would lose that relationship.</p>
+    <p><strong>Where does the intercept interval appear on the plot?</strong> At <math><mi>x</mi><mo>=</mo><mn>0</mn></math> every fitted value equals its intercept. The red bounds there match the intercept interval. Farther from zero the slope matters more, but a steeper line can also start lower. Combining the separate upper endpoints would lose that relationship.</p>
     <p>Each intercept travels with its fitted slope. These are approximate <strong>pointwise confidence intervals for the mean response</strong>. They give neither simultaneous coverage of the entire line nor prediction intervals for individual observations. Dashes indicate extrapolation. Even a narrow interval can miss a change in the underlying relationship.</p>
     <section><h2>When the spread carries information</h2>
       <p>In the fan example the noise grows with x. This changing conditional variance is <strong>heteroscedasticity</strong>. Pearson correlation compresses the whole cloud into one number. Even a large correlation can conceal uneven precision. Inspect a residual plot for a widening envelope.</p>
@@ -147,7 +250,7 @@
       <figure><svg id="sprintPlot" viewBox="0 0 720 410" role="img" aria-label="Olympic 100 metre winning times with fitted trends and their projected intersection"></svg>
       <figcaption>Solid lines show the fits through the selected Games. Dashes extend the trends into the future. The large dots mark the newest results.</figcaption></figure>
       <div class="panel">
-        <label>Results through <output id="edition"></output><input type="range" id="through" min="2004" max="2024" step="4" value="2004"></label>
+        <label for="through">Results through <output id="edition"></output><input type="range" id="through" min="2004" max="2024" step="4" value="2004"></label>
         <div aria-live="polite"><small>Projected crossing</small><strong id="crossYear"></strong><span id="shiftYears"></span></div>
         <div><small>Projected time in 2156</small>
           <div class="sprintKey">Women <strong id="womenTime"></strong></div>
@@ -184,8 +287,11 @@
     </section>
     <section id="evaluate">
       <h2>How good is our answer?</h2>
-      <p>Compare the fitted line with predicting ȳ for every position. The fraction of squared error removed is R². For ordinary least squares with one predictor and an intercept, R² = r² on the fitting data.</p>
-      <p class="formula">R² = 1 − SSE / Sᵧᵧ<br>RMSE = √(SSE / n)</p>
+      <p>Compare the fitted line with predicting ȳ for every position. The fraction of squared error removed is R². For ordinary least squares with one predictor and an intercept, <math><msup><mi>R</mi><mrow><mn>2</mn></mrow></msup><mo>=</mo><msup><mi>r</mi><mrow><mn>2</mn></mrow></msup></math> on the fitting data.</p>
+      <p class="formula">
+  <math display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><msub><mi>S</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub></mfrac></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mfrac><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>n</mi></mfrac></msqrt></mrow></math>
+</p>
       <p>RMSE measures the typical scale of the errors in millivolts. To check prediction, leave one pair out, fit the remaining nine and predict the omitted voltage. Repeat for every pair and take the root mean square of the ten prediction errors.</p>
       <div class="check"><small>Current calibration</small><p id="checkFit"></p><a href="#calibration">Revisit the data ↑</a></div>
       <p>Would this be accurate enough for an assembly line? You need a tolerance and independent validation under operating conditions. Neither a high R² nor a low fitting error supplies those.</p>
@@ -193,9 +299,11 @@
     </section>
     <section>
       <h2>What would change your calibration?</h2>
-      <p>Suppose the readings came from two test benches with different zero offsets. Could combining them reverse the apparent trend? <a href="grouping.html">Can both slopes be positive? →</a></p>
+      <p>The window told us how the response changed with input. Suppose we also knew which test bench produced each reading. Could the response rise with input on each bench and fall when we combine them? <a href="grouping.html">Can both slopes be positive? →</a></p>
     </section>
     <section id="sources"><h2>Data and references</h2>
+      <p>Tobin A. Driscoll and Richard J. Braun, <em>Fundamentals of Numerical Computation</em>, <a href="https://fncbook.com/python/normaleqns/" target="_blank" rel="noopener noreferrer">The normal equations</a>. Projection, orthogonality and conditioning.</p>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §§2.8, 3.5 and 10.3. George R. Cooper and Clare D. McGillem, <a href="https://ci.nii.ac.jp/ncid/BA38160648" target="_blank" rel="noopener noreferrer">Probabilistic Methods of Signal and System Analysis</a>, 3rd ed. (1999), §3-2. Hossein Pishro-Nik, <a href="https://www.probabilitycourse.com/chapter9/9_1_4_conditional_expectation_MMSE.php" target="_blank" rel="noopener noreferrer">Conditional expectation and minimum mean squared error</a>. The four window models are illustrative.</p>
       <p><a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">Efron and Tibshirani (1993), An Introduction to the Bootstrap</a>, chapter 9, regression models.</p>
       <p>A. J. Tatem et al. (2004). <a href="https://www.nature.com/articles/431525a" target="_blank" rel="noopener noreferrer">Momentous sprint at the 2156 Olympics?</a> Nature 431, 525. Kenneth Rice (2004). <a href="https://www.nature.com/articles/432147b" target="_blank" rel="noopener noreferrer">Sprint research runs into a credibility gap</a>. Nature 432, 147.</p>
       <p>World Athletics · Olympic 100 m finals, first place. Beijing 2008 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxix-olympic-games-6977748/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxix-olympic-games-6977748/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · London 2012 (<a href="https://worldathletics.org/competitions/olympic-games/thexxx-olympic-games-6999193/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxx-olympic-games-6999193/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Rio 2016 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7093747/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7093747/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Tokyo 2020 (<a href="https://worldathletics.org/competitions/olympic-games/the-xxxii-olympic-games-7132391/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://worldathletics.org/competitions/olympic-games/tokyo-2020-7132391/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>) · Paris 2024 (<a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxiii-the-olympic-games-7153115/results/women/100-metres/final/result" target="_blank" rel="noopener noreferrer">women</a>, <a href="https://www.worldathletics.org/competitions/olympic-games/the-xxxi-olympic-games-7153115/results/men/100-metres/final/result" target="_blank" rel="noopener noreferrer">men</a>).</p>
@@ -209,5 +317,7 @@
 <script type="module" src="src/js/relationships.js"></script>
 <script type="module" src="src/js/regression-lab.js"></script>
 <script type="module" src="src/js/sprint-chart.js"></script>
+<script type="module" src="src/js/window-lab.js"></script>
+<script type="module" src="src/js/projection.js"></script>
 </body>
 </html>

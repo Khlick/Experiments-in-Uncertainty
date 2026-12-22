@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import {playback} from './playback.js';
 import './expand.js';
 import {equation,examples,solve,basin} from './roots.js';
@@ -105,8 +106,9 @@ const solver=playback('solver',i=>{
   }
   geometry(r);history(run.rows,i);
   const c=r.construction;
-  get('update').textContent=method==='bisect'?'('+fmt(r.a)+' + '+fmt(r.b)+') / 2 = '+fmt(r.x):
-    c?fmt(c.x)+' − ('+fmt(c.y)+') / ('+fmt(c.m)+') = '+fmt(r.x):'Start at '+fmt(r.x)+'. Step once to draw the line.';
+  if(method==='bisect'||c) showMath(get('update'),method==='bisect'?'('+fmt(r.a)+' + '+fmt(r.b)+') / 2 = '+fmt(r.x):
+    fmt(c.x)+' − ('+fmt(c.y)+') / ('+fmt(c.m)+') = '+fmt(r.x));
+  else get('update').textContent='Start at '+fmt(r.x)+'. Step once to draw the line.';
   const next=run.rows[i+1];
   get('rootGuide').textContent=(method==='bisect'?
     'The orange point tests the midpoint. '+(next?'Keep the '+(next.a===r.a?'left':'right')+' half because the endpoint signs differ there.':''):

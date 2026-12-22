@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import {initialRod,advanceRod,end,ambient} from './heat-steps.js';
 import {dot,line,path,label,teal,orange} from './plot.js';
 
@@ -59,10 +60,12 @@ function draw(){
   get('heatValues').textContent='At '+i+' cm · Step '+step+' → '+(step+1)+' · '+fmt(row[i])+' °C → '+fmt(next[i])+' °C';
   const boundary=ends()[i];
   const exchange=boundary?.mode==='air'?' + 0.1 × (20 − '+fmt(row[i])+')':'';
-  get('heatMath').textContent=boundary?.mode==='fixed'?'The clamp holds this end at '+row[i]+' °C.':held()&&i===site()?
+  const calculation=boundary?.mode==='fixed'?'The clamp holds this end at '+row[i]+' °C.':held()&&i===site()?
     'The heater holds this point at '+row[i]+' °C. Inspect a neighbor to see the diffusion calculation.':
     boundary?'Next ≈ '+fmt(row[i])+' + 2 × '+dt+' × ('+fmt(row[i===0?1:end-1])+' − '+fmt(row[i])+exchange+') = '+fmt(next[i])+' °C':
     'Next ≈ '+fmt(row[i])+' + '+dt+' × ('+fmt(row[i-1])+' − 2 × '+fmt(row[i])+' + '+fmt(row[i+1])+') = '+fmt(next[i])+' °C';
+  if(calculation.includes('≈')) showMath(get('heatMath'),calculation);
+  else get('heatMath').textContent=calculation;
 }
 function pause(){
   clearTimeout(timer);timer=null;

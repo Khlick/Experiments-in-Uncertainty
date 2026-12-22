@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Could our model have produced these data? · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral">
+<small><a id="trail" href="./#chapters">Chapters</a> / Model checking</small>
+<h1>Could our model have produced these data?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A simulator reproduced the odds of winning at Monty Hall. What if the rules themselves are uncertain? A model for machine times can match the mean and standard deviation by construction. Would you trust it to forecast a costly delay?</p></section>
+<div class="lesson-text"><section id="explore"><h2>Choose what could go wrong</h2>
+<p>Suppose readings are independent draws from one normal distribution. Fit its mean and standard deviation, dividing the sum of squared deviations by the record length n. Generate fresh records of the same length. Before looking, choose a feature the model could miss. A costly delay means a long cycle. Should a surprisingly short cycle count against the model in the same way? For a sensor you might care about runs of similar errors.</p></section></div>
+<p class="source">Data · Constructed <a href="seeing-data.html#machines">Machine C</a> cycle times (33 cycle durations in seconds, sorted), the first 128 simulated <a href="photon.html">dark rod</a> readings at 64 Hz, or 120 hourly <a href="fourier.html#autocorrelation">mixed rhythm</a> deviations. These are controlled challenges to a model, not field measurements.</p>
+<div class="lab" id="checkLab"><div class="bar"><h3>Could the model generate this feature?</h3><button id="newChecks">New simulations</button><button id="addChecks">Add 250</button><button class="expand"></button></div>
+<div class="bar"><label>Record <select id="checkData"><option value="machine">Machine C</option><option value="rod">Rod in darkness</option><option value="rhythm">Daily + 8 hours</option></select></label>
+<label>Check <select id="discrepancy"><option value="upper">Largest z</option><option value="max">Largest absolute z</option><option value="moment">Fourth moment</option><option value="quantile">90–10 percentile span</option><option value="lag">Lag-one correlation</option></select></label><label><input type="checkbox" id="refitModel" checked> Refit each simulation</label></div>
+<div class="pairCharts"><figure><svg id="checkTrace" role="img" aria-label="Teal is the example. Orange is the latest simulated record. Machine times are sorted separately for comparison." viewBox="0 0 520 275"></svg><figcaption>Teal is the example. Orange is the latest simulated record. Machine times are sorted separately for comparison.</figcaption></figure>
+<figure><svg id="checkDist" role="img" aria-label="Teal counts simulations by discrepancy. Orange marks the observed score. Changing the check reuses all draws." viewBox="0 0 520 275"></svg><figcaption>Teal counts simulations by discrepancy. Orange marks the observed score. Changing the check reuses all draws.</figcaption></figure></div><div class="results" id="checkLabStats" role="status"></div></div>
+
+<div class="lesson-text"><section id="math"><h2>What gets fitted again?</h2>
+<p>For each reading form <math><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mover class="hat" accent="true"><mi>μ</mi><mo stretchy="false">ˆ</mo></mover></mrow><mover class="hat" accent="true"><mi>σ</mi><mo stretchy="false">ˆ</mo></mover></mfrac></math>. Choose Largest z to check for long delays. Largest absolute z also counts unusually fast cycles. Compare these with the average z⁴ or difference between nearest-rank 90th and 10th percentiles of z. An unusually long cycle can dominate the maximum and the fourth moment while leaving the central span nearly unchanged. Lag-one correlation uses the record’s own mean and full sum of squares. Sorting destroys chronology, so that check is unavailable for the machine.</p>
+<p>With refitting off, every simulated record is scored against the original fit. With refitting on, each replicate estimates its own parameters. This <strong>parametric bootstrap</strong> repeats the fitting step that produced the observed score. Why does switching refitting leave lag correlation unchanged?</p>
+<p>A count of zero means none of the simulated scores reached the observed score. A larger batch may still produce one. The count describes one tail. A very small span can also be surprising. Specify the feature and direction before testing. If a feature caught your eye after trying several, check it on fresh observations or simulate the entire selection process.</p>
+<details class="reasoning"><summary>How extreme can a reading look after we fit the model?</summary>
+<p>With the sum of squared deviations divided by n to estimate variance, the standardized readings sum to zero and their squares sum to n. If one reading is z, the others sum to −z. They use the least squared variation when each equals <math><mrow><mi>−</mi><mi>z</mi><mi>/</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>. Therefore <math><msup><mi>z</mi><mrow><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>z</mi><mrow><mn>2</mn></mrow></msup><mo>/</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>≤</mo><mi>n</mi></math>, giving <math><mo>|</mo><mi>z</mi><mo>|</mo><mo>≤</mo><msqrt><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></msqrt></math>. For five readings the limit is two. A simulation scored against a fixed external mean and scale has no such limit.</p></details>
+</section>
+<section id="what-if"><h2>What if the parameter is uncertain?</h2>
+<p>Return to <a href="bayes.html#predictive">19 females among 28 pups</a>. Simulating at the fitted rate 19/28 fixes one probability. A posterior predictive check draws a new shared rate from Beta(20, 10) for each batch under a uniform prior. Both procedures reuse the data differently. Neither can check between-litter variation from one count alone.</p></section></div>
+<div class="lesson-text"><section id="evaluate"><h2>What would you check next?</h2><p>The rhythm example can match a distribution of temperatures and still miss their order. If time matters, how can we separate a daily cycle from faster changes?</p><a href="fourier.html">Is there a clock inside the day? →</a></section>
+<section id="sources"><h2>Data and references</h2><p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.goodness_of_fit.html" target="_blank" rel="noopener noreferrer">SciPy, goodness of fit</a> on Monte Carlo refitting and <a href="https://mc-stan.org/docs/stan-users-guide/ppcs.html" target="_blank" rel="noopener noreferrer">Stan User’s Guide, posterior and prior predictive checks</a>. Original simulations and scores are specified above.</p></section><a data-back href="./#chapters">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/checking.js"></script></body></html>

@@ -1,3 +1,4 @@
+import {readout} from './math.js';
 import './expand.js';
 import {playback} from './playback.js';
 import {equation} from './roots.js';
@@ -50,7 +51,7 @@ const scalar=playback('explore',i=>{
   if(isGold){
     ink+='<rect x="'+x(r.a)+'" y="40" width="'+(x(r.b)-x(r.a))+'" height="236" fill="'+teal+'" opacity=".13"/>';
     for(const [t,v] of [[r.u,r.fu],[r.v,r.fv]]) ink+=line(x(t),276,x(t),y(v),orange,'4 4')+dot(x(t),y(v),5,orange);
-    get('oneStep').textContent='['+fmt(r.a)+', '+fmt(r.b)+'] · J(u) = '+fmt(r.fu)+' · J(v) = '+fmt(r.fv)+(i===rows.length-1?'':r.fu<=r.fv?' · Keep the left portion through v. The lower test value is at u or tied.':' · Keep the right portion from u. The lower test value is at v.');
+    readout(get('oneStep'),'['+fmt(r.a)+', '+fmt(r.b)+'] · J(u) = '+fmt(r.fu)+' · J(v) = '+fmt(r.fv)+(i===rows.length-1?'':r.fu<=r.fv?' · Keep the left portion through v. The lower test value is at u or tied.':' · Keep the right portion from u. The lower test value is at v.'));
   }else{
     if(Number.isFinite(r.c)){
       const model=pts.map(([t])=>[x(t),y(r.y+r.d*(t-r.x)+r.c*(t-r.x)**2/2)]);

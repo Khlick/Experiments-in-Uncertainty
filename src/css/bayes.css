@@ -19,3 +19,45 @@
 #poolPresets {display:flex;flex-wrap:wrap;gap:.4em;grid-column:1/-1}
 #matchCounts {text-align:center}
 #matchLab .result {grid-column:1/-1}
+
+.pupCharts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--grid)}
+.pupCharts figure {background:var(--paper);padding:1em;margin:0;text-align:center}
+.pupCharts svg {display:block;margin:.7em auto;max-height:32vh;width:100%}
+.pupCharts svg text {font-size:14px}
+.pupCharts figcaption {font-size:.85em}
+#updating .bar label {display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#updating .bar input {width:8em}
+#updating .result {padding:1em;text-align:center}
+#screening svg text {font-size:16px}
+@media(max-width:760px){.pupCharts {grid-template-columns:1fr}}
+
+#guesses {display:flex;gap:.6em;flex-wrap:wrap}
+#guesses button[aria-pressed=true] {color:var(--paper);background:var(--teal)}
+#baseRate [hidden] {display:none}
+#baseRate .bar {border-bottom:0}
+#baseRate .sheet {
+  container-type:inline-size;
+  color:#42423c;
+  background-color:#fff8d8;
+  background-image:linear-gradient(90deg,transparent 6%,#cd626474 6%,#cd626474 calc(6% + 1px),transparent calc(6% + 1px)),
+    linear-gradient(#5395ad31 1px,transparent 1px),linear-gradient(90deg,#5395ad31 1px,transparent 1px),
+    linear-gradient(120deg,#fffdf073,#e2be5314);
+  background-size:auto,19px 19px,19px 19px,auto;
+  box-shadow:inset 0 0 24px #977e3530;
+}
+.pencil {
+  padding:1em 6% 1em 10%;
+  font:500 clamp(18px,4.35cqw,34px)/1.16 Caveat,'Segoe Print',cursive;
+  text-shadow:0 .025em .04em #413c3130;
+  font-variant-numeric:tabular-nums;
+}
+.pencil .pageTitle {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25em;font-weight:600}
+.pencil .pageTitle span {font-size:.86em}
+.pencil .scratch {margin:.7em 0 .08em;font-size:.84em;color:#55544e}
+.pencil .division {display:flex;align-items:center;justify-content:center;gap:.45em;margin:.3em 0}
+.pencil .answer {position:relative;width:fit-content;margin:.5em auto 0;padding:.45em 1em;font-weight:600;transform:rotate(-2deg)}
+#baseRate .answer svg {position:absolute;inset:0;width:100%;height:100%;margin:0;fill:none;stroke:#b72824;stroke-width:2.2;stroke-linecap:round}
+#rateNote {font-size:.95em;line-height:1.45}
+
+.pencil math {font-family:inherit; math-style:normal}
+.pencil :is(#trueWork,#trueGroup,#falseWork,#falseGroup) {font-size:clamp(15px,3.5cqw,1em)}

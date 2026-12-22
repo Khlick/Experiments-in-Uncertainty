@@ -25,55 +25,173 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>Is there a clock inside the day?</h1>
 <section class="predict"><h2>What would you expect?</h2><p>A mouse’s core temperature rises and falls over a day. Inside each night you notice smaller rises about eight hours apart. Are you seeing a second rhythm, or could one daily cycle produce both features?</p></section>
-<div class="lesson-links"><a href="#study">The mice</a><a href="#explore">Separate rhythms</a><a href="#math">FFT and IFFT</a><a href="#what-if">Analytic signal</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-links"><a href="#process">Random processes</a><a href="#study">The mice</a><a href="#autocorrelation">Autocorrelation</a><a href="#explore">Separate rhythms</a><a href="#math">FFT and IFFT</a><a href="#density">From lags to power</a><a href="#what-if">Analytic signal</a><a href="#evaluate">Evaluate</a></div>
+<div class="lesson-text"><section id="process"><h2>One sensor for five days or many sensors at once?</h2>
+<p>Before looking for a rhythm in an animal, check the thermometer. Imagine placing 48 sensors in a bath held at a known temperature. Each reports its error in degrees Celsius. If one sensor consistently reads high, will recording it longer fix your estimate?</p>
+<p>A <strong>random process</strong> assigns a random variable Xₜ to each time t. One possible sequence of readings is a <strong>realization</strong>. The collection of possible sequences is the <strong>ensemble</strong>. Follow one sensor through time, then freeze the clock and read across sensors.</p></section></div>
+<p class="source">Data · Simulated calibration errors for 48 independent sensors sampled hourly from hour 0 through 120. Each reading adds independent normal noise with mean zero and SD 0.2 °C. Drift starts at −0.6 °C and rises by 0.01 °C per hour. Fixed offsets assign each sensor either −0.6 or +0.6 °C with equal probability for the whole record.</p>
+<div class="lab" id="processLab">
+  <div class="bar"><button id="advanceClock">Step</button><button id="runClock">Play</button>
+    <label>Speed <input id="clockSpeed" type="range" min="1" max="12" value="4"><output id="clockSpeedOut">4</output> h/s</label>
+    <button id="newSensors">New sensors</button><button id="resetClock">Reset</button><button class="expand"></button></div>
+  <div class="bar">
+    <label>Model <select id="processMode"><option value="noise">Independent noise</option><option value="drift">Drift</option><option value="offset">Fixed offsets</option></select></label>
+    <label>Hour <input type="range" id="clockHour" min="0" max="120" value="24"><output id="clockHourOut">24</output></label>
+    <label>Sensor <input type="range" id="sensorIndex" min="1" max="48" value="1"><output id="sensorIndexOut">1</output></label>
+  </div>
+  <div class="pairCharts">
+    <figure><h3>One sensor through time</h3><svg viewBox="0 0 520 275" role="img"></svg>
+    <figcaption>Choose an hour on the trace. Teal follows one sensor up to that hour. Orange averages its readings so far.</figcaption></figure>
+    <figure><h3>All sensors at one time</h3><svg viewBox="0 0 520 275" role="img"></svg>
+    <figcaption>Choose a sensor in this snapshot. The outlined dot marks the same reading in both plots. Orange averages all 48 dots at this hour.</figcaption></figure>
+  </div>
+  <div class="results" id="processStats"></div><div class="readout" id="processNote"></div>
+</div>
+<div class="lesson-text"><section><h2>What does waiting longer buy us?</h2>
+<p>Let Xᵢₜ be the error of sensor i at hour t. By hour t we have <math><mi>N</mi><mo>=</mo><mi>t</mi><mo>+</mo><mn>1</mn></math> readings per sensor, including hour zero. The first average holds the sensor fixed. The second holds the hour fixed.</p>
+<p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Time average</mtext><mo>=</mo><mfrac><mrow><msub><mi>X</mi><mrow><mi>i</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><mi>N</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">Snapshot average</mtext><mo>=</mo><mfrac><mrow><msub><mi>X</mi><mrow><mn>1</mn><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mrow><mn>48</mn><mo>,</mo><mi>t</mi></mrow></msub></mrow><mn>48</mn></mfrac></mrow></math>
+</p>
+<p>The <strong>ensemble mean</strong> <math><mi>μ</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>E</mi><mo>[</mo><msub><mi>X</mi><mrow><mi>t</mi></mrow></msub><mo>]</mo></math> is the average over all possible realizations at that hour. The snapshot estimates it with a finite set of sensors.</p>
+<p>With <strong>Independent noise</strong>, play through the record. The time average uses more observations at each step. The snapshot always uses 48. Both estimate zero, marked by the dashed model line. Watch how differently they fluctuate. Switching models keeps the same noise draws.</p>
+<p>Choose <strong>Drift</strong> and stop at hour 120. The expected error now is +0.6 °C. The expected average over the full record is zero because the early negative errors balance the later positive ones. Which estimate would help you correct a reading taken now?</p>
+<p>A process is <strong>strictly stationary</strong> when shifting all observation times together leaves their joint distribution unchanged. Drift breaks this immediately because the mean changes. For spectral analysis we often use <strong>weak stationarity</strong>, which requires finite second moments, a constant mean and covariance that depends only on the time separating observations.</p>
+<p>Now choose <strong>Fixed offsets</strong>. Switch sensors at hour 120. The measurement noise averages down, yet the selected sensor keeps its offset. This process is stationary. It fails <strong>mean ergodicity</strong> because one sensor’s time average does not converge to the ensemble mean. Even a very long record cannot replace sampling other sensors here.</p>
+<details><summary>Why does the offset survive averaging?</summary>
+<p>Write <math><msub><mi>X</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>B</mi><mrow><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub></math>. Sensor i keeps its random offset Bᵢ, independent of the reading errors εᵢₜ. The ensemble mean averages over both sources of variation. In the time average of N readings the same Bᵢ appears N times.</p>
+<p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mtext mathvariant="normal">time average</mtext><mo stretchy="false">)</mo><mo>=</mo><msup><mn>0.6</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.2</mn><mn>2</mn></msup><mi>/</mi><mi>N</mi></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mtext mathvariant="normal">snapshot average</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mn>0.6</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.2</mn><mn>2</mn></msup></mrow><mn>48</mn></mfrac></mrow></math>
+</p>
+<p>Both variances have units of °C². Mean ergodicity in the mean-square sense requires the expected squared gap between the time average and the constant ensemble mean to approach zero. Here it approaches 0.36 °C². Agreement of means alone would still leave other features of the process to check.</p></details>
+<p>In a living animal, a changing temperature may be the signal we want. How can we tell whether those changes repeat?</p></section></div>
 <div class="lesson-text"><section id="study"><h2>Why keep the timestamps?</h2>
 <p>Shuffle temperature readings and the histogram stays exactly the same. The distinction between a warm night and a warm afternoon disappears. Time gives the observations an order and a distance. We need both to measure a rhythm.</p>
 <p>In <a href="#sources">Griffis et al. (2022)</a>, implanted telemetry devices recorded core body temperature, activity and heart rate in mice. The study followed five-day records summarized in 20-second averages under a 12-hour light, 12-hour dark schedule. The investigators interpolated gaps linearly and subtracted the mean before Fourier analysis. Filling gaps makes an evenly spaced transform possible, but long gaps can suppress rapid variation.</p>
 <p>A <strong>circadian</strong> rhythm lasts about a day. An <strong>ultradian</strong> rhythm repeats in less than a day. In young wild-type mice, the authors found a prominent eight-hour component expressed mainly at night. The day–night distinction weakened with age and in the Huntington’s disease model. The young wild-type spectra also showed peaks around 12, 6–6.4 and 4.8 hours. How many of those peaks need a separate biological clock?</p></section>
+<section id="autocorrelation"><h2>How long until the pattern returns?</h2>
+<p>Take a temperature reading at noon and another at midnight. If temperature follows a smooth daily cycle, how will those readings compare? What if you wait until noon tomorrow?</p>
+<p>The time separating two readings is their <strong>lag</strong>. Slide a copy of the record to the left by k hours. Each value now sits beside its future partner. When both are above their mean or both below it, their product after centering is positive. Opposite signs give a negative product.</p>
+<details class="reasoning"><summary>Could the clock itself hide a rhythm?</summary>
+<p>Imagine recording a perfect daily oscillation once a day at noon. Every value is the same. After centering, no variation remains from which to estimate a period. Before interpreting a flat spectrum, ask which phases of a cycle the instrument actually sampled.</p></details>
+</section></div>
+<p class="source">Data · Constructed temperature deviations, 120 hourly readings over five days. The daily cosine has amplitude 0.65 °C. The mixture adds an eight-hour cosine of amplitude 0.32 °C. Both start at their peaks. The two noise models use the same simulated normal draws and have population SD 0.35 °C.</p>
+<div class="lab" id="lagLab">
+  <div class="bar"><button id="stepLag">Step</button><button id="playLag">Play</button>
+    <label>Speed <input id="lagSpeed" type="range" min="1" max="8" value="2"><output id="lagSpeedOut">2</output> lags/s</label>
+    <button id="freshLag" disabled>New noise</button><button id="resetLag">Reset</button><button class="expand"></button>
+  </div>
+  <div class="bar">
+    <label>Signal <select id="lagModel"><option value="daily">Daily cycle</option><option value="mix">Daily + 8 hours</option><option value="white">White noise</option><option value="memory">Correlated noise</option></select></label>
+    <label>Lag <input id="lagHours" type="range" min="0" max="48" value="12"><output id="lagHoursOut">12</output> h</label>
+    <label>First hour <input id="pairTime" type="range" min="0" max="107" value="0"><output id="pairTimeOut">0</output></label>
+  </div>
+  <figure class="wide"><svg viewBox="0 0 800 194" role="img"></svg>
+    <figcaption>Teal is the centered record. Orange shows the reading k hours later. Choose a first hour to follow one pair. The shaded end has no partner.</figcaption></figure>
+  <div class="pairCharts">
+    <figure><h3>Pairs at this lag</h3><svg viewBox="0 0 520 275" role="img"></svg><figcaption>Each dot pairs the earlier reading on x with the later one on y. Repeated pairs can lie on top of each other. The ring follows the selected pair.</figcaption></figure>
+    <figure><h3>Autocorrelation by lag</h3><svg viewBox="0 0 520 275" role="img"></svg><figcaption>Each stem summarizes all the pairs at one lag. Choose a stem to inspect it. Look for a return to positive values after a negative stretch.</figcaption></figure>
+  </div>
+  <div class="readout" id="pairWork"></div><div class="results" id="lagResults"></div>
+</div>
+<div class="lesson-text">
+<section><h2>Why does a perfect repeat fall short of one?</h2>
+<p>Choose <strong>Daily cycle</strong>. At 12 hours the dots fall on a descending line. At 24 hours every pair matches exactly. Yet the sample autocorrelation is only 0.80. Where did the other fifth go?</p>
+<p>Subtract the mean of all N readings once to form <math><msub><mi>z</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover></math>. At lag k, add the products of the N − k overlapping pairs. Divide by the sum of squares of the entire centered record.</p>
+<p class="formula"><math display="block" aria-label="Sample autocorrelation at lag k">
+  <msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mfrac>
+    <mrow><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>z</mi><mi>t</mi></msub><msub><mi>z</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub></mrow>
+    <mrow><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msubsup><mi>z</mi><mi>t</mi><mn>2</mn></msubsup></mrow>
+  </mfrac></math></p>
+<p>At zero lag the two sums agree for any nonconstant record. We never wrap the end back to the beginning. At 24 hours only four complete days overlap, while the bottom sum still covers five. Pearson correlation computed on just those pairs would be 1. This normalization gives 4/5.</p>
+<p>Now try <strong>White noise</strong>. Independent readings have zero population correlation at positive lags, but individual records show chance peaks. Draw new noise. Which peaks persist? Switch to <strong>Correlated noise</strong> and watch the first few lags. A reading can resemble its neighbors even without a clock.</p>
+<details><summary>How does the noise remember?</summary>
+<p>White noise here uses independent standard normal draws Zₜ scaled by 0.35 °C. The correlated process starts with that same first reading. Each later reading is <math><msub><mi>X</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mn>0.8</mn><msub><mi>X</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>0.21</mn><msub><mi>Z</mi><mrow><mi>t</mi></mrow></msub></math> in °C. The innovation SD is <math><mn>0.35</mn><msqrt><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>0.8</mn><mrow><mn>2</mn></mrow></msup><mo>)</mo></msqrt></math>, keeping the variance constant. Each step multiplies the covariance with a past reading by 0.8, giving population correlation 0.8ᵏ. The sample estimate fluctuates around a pattern of decay.</p></details>
+<p>Finally choose <strong>Daily + 8 hours</strong>. After eight hours the faster wave repeats, but the daily wave is out of step. The combined autocorrelation can even be negative there. How could we check for one frequency without asking the whole signal to repeat?</p></section>
 <section id="explore"><h2>Listen for one frequency at a time</h2>
 <p>Imagine laying a transparent cosine wave over a recording. Multiply their heights at each time and add the products. If crests and troughs line up, both contribute positively. An unrelated frequency tends to cancel. A matching rhythm shifted by a quarter cycle can also cancel, so do the same thing with a sine wave.</p>
 <p>Data · The next two experiments use the same constructed starting mixture. One day contains 64 samples. The first experiment repeats the same day exactly and uses only that day to compute the matches.</p></section></div>
-<div class="lab" id="project"><div class="bar"><label>Test frequency <output id="testOut">3</output><input type="range" id="test" min="1" max="6" step="1" value="3"> cycles/day</label>
-<label>Turn reference <output id="angleOut">0</output><input type="range" id="angle" min="0" max="360" step="15" value="0">°</label><button class="expand"></button></div>
+<div class="lab" id="project"><div class="bar"><label for="test">Test frequency <output id="testOut">3</output><input type="range" id="test" min="1" max="6" step="1" value="3"> cycles/day</label>
+<label for="angle">Turn reference <output id="angleOut">0</output><input type="range" id="angle" min="0" max="360" step="15" value="0">°</label><button class="expand"></button></div>
 <div class="pairCharts"><figure><svg id="reference" viewBox="0 0 520 275" role="img" aria-label="A temperature trace overlaid with a test cosine"></svg><figcaption>Teal is the temperature deviation in °C. Orange is a unit cosine on the same numerical scale.</figcaption></figure>
 <figure><svg id="products" viewBox="0 0 520 275" role="img" aria-label="Products of each temperature reading with the reference"></svg><figcaption>Each stem represents one multiplication. Teal adds to the sum and orange subtracts. Opposite signs can cancel.</figcaption></figure></div>
 <div class="readout" id="matchNote"></div><div class="results" id="matchStats"></div></div>
 <div class="lesson-text"><section><h2>Rebuild the record from its parts</h2>
 <p>Choose the 3 cycles/day peak. Rotate its phase through 90°. Watch the cosine and sine contributions trade places. Then remove the selected pair and see what changes in the time plot.</p>
 <p>Data · Constructed deviations in °C, sampled 64 times a day for eight days. The starting amplitudes are 0.65, 0.32 and 0.14 °C at 1, 3 and 5 cycles/day. These are teaching signals, separate from the animal recordings.</p></section></div>
-<div class="lab" id="explore"><div class="bar"><label>Reconstruct <select id="filter"><option value="solo">Selected frequency</option><option value="remove">Everything except selection</option><option value="all">All frequencies</option></select></label>
-<label>Inspect <output id="binOut">24</output><input type="range" id="bin" min="1" max="64" step="1" value="24"></label><label><input type="checkbox" id="square" > Daily square wave only</label><button class="expand"></button></div>
-<div class="bar"><label>24 h amplitude (°C) <output id="dailyOut">0.65</output><input type="range" id="daily" min="0" max="1" step="0.05" value="0.65"></label><label>8 h amplitude (°C) <output id="fastOut">0.32</output><input type="range" id="fast" min="0" max="0.6" step="0.02" value="0.32"></label><label>8 h phase (°) <output id="phaseOut">0</output><input type="range" id="phase" min="0" max="360" step="15" value="0"></label></div>
+<div class="lab" id="experimentPanel"><div class="bar"><label>Reconstruct <select id="filter"><option value="solo">Selected frequency</option><option value="remove">Everything except selection</option><option value="all">All frequencies</option></select></label>
+<label for="bin">Inspect <output id="binOut">24</output><input type="range" id="bin" min="1" max="64" step="1" value="24"></label><label><input type="checkbox" id="square" > Daily square wave only</label><button class="expand"></button></div>
+<div class="bar"><label for="daily">24 h amplitude (°C) <output id="dailyOut">0.65</output><input type="range" id="daily" min="0" max="1" step="0.05" value="0.65"></label><label for="fast">8 h amplitude (°C) <output id="fastOut">0.32</output><input type="range" id="fast" min="0" max="0.6" step="0.02" value="0.32"></label><label for="phase">8 h phase (°) <output id="phaseOut">0</output><input type="range" id="phase" min="0" max="360" step="15" value="0"></label></div>
 <div class="pairCharts"><figure><svg id="mixed" viewBox="0 0 520 275" role="img" aria-label="Teal is the first 48 hours of the mixture. Orange is the inverse transform of the retained coefficients."></svg><figcaption>Teal is the first 48 hours of the mixture. Orange is the inverse transform of the retained coefficients.</figcaption></figure><figure><svg id="components" viewBox="0 0 520 275" role="img" aria-label="Select a stem or use the slider. Orange marks the inspected frequency. The spectrum uses all eight days and shows the first eight cycles/day."></svg><figcaption>Select a stem or use the slider. Orange marks the inspected frequency. The spectrum uses all eight days and shows the first eight cycles/day.</figcaption></figure></div>
 <div id="fitNote" class="readout"></div><div id="fitStats" class="results"></div></div>
 <div class="lesson-text"><section id="math"><h2>What does the FFT actually return?</h2>
-<p>For N equally spaced samples xₙ, frequency bin k fits k complete cycles into the record. At sampling rate fₛ the frequency is kfₛ/N. Here N = 512, so adjacent bins are 0.125 cycles/day apart. Bin 24 means 24 cycles in eight days, or three per day. Its period is 24/3 = 8 hours.</p>
-<p class="formula">Xₖ = Σₙ xₙ exp(−i 2πkn/N) <br>xₙ = (1/N) Σₖ Xₖ exp(i 2πkn/N)</p>
+<p>For N equally spaced samples xₙ, frequency bin k fits k complete cycles into the record. At sampling rate fₛ the frequency is kfₛ/N. Here <math><mi>N</mi><mo>=</mo><mn>512</mn></math>, so adjacent bins are 0.125 cycles/day apart. Bin 24 means 24 cycles in eight days, or three per day. Its period is <math><mn>24</mn><mo>/</mo><mn>3</mn><mo>=</mo><mn>8</mn></math> hours.</p>
+<p class="formula">
+  <math display="block"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><msub><mi>x</mi><mi>n</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mi>−</mi><mi>i</mi><mspace width="0.167em"></mspace><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi><mi>/</mi><mi>N</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>X</mi><mi>k</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mi>i</mi><mspace width="0.167em"></mspace><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi><mi>/</mi><mi>N</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
 <p>The first sum is the discrete Fourier transform (DFT). Both sums run from 0 through N − 1. Euler’s identity packs two comparisons into one complex number. The real part measures alignment with cosine. The negative imaginary part measures alignment with sine.</p>
 <p>The <strong>fast Fourier transform</strong> (FFT) computes that sum efficiently. For these power-of-two lengths it combines shorter transforms in stages, reusing the same calculations. The <strong>inverse FFT</strong> (IFFT) uses the opposite sign and divides by N. Keep all complex coefficients and the samples come back to numerical precision. Amplitudes alone lose the timing.</p>
 <p>For a real signal, bins k and N − k are complex conjugates. Keep both when reconstructing a real oscillation. For a positive interior bin, the coefficients of a cosine plus a sine are</p>
-<p class="formula">a = 2 Re(Xₖ)/N &nbsp; · &nbsp; b = −2 Im(Xₖ)/N<br>A = √(a² + b²) = 2|Xₖ|/N</p>
-<p>That factor of two collects both sides. The mean at k = 0 and the Nyquist bin at k = N/2 each occur only once. The Nyquist frequency here is 32 cycles/day. Faster rhythms can masquerade as slower ones after sampling, a problem called <strong>aliasing</strong>.</p></section>
+<p class="formula">
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><mi>N</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mfrac><mrow><mn>2</mn><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">(</mo><msub><mi>X</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><mi>N</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>A</mi><mo>=</mo><msqrt><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mfrac><mrow><mn>2</mn><mo stretchy="false">|</mo><msub><mi>X</mi><mi>k</mi></msub><mo stretchy="false">|</mo></mrow><mi>N</mi></mfrac></mrow></math>
+</p>
+<p>That factor of two collects both sides. The mean at <math><mi>k</mi><mo>=</mo><mn>0</mn></math> and the Nyquist bin at <math><mi>k</mi><mo>=</mo><mi>N</mi><mo>/</mo><mn>2</mn></math> each occur only once. The Nyquist frequency here is 32 cycles/day. Faster rhythms can masquerade as slower ones after sampling, a problem called <strong>aliasing</strong>.</p></section>
+<section id="density"><h2>Can we recover the spectrum from the lags?</h2>
+<p>Return to the <a href="#autocorrelation">five-day record</a>. Choose the daily cycle. At a lag of 12 hours the signal tends to have opposite signs. A daily cosine also turns negative there. Multiply those two negatives and the half-day lag contributes <em>positive</em> evidence for a daily cycle.</p>
+<p>The autocorrelation plot divided each sum of products by the full sum of squares. To recover the scale in °C², divide the original sum of products by N instead. This gives the sample <strong>autocovariance</strong> at each lag. Weight those values by a cosine at the frequency you want to inspect.</p></section></div>
+<p class="source">Data · Same 120 hourly values and noise draws as the lag experiment. Both controls for signal type stay linked. Here all 119 positive lags contribute, including those beyond 48 hours.</p>
+<div class="lab" id="lagPower">
+  <div class="bar"><h3>Two routes to power density</h3><button id="powerNoise">New noise</button><button class="expand"></button></div>
+  <div class="bar"><label>Signal <select id="powerModel"></select></label>
+    <label>Frequency <input id="powerBin" type="range" min="0" max="60" value="5"><output id="powerFrequency"></output></label></div>
+  <div class="pairCharts">
+    <figure><h3>Sum across lags</h3><svg viewBox="0 0 520 275" role="img"></svg><figcaption>Teal terms add and orange terms subtract. Change frequency and watch the signs change. Each stem includes its share of the one-sided scaling.</figcaption></figure>
+    <figure><h3>Transform the readings</h3><svg viewBox="0 0 520 275" role="img"></svg><figcaption>The periodogram shows the squared DFT with power scaling. Select a bin to compare its height with the sum on the left.</figcaption></figure>
+  </div>
+  <div class="results" id="densityStats"></div><div class="readout" id="densityNote"></div>
+</div>
+<div class="lesson-text">
+<p>Try 1 cycle/day and then 1.2. At the adjacent frequency, large individual contributions can cancel. Choose the mixture and inspect 3 cycles/day. Can you find the eight-hour component even though the autocorrelation at eight hours was negative?</p>
+<details><summary>Why do the two calculations agree?</summary>
+<p>Expanding the squared magnitude of the DFT pairs every centered reading with every other reading. Group these products by separation h. Opposite lags have equal sums, so the sine parts cancel. For the two-sided periodogram at frequency f in cycles/day, with sampling rate <math><msub><mi>f</mi><mrow><mi>s</mi></mrow></msub><mo>=</mo><mn>24</mn></math> readings/day,</p>
+<p class="formula">
+  <math display="block"><mrow><mfrac><mrow><mo stretchy="false">|</mo><mi>Z</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">|</mo><mn>2</mn></msup></mrow><mrow><mi>N</mi><msub><mi>f</mi><mi>s</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><mn>2</mn><munder><mo>∑</mo><mi>h</mi></munder><msub><mi>c</mi><mi>h</mi></msub><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>h</mi><mi>/</mi><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>f</mi><mi>s</mi></msub></mfrac></mrow></math>
+</p>
+<p>Here cₕ is the sample autocovariance and the sum covers <math><mi>h</mi><mo>=</mo><mn>1</mn></math> through N − 1. To display one side, double both sides of this equality except at zero and Nyquist. The lag factor of two inside the brackets already accounts for opposite lags.</p>
+</details>
+<p>For a weakly stationary process with absolutely summable autocovariances, the Fourier series of the population autocovariance gives the power spectral density of the fluctuations. This is the <strong>Wiener–Khinchin relation</strong>. Our two calculations agree exactly for a finite record up to rounding. That agreement does not guarantee a smooth or precise estimate of a population spectrum. Try new white noise several times.</p>
+<p>Power tells us which frequencies are present. It leaves a different question open. Could one repeating shape account for several peaks?</p>
 <section id="what-if"><h2>What if there is only one clock?</h2>
-<p>Switch on the daily square wave above. The two levels alternate every 12 hours. There is no additional clock in that rule, yet a peak appears at 3 cycles/day. A sharp daily shape needs odd multiples of the fundamental to reproduce its corners. These are <strong>harmonics</strong>. A peak alone cannot establish an independent biological oscillator.</p>
+<p>The investigators found that a square wave fit the daily temperature pattern better than a sine wave. That result poses a problem for interpreting the faster peaks. Switch on the daily square wave above. The two levels alternate every 12 hours. There is no additional clock in that rule, yet a peak appears at 3 cycles/day. A sharp daily shape needs odd multiples of the fundamental to reproduce its corners. These are <strong>harmonics</strong>. A peak alone cannot establish an independent biological oscillator.</p>
 <p>Now consider a different explanation. An eight-hour oscillation may grow stronger at night. Multiplying a 3 cycles/day carrier by a smoothly varying daily envelope creates additional frequencies at 3 − 1 and 3 + 1 cycles/day. These <strong>sidebands</strong> have periods of 12 and 6 hours. The paper explored a day–night gate. The smoother model below makes the three components easy to isolate.</p>
 <h2>When is the eight-hour rhythm strongest?</h2>
 <p>The <strong>Hilbert transform</strong> supplies a quadrature partner, a quarter-cycle shift for a positive-frequency sinusoid. Together the original signal s and its partner form the complex <strong>analytic signal</strong>.</p>
-<p class="formula">z(t) = s(t) + i H{s}(t) &nbsp; · &nbsp; envelope = |z(t)|</p>
+<p class="formula">
+  <math display="block"><mrow><mi>z</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>i</mi><mi>H</mi><mo stretchy="false">{</mo><mi>s</mi><mo stretchy="false">}</mo><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">envelope</mtext><mo>=</mo><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>
+</p>
 <p>Use the FFT to select a band. Within it double positive frequencies, discard negative frequencies and leave any retained DC and Nyquist coefficients unchanged. Apply the complex IFFT. The real part recovers the selected waveform. The imaginary part is its Hilbert transform. Taking the magnitude measures the radius of that rotating pair.</p>
-<p>Data · A simulated daily cosine of amplitude 0.65 °C plus A(t) cos(2π·3t), with t in days. The envelope A(t) = 0.35[1 + d cos(2π(t − t₀))] °C peaks at hour 6 plus the selected shift. Shading marks the first 12 hours of each day as darkness.</p></section></div>
+<p>Data · A simulated daily cosine of amplitude 0.65 °C plus A(t) cos(2π·3t), with t in days. The envelope <math><mi>A</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0.35</mn><mo>[</mo><mn>1</mn><mo>+</mo><mi>d</mi><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mrow><mn>0</mn></mrow></msub><mo>)</mo><mo>)</mo><mo>]</mo></math> °C peaks at hour 6 plus the selected shift. Shading marks the first 12 hours of each day as darkness.</p></section></div>
 <div class="lab" id="analytic"><div class="bar"><label>Retain <select id="pass"><option value="band">Carrier and sidebands · 2–4/day</option><option value="narrow">Carrier only · 3/day</option><option value="full">Full mixture</option></select></label>
-<label>Modulation d <output id="depthOut">0.9</output><input type="range" id="depth" min="0" max="1" step="0.05" value="0.9"></label><label>Shift (h) <output id="offsetOut">0</output><input type="range" id="offset" min="-12" max="12" step="1" value="0"></label><button class="expand"></button></div>
+<label for="depth">Modulation d <output id="depthOut">0.9</output><input type="range" id="depth" min="0" max="1" step="0.05" value="0.9"></label><label for="offset">Shift (h) <output id="offsetOut">0</output><input type="range" id="offset" min="-12" max="12" step="1" value="0"></label><button class="expand"></button></div>
 <div class="pairCharts"><figure><svg id="phases" viewBox="0 0 520 275" role="img" aria-label="Teal is the real part and orange is its Hilbert partner. Compare their zero crossings."></svg><figcaption>Teal is the real part and orange is its Hilbert partner. Compare their zero crossings.</figcaption></figure><figure><svg id="amplitude" viewBox="0 0 520 275" role="img" aria-label="The teal magnitude follows the gray oscillation. Dashed orange shows the planted envelope. Compare the dark and light halves."></svg><figcaption>The teal magnitude follows the gray oscillation. Dashed orange shows the planted envelope. Compare the dark and light halves.</figcaption></figure></div>
 <div class="readout" id="analyticNote"></div><div class="results" id="analyticStats"></div></div>
 <div class="lesson-text"><section id="evaluate"><h2>How good is our interpretation?</h2>
 <p>Keep the carrier alone. The daily modulation vanishes because the sidebands carried that information. Now keep the full mixture. The analytic magnitude includes interaction between rhythms. Interpreting it as the amplitude of one oscillator requires a defensible band and separation between the carrier and modulation. The FFT also treats the record as periodic, so mismatched ends can distort the envelope.</p>
 <p>We made the example fit an exact number of cycles. An animal’s rhythm need not line up with the clock that stops the recording. <a href="welch.html">Where does the power go between frequency bins? →</a></p></section>
 <section id="sources"><h2>Data and references</h2>
-<p>Griffis, Mistry, Islam, Cutler, Colwell and Garfinkel (2022), <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/34983274/">Circadian and ultradian rhythms in normal mice and in a mouse model of Huntington’s disease</a>, <em>Chronobiology International</em>. See Methods and Figures 1, 3 and 5 for the recordings, observed peaks and competing waveform explanations. Both labs use original synthetic signals. The Hilbert analysis is an extension of the biological question.</p>
+<p>Cooper and McGillem (1999), chapters 6–7, correlation functions and spectral density. See also Peter Bartlett, <a target="_blank" rel="noopener noreferrer" href="https://www.stat.berkeley.edu/~bartlett/courses/153-fall2005/lectures/19.pdf">Spectral density</a>, University of California, Berkeley (2005). For the centered, normalized sample estimate see NIST/SEMATECH, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm" target="_blank" rel="noopener noreferrer">e-Handbook of Statistical Methods, §1.3.5.12, Autocorrelation</a>.</p>
+<p>George R. Cooper and Clare D. McGillem (1999), <a href="https://ci.nii.ac.jp/ncid/BA38160648" target="_blank" rel="noopener noreferrer">Probabilistic Methods of Signal and System Analysis</a>, 3rd ed., §§5-3–5-6. See also Hossein Pishro-Nik, <a href="https://www.probabilitycourse.com/chapter10/10_1_2_mean_and_correlation_functions.php" target="_blank" rel="noopener noreferrer">Mean and Correlation Functions</a>. The sensor experiment uses constructed parameters.</p>
+<p>Griffis, Mistry, Islam, Cutler, Colwell and Garfinkel (2022), <a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/34983274/">Circadian and ultradian rhythms in normal mice and in a mouse model of Huntington’s disease</a>, <em>Chronobiology International</em>. See Methods and Figures 1, 3 and 5 for the recordings, observed peaks and competing waveform explanations. The interactive signals are constructed or simulated. The Hilbert analysis is an extension of the biological question.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://numpy.org/doc/stable/reference/routines.fft.html">NumPy · DFT conventions</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.hilbert.html">SciPy · Analytic signal and Hilbert transform</a>.</p>
 </section><a data-back href="./#time-series">← Back to the chapter</a></div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
 <script type="module" src="src/js/fourier.js"></script>
+<script type="module" src="src/js/process-lab.js"></script>
+<script type="module" src="src/js/lag-lab.js"></script>
 </body></html>

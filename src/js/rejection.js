@@ -17,15 +17,23 @@ export function hatch(id,regions,top,bottom) {
   return ink;
 }
 
-export function alphaControl(anchor,refresh,id='') {
+export function alphaControl(anchor,refresh,id='',initial=5) {
   const label=document.createElement('label');
   label.className='alphaControl';
   label.innerHTML='Significance α <output>0.05</output><input type="range" min="1" max="20" step="1" value="5">';
   const input=label.querySelector('input');
-  if(id) input.id=id;
+  if(id) label.htmlFor=input.id=id;
+  else input.setAttribute('aria-label','Significance α');
+  function display(){
+    const value=(input.value/100).toFixed(2);
+    label.querySelector('output').value=value;
+    input.setAttribute('aria-valuetext',value);
+  }
+  input.value=initial;
+  display();
   anchor.before(label);
   input.oninput=()=>{
-    label.querySelector('output').value=(input.value/100).toFixed(2);
+    display();
     refresh();
   };
   return input;

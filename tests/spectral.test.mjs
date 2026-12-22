@@ -73,3 +73,40 @@ test('clean and noisy null floors use the same one-sided scale as the mixture',(
   assert.ok(demo.every(t=>t.cutoff>0));
   assert.deepEqual(demo.flatMap((t,i)=>t.pass?[(i+1)/days]:[]),[1,3,5]);
 });
+
+import {lagSpectrum,lagSignal} from '../src/js/autocorrelation.js';
+
+test('The nonwrapping lag sum matches every DFT bin and preserves mean square',()=>{
+  const z=background(1,0,sequence(42)).slice(0,120);
+  for(const data of [Array(120).fill(2),z.slice(0,119),...['daily','mix','white','memory'].map(m=>lagSignal(m,z))]){
+    const {bins,meanSquare,df}=lagSpectrum(data,24);
+    bins.forEach(b=>close(b.fromLags,b.direct));
+    close(df*bins.reduce((s,b)=>s+b.direct,0),meanSquare);
+  }
+  const {bins,df}=lagSpectrum(lagSignal('mix',z),24);
+  close(bins[5].direct*df,.65**2/2);
+  close(bins[15].direct*df,.32**2/2);
+});
+
+test('Welch cumulative power agrees across all window and overlap settings',()=>{
+  const noise=background(.45,.5,sequence(12));
+  const data=signal({frequency:3.125}).map((v,i)=>v+noise[i]);
+  for(const length of [128,256,512]) for(const hann of [false,true]) for(const overlap of [false,true]){
+    let total=0;
+    welch(data,length,hann,overlap).forEach((frame,i)=>{
+      total+=frame.weightedPower;
+      close(total/(i+1),frame.average.reduce((s,v)=>s+v,0)*fs/length);
+    });
+  }
+});
+
+test('The seeded five-cycle peak passes the local test only',()=>{
+  const random=sequence(2),raw=background(.45,.6,random);
+  const observed=amplitudes(signal().map((v,i)=>v+raw[i])).slice(1,65);
+  const rows=Array.from({length:999},()=>amplitudes(resample(raw,8,random).values).slice(1,65));
+  const local=summarize(rows,observed,.01,false),global=summarize(rows,observed,.01,true);
+  close(local[39].p,.005);
+  close(global[39].p,.146);
+  assert.ok(local[39].pass&&!global[39].pass);
+  assert.ok(global.every((t,i)=>t.p>=local[i].p&&t.cutoff>=local[i].cutoff));
+});

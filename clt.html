@@ -84,40 +84,57 @@
     <section id="math">
       <h2>The mathematics</h2>
       <p>Let X₁, …, Xₙ be independent measurements from the same population with mean μ and finite, positive variance σ². The batch average is</p>
-      <p class="formula">X̄ = (X₁ + ⋯ + Xₙ) / n.</p>
+      <p class="formula">
+  <math display="block"><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><mi>n</mi></mfrac></mrow></math>
+</p>
       <p>Each term contributes μ to the expected sum. Dividing by n brings the expectation back to μ. Independence lets us add the variances. Dividing the sum by n divides its variance by n².</p>
-      <p class="formula">E(X̄) = μ<br>Var(X̄) = nσ² / n² = σ² / n</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>E</mi><mo stretchy="false">(</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mi>μ</mi></mrow></math>
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>n</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow><msup><mi>n</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac></mrow></math>
+</p>
       <p>The standard deviation of the batch averages is called the <strong>standard error</strong>. Taking the square root gives</p>
-      <p class="formula">SE(X̄) = σ / √n.</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow></math>
+</p>
       <p>These results hold even for small samples. Doubling the batch size from 30 to 60 reduces the standard error to about 71% of its previous value. To halve it, you need four times as many measurements per batch. Collecting more batches at the same n makes the histogram smoother without changing the underlying standard error.</p>
       <h3>Whose spread are we measuring?</h3>
       <p>The population standard deviation σ describes differences between parts. The standard error describes differences between estimates from repeated batches. Both use seconds when we work with times and their means. They answer different questions.</p>
-      <p>Try Uniform and Mean with n = 3. For a uniform deviation between 0 and 1 second, σ = 1/√12 seconds. The batch mean has standard error 1/6 second. Increase n to 12. Before you run another batch, predict which of those two numbers will change.</p>
+      <p>Try Uniform and Mean with <math><mi>n</mi><mo>=</mo><mn>3</mn></math>. For a uniform deviation between 0 and 1 second, <math><mi>σ</mi><mo>=</mo><mn>1</mn><mo>/</mo><msqrt><mn>12</mn></msqrt></math> seconds. The batch mean has standard error 1/6 second. Increase n to 12. Before you run another batch, predict which of those two numbers will change.</p>
       <div class="check"><small>Spread on the raw scale</small><p id="spread"></p><a href="#lab">Compare batch sizes ↑</a></div>
-      <p>Run 100 repeatedly. The observed standard deviation across batches estimates the standard error directly. When we only have one batch, we can instead use its sample standard deviation s to estimate the standard error of the mean as s / √n.</p>
+      <p>Run 100 repeatedly. The observed standard deviation across batches estimates the standard error directly. When we only have one batch, we can instead use its sample standard deviation s to estimate the standard error of the mean as <math><mi>s</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>.</p>
       <h3>Where the bell curve enters</h3>
       <p>Express each average as a distance from μ in standard errors. The central limit theorem says that as n grows, the distribution of that standardized average approaches a standard normal distribution.</p>
-      <p class="formula">Z = (X̄ − μ) / (σ / √n) &nbsp; → &nbsp; N(0, 1)</p>
-      <p>The arrow describes convergence in distribution. The individual measurements can remain skewed. Choose Standardized (Z) and turn on the normal reference. Compare n = 5 with n = 100. What happens to the right tail?</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mo>→</mo><mi>N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p>The arrow describes convergence in distribution. The individual measurements can remain skewed. Choose Standardized (Z) and turn on the normal reference. Compare <math><mi>n</mi><mo>=</mo><mn>5</mn></math> with <math><mi>n</mi><mo>=</mo><mn>100</mn></math>. What happens to the right tail?</p>
       <p>The law of large numbers explains why the unscaled averages concentrate near μ. The central limit theorem describes the <em>shape</em> that emerges when we magnify those shrinking differences by measuring them in standard errors. Standardizing a small sample mean can change its units and center while leaving its skewness intact.</p>
       <details>
         <summary>How the experiment calculates its references</summary>
         <p>The skewed populations join two half-normal curves of different widths at zero. The normal and skewed populations extend beyond the plot. The uniform population spans 0 to 1.</p>
-        <p>For a statistic T, the standardized display uses (T − E[T]) / SD(T). For the mean, the center and standard error are exact. For quartiles, medians and ranges, a separate run of 5,000 samples estimates both. Switching scales keeps the same batches.</p>
+        <p>For a statistic T, the standardized display uses <math><mrow><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>E</mi><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi>/</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">D</mi></mrow><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></math>. For the mean, the center and standard error are exact. For quartiles, medians and ranges, a separate run of 5,000 samples estimates both. Switching scales keeps the same batches.</p>
         <p>Studentized (t) replaces σ with the sample standard deviation s in the formula for Z. Under independent normal sampling the resulting statistic has a Student’s t distribution with n − 1 degrees of freedom. For skewed populations the t curve is a reference.</p>
       </details>
-    </section>
+<details class="reasoning"><summary>Why does halving the standard error cost four times as much?</summary>
+<p>For independent readings with common variance σ², the sum of n readings has variance nσ². Dividing the sum by n divides its variance by n². The standard error of the mean is therefore <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. Quadruple n and watch the width on the original scale. Standardizing removes that visible change of scale.</p></details>
+</section>
     <section id="what-if">
       <h2>What if…?</h2>
       <h3>What if we don’t know σ?</h3>
       <p>Choose Normal, Mean and a batch size of 5. Turn on the reference curve. Compare Standardized (Z) with Studentized (t) on the same batches. The first divides by the true standard error. The second estimates it from each batch.</p>
-      <p class="formula">t = (X̄ − μ) / (s / √n)</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>s</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math>
+</p>
       <p>Occasionally five observations land very close together. A small s can turn a modest difference from μ into a large t value. This extra variability gives the <strong>Student’s t distribution</strong> heavier tails than a standard normal. For independent normal measurements it has n − 1 degrees of freedom. Once you know the mean and four deviations from it, their sum determines the fifth.</p>
       <p>Increase the batch size. As the estimate of σ becomes more stable, the t reference approaches the standard normal. Now switch to a skewed population. Does the same reference still fit as well?</p>
       <h3>What if the machine warms up?</h3>
-      <p>Neighboring cycle times may rise and fall together. Positive correlations add covariance terms to the variance of the sum. The formula σ / √n can then understate the spread of the averages. Repeating the independent simulation more often cannot repair that assumption.</p>
+      <p>Neighboring cycle times may rise and fall together. Positive correlations add covariance terms to the variance of the sum. The formula <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math> can then understate the spread of the averages. Repeating the independent simulation more often cannot repair that assumption.</p>
+      <h3>Which limit are we waiting for?</h3>
+      <p>Keep the batch size fixed and add more batches. The histogram settles toward the sampling distribution for that particular size. This is <strong>Monte Carlo convergence</strong>. A skewed sampling distribution can become clearer as you simulate more batches.</p>
+      <p>Now increase the number of readings in each batch. The law of large numbers concerns the average approaching μ. The CLT concerns the standardized average approaching a bell curve in distribution. A fourth question arises when software approximates an integral. Does refining the grid bring the computed area closer to the mathematical area? That is a question of <a href="integration.html">numerical convergence</a>.</p>
+      <p>What if the population has no mean? In the <a href="uncertainty.html#audit">Cauchy experiment</a> even averaging a hundred independent readings leaves the same heavy tails as a single reading.</p>
       <h3>What if we care about the range?</h3>
-      <p>Select Uniform, Range and Standardized (Z). Use n = 100 and run several batches. The range depends only on the extremes. It cannot exceed 1, and a single unusually short range creates a long left tail. Standardizing changes the center and scale but preserves that asymmetry. The theorem for averages makes no promise about the range.</p>
+      <p>Select Uniform, Range and Standardized (Z). Use <math><mi>n</mi><mo>=</mo><mn>100</mn></math> and run several batches. The range depends only on the extremes. It cannot exceed 1, and a single unusually short range creates a long left tail. Standardizing changes the center and scale but preserves that asymmetry. The theorem for averages makes no promise about the range.</p>
     </section>
     <section id="evaluate">
       <h2>How good is our answer?</h2>
@@ -125,14 +142,15 @@
       <p>How often does your statistic fall within 1.96 standard errors of its center? This check uses the original statistic in every display mode and includes results beyond the visible axis.</p>
       <div class="check"><small>Your experiment</small><p id="comparison"></p><p id="tails"></p><a href="#lab">Return to the experiment ↑</a></div>
       <p>Try the right-skewed population and Mean. Collect 1,000 batches of size 5, record the percentage, then repeat with size 60. Use the same number of batches so the two estimates have comparable sampling noise.</p>
-      <p>For the mean with known σ, the same inequality can be read in reverse. Whenever the sample mean falls within 1.96 standard errors of μ, the interval x̄ ± 1.96σ / √n contains μ. The fraction of intervals that capture the fixed mean over repeated samples is called <strong>coverage</strong>.</p>
+      <p>For the mean with known σ, the same inequality can be read in reverse. Whenever the sample mean falls within 1.96 standard errors of μ, the interval <math><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>±</mo><mn>1.96</mn><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math> contains μ. The fraction of intervals that capture the fixed mean over repeated samples is called <strong>coverage</strong>.</p>
       <details>
         <summary>How close is close enough?</summary>
-        <p>If the true fraction is 0.95, the standard error of a fraction from 1,000 independent batches is √(0.95 × 0.05 / 1,000), about 0.007. Differences of a percentage point can arise by chance. A good match in this one interval can still hide unequal tails. Inspect the histogram before using a normal approximation to predict rare delays.</p>
+        <p>If the true fraction is 0.95, the standard error of a fraction from 1,000 independent batches is <math><msqrt><mo>(</mo><mn>0.95</mn><mo>×</mo><mn>0.05</mn><mo>/</mo><mn>1,000</mn><mo>)</mo></msqrt></math>, about 0.007. Differences of a percentage point can arise by chance. A good match in this one interval can still hide unequal tails. Inspect the histogram before using a normal approximation to predict rare delays.</p>
       </details>
       <p><strong>How much can we trust the answer?</strong> If the next decision depends on the slowest 1% of batches, what evidence would you ask for before using the bell curve?</p>
     </section>
     <section id="sources"><h2>References</h2>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §§4.2, 4.4–4.5. Joel A. Tropp, <a href="https://www.tropp.caltech.edu/notes/Tro24-Probability-Theory-LN.pdf" target="_blank" rel="noopener noreferrer">Probability Theory &amp; Computational Mathematics</a>, Fall 2024, chapters 15, 17–18.</p>
       <p>Penn State’s <a href="https://online.stat.psu.edu/stat500/Lesson04" target="_blank" rel="noopener noreferrer">Sampling Distributions</a> connects sample means, standard errors and the central limit theorem.</p>
     </section>
     <p>We just watched sample means vary across simulated batches. What happens when we draw 50 observations from a real payroll with a long upper tail?</p>

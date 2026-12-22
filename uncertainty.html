@@ -22,26 +22,30 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
   <h1>Uncertainty in a measurement</h1>
   <section class="predict"><h2>What would you expect?</h2>
-    <p>A timer reports a mean cycle time of 20.00 seconds. If every cycle took about five seconds more or less than average, which digits would you trust? What if the clock itself runs slow?</p>
+    <p>With the UCLA payroll we could check an estimate against the complete file. Now we have only one batch of measurements. A timer reports a mean cycle time of 20.00 seconds. If every cycle took about five seconds more or less than average, which digits would you trust? What if the clock itself runs slow?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Z and t</a><a href="#bootstrap">Bootstrap</a><a href="#jack">Jackknife</a><a href="#intervals">Intervals</a><a href="#what-if">What if…?</a><a href="#coverage">Coverage</a><a href="#evaluate">How good is our answer?</a></div>
+  <div class="lesson-links"><a href="#explore">Z and t</a><a href="#bootstrap">Bootstrap</a><a href="#smoothing">Smoothing</a><a href="#jack">Jackknife</a><a href="#intervals">Intervals</a><a href="#what-if">What if…?</a><a href="#coverage">Coverage</a><a href="#evaluate">Reading coverage</a><a href="#audit">Check the bootstrap</a></div>
   <div class="lesson-text">
     <section id="explore"><h2>Which quantity are we measuring?</h2>
       <p>Our <strong>measurand</strong> is the mean cycle time under specified operating conditions. Measurement uncertainty describes the dispersion of values reasonably attributable to that quantity given our information. The scatter of individual cycles and uncertainty about their mean answer different questions.</p>
-      <p>From the <a href="clt.html">central limit theorem</a>, for independent, identically distributed cycles with finite variance, the sample mean has an approximately normal sampling distribution for sufficiently large n. Its center is μ and its standard error is σ/√n. Four times as many independent cycles halve this standard error.</p>
+      <p>From the <a href="clt.html">central limit theorem</a>, for independent, identically distributed cycles with finite variance, the sample mean has an approximately normal sampling distribution for sufficiently large n. Its center is μ and its standard error is <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. Four times as many independent cycles halve this standard error.</p>
       <p>For normal cycles the following reference distributions are exact. With known σ the standardized mean follows a standard normal law. Estimating σ with the sample standard deviation S introduces a random denominator.</p>
-      <p class="formula">Z = (X̄ − μ)/(σ/√n) &nbsp; ∼ N(0, 1)</p>
-      <p class="formula">T = (X̄ − μ)/(S/√n) &nbsp; ∼ t<sub>n−1</sub></p>
-      <p>After estimating the mean, deviations sum to zero, leaving n − 1 degrees of freedom. A small S can make the ratio large. Student’s t has heavier tails. Find the cutoff c that leaves half the excluded probability in each tail. Solving |T| ≤ c for μ gives the interval x̄ ± c s/√n.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mo>∼</mo><mi>N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>S</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mo>∼</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math>
+</p>
+      <p>After estimating the mean, deviations sum to zero, leaving n − 1 degrees of freedom. A small S can make the ratio large. Student’s t has heavier tails. Find the cutoff c that leaves half the excluded probability in each tail. Solving <math><mo>|</mo><mi>T</mi><mo>|</mo><mo>≤</mo><mi>c</mi></math> for μ gives the interval <math><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>±</mo><mi>c</mi><mi>s</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>.</p>
     </section>
   </div>
-  <p class="source">Illustrative normal model · Mean estimate fixed at 20 s. Compare known σ = 5 s with an observed s.</p>
+  <p class="source">Illustrative normal model · Mean estimate fixed at 20 s. Compare known <math><mi>σ</mi><mo>=</mo><mn>5</mn></math> s with an observed s.</p>
   <div class="lab" id="pivots">
     <div class="bar"><h3>How far into the tails?</h3><button class="expand"></button></div>
-    <div class="split"><figure><svg viewBox="0 0 480 280" role="img" aria-label="Normal and Student t densities with paired critical values"></svg><figcaption>Teal shows Z and orange shows t. Dashed lines mark the central probability limits. Start with s = 5, then change s. Which interval can become shorter?</figcaption></figure>
+    <div class="split"><figure><svg viewBox="0 0 480 280" role="img" aria-label="Normal and Student t densities with paired critical values"></svg><figcaption>Teal shows Z and orange shows t. Dashed lines mark the central probability limits. Start with <math><mi>s</mi><mo>=</mo><mn>5</mn></math>, then change s. Which interval can become shorter?</figcaption></figure>
     <div class="panel">
-      <label>Sample size <output></output><input id="sizeT" type="range" min="4" max="100" value="5"></label>
-      <label>Observed s <output></output><input id="spreadT" type="range" min="1" max="10" step=".5" value="5"></label>
+      <label for="sizeT">Sample size <output></output><input id="sizeT" type="range" min="4" max="100" value="5"></label>
+      <label for="spreadT">Observed s <output></output><input id="spreadT" type="range" min="1" max="10" step=".5" value="5"></label>
       <label data-inference="level">Confidence (%)<select id="levelT"><option>90</option><option selected>95</option><option>99</option></select></label>
       <div class="result" aria-live="polite"></div>
     </div></div>
@@ -51,31 +55,56 @@
     <p>Repeated observations give a statistical (Type A) evaluation of uncertainty. Calibration certificates and instrument specifications can supply other (Type B) evaluations. A common timing offset survives every repetition. Correct known biases and consider uncertainty in those corrections separately. Here we quantify sampling variability alone.</p>
     <p>What is the standard error of a <em>median</em> when the process has two distinct speeds? The t formula was derived for a mean. Instead, recall the <a href="chance.html#mice">observed litter</a>. We can fit a distribution by putting mass 1/n at each record, including repeated values. This empirical distribution substitutes for the unknown population.</p>
     <p>Return to the <a href="seeing-data.html#displays">three machines</a>. Each constructed batch of 33 cycles has mean 20 s and sample standard deviation 5 s. Machine B has a gap near the center. Predict whether its median or mean will move more.</p>
-  </section></div>
+<details class="reasoning"><summary>Why might every resample agree and still miss the target?</summary>
+<p>Imagine a sensor that rounds every cycle to 20 seconds. Every resampled mean is 20 seconds, so its bootstrap standard error is zero. The original readings tell us little about variation below the sensor’s resolution. Taking more resamples cannot recover it.</p></details>
+</section></div>
   <p class="lead">Treat the 33 cycles as if they were independent observations from a stable process. Draw 33 times with replacement from one machine. Each original cycle has a 1/33 chance on every pick. Compare the original beeswarm with one bootstrap resample, then repeat. Each entry in the histogram summarizes one resample.</p>
   <p class="lead">For an asymmetric example, <strong>C · skewed</strong> replaces C’s shortest cycle with a 20-second cycle, leaving the long delay in place. The next three figures share your choices. Changing machines clears the resamples.</p>
   <p class="source">Data · Constructed machine cycles. Skewed C replaces the shortest time with 20 seconds.</p>
     <div id="boot" class="lab">
     <div class="bar"><h3>How much can the estimate move?</h3><button class="expand"></button></div>
     <div class="split">
-      <figure><svg viewBox="0 0 480 280" role="img" aria-label="How much can the estimate move?"></svg><figcaption>Each dot in the beeswarm is one cycle. Orange dots show the latest resample. The two strips share the original time scale. The histogram zooms to the bootstrap estimates. Switch statistics to reuse the same resamples.</figcaption></figure>
+      <figure><svg viewBox="0 0 480 280" role="img" aria-label="How much can the estimate move?"></svg><figcaption>Each dot in the beeswarm is one cycle. Orange dots show the latest resample. The two strips share the original time scale. The histogram zooms to the bootstrap estimates. Ordinary medians get one bar per observed value. Means and smoothed estimates use Sturges’ rule. Switch statistics or smoothing to reuse the same picks.</figcaption></figure>
       <div class="panel">
         <label>Machine<select id="machine" class="sourceMachine"><option>A</option><option selected>B</option><option>C</option><option>C · skewed</option></select></label>
         <label>Statistic<select id="stat" class="sourceStat"><option>Mean</option><option selected>Median</option></select></label>
+        <label>Bootstrap smoothing<select class="sourceNoise" id="dither"><option value="0">Ordinary</option><option value="2">2% of SD</option><option value="5">5% of SD</option><option value="10">10% of SD</option><option value="20">20% of SD</option></select></label>
+        <small class="noiseSize"></small>
         <button id="one">Resample once</button><button id="many">Add 1,000</button><button id="clear">Reset</button>
         <div aria-live="polite" class="result"></div>
       </div>
     </div>
   </div>
   <div class="lesson-text">
+    <section id="smoothing">
+      <h2>Why are there gaps between the medians?</h2>
+      <p>Choose <strong>C · skewed</strong>, <strong>Median</strong> and <strong>Ordinary</strong>. Add 1,000 resamples. Each median is the 17th of 33 ordered cycle times, so it must equal a time in the original batch. Even a million resamples cannot put a median halfway between two consecutive distinct times.</p>
+      <p>We center one bar on each distinct median that occurs. The height counts how often it occurs. For means and smoothed estimates, we group values into equal-width bins using <a href="seeing-data.html#bin-rules">Sturges’ rule</a>. Changing the bins only changes the picture. The interval calculations always use the individual estimates.</p>
+      <h3>What if the underlying times vary continuously?</h3>
+      <p>Suppose a timer rounds a continuously varying cycle time. A repeated reading could then stand for several nearby times. Try <strong>5% of SD</strong>. The orange points move slightly. Watch what happens to the median, the standard error and the interval endpoints as you increase the noise.</p>
+      <p>This is a <strong>smoothed bootstrap</strong>. We dither each sampled observation before computing the statistic. Pick an original cycle I uniformly with replacement and independently draw a fresh standard normal Z for each pick.</p>
+      <p class="formula">
+  <math display="block"><mrow><msup><mi>X</mi><mo>*</mo></msup><mo>=</mo><msub><mi>x</mi><mi>I</mi></msub><mo>+</mo><mi>h</mi><mi>Z</mi></mrow></math>
+  <math display="block"><mrow><mi>h</mi><mo>=</mo><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow></math>
+</p>
+      <p>Here <math><msub><mi>s</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi></mrow></msub></math> is the standard deviation of the empirical distribution, with divisor n. Choosing 5% sets <math><mi>c</mi><mo>=</mo><mn>0.05</mn></math>. An empirical SD of 4 seconds gives noise with SD 0.2 seconds. Ordinary resampling sets <math><mi>h</mi><mo>=</mo><mn>0</mn></math>. Both machine plots reuse the same picks and noise draws when you switch settings. The jackknife still omits one original record at a time.</p>
+      <p>Recall the <a href="seeing-data.html#geyser">kernel density estimate</a>. Imagine placing a bell of width h at each dot and drawing from that mixture. That is exactly the distribution we sample here. Unlike jitter in a strip chart, the added noise changes the estimates themselves.</p>
+      <details><summary>Does smoothing improve the interval?</summary>
+        <p>Independent, zero-mean noise preserves the expected value of a draw but adds h² to its variance. It can also move the median of a skewed distribution. The displayed bias estimate then includes the effect of smoothing. A smoother histogram alone provides no evidence of better coverage.</p>
+        <p>The percentages are illustrative sensitivity settings. These constructed machine times have no known rounding mechanism. A Gaussian kernel can blur a real gap or generate impossible values near a physical boundary. Keep ordinary resampling for genuinely discrete outcomes unless a model justifies changing them.</p>
+        <p>We use the unshrunk construction described by <a href="#smoothSources">Silverman and Young</a>. The interval panel applies its existing formulas to the resulting estimates. Ho and Lee study bandwidth and coverage for quantiles with more specialized procedures. Their theoretical guarantees do not carry over to these settings.</p>
+      </details>
+    </section>
     <section id="math">
       <h2>A Monte Carlo estimate of standard error</h2>
-      <p>Compute the same statistic T on each of B independent bootstrap samples of size n. Conditional on our data, the resulting values T* form a Monte Carlo approximation to the resampling distribution. The bootstrap uses the distribution of T* − T as a proxy for the sampling error T − θ.</p>
-      <p class="formula">SE* = √[Σ (T*ᵦ − T̄*)² / (B − 1)]</p>
-      <p>Here T̄* averages the B estimates. T̄* − T estimates bias. We want the spread of the estimates, so we do not divide SE* by √B. That smaller quantity measures Monte Carlo error in T̄*. Increasing B refines the computation. Increasing n changes the information in the experiment.</p>
+      <p>Compute the same statistic T on each of B independent bootstrap samples of size n. Conditional on our data, the resulting values T* form a Monte Carlo approximation to the resampling distribution. The bootstrap uses the distribution of <math><mrow><msup><mi>T</mi><mo>*</mo></msup><mo>−</mo><mi>T</mi></mrow></math> as a proxy for the sampling error <math><mrow><mi>T</mi><mo>−</mo><mi>θ</mi></mrow></math>.</p>
+      <p class="formula">
+  <math display="block"><mrow><msup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>*</mo></msup><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mi>b</mi></munder><mo stretchy="false">(</mo><msubsup><mi>T</mi><mi>b</mi><mo>*</mo></msubsup><mo>−</mo><msup><mover><mi>T</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mi>B</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math>
+</p>
+      <p>Here T̄* averages the B estimates. <math><mrow><msup><mover><mi>T</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>−</mo><mi>T</mi></mrow></math> estimates bias. We want the spread of the estimates, so we do not divide SE* by <math><msqrt><mi>B</mi></msqrt></math>. That smaller quantity measures Monte Carlo error in T̄*. Increasing B refines the computation. Increasing n changes the information in the experiment.</p>
       <h2>Read the distribution</h2>
       <p>The <a href="https://online.stat.psu.edu/stat500/Lesson11" target="_blank" rel="noopener noreferrer">bootstrap</a> substitutes the empirical distribution for an unknown population. After 1,000 repetitions the default settings mark the 2.5th and 97.5th percentiles of the estimates. This middle 95% gives an approximate percentile interval. More repetitions reduce simulation noise. They cannot supply observations missing from the original sample.</p>
-      <p>For B, count the observations below 20. There are 16. A resample needs only one extra observation on that side to move the 17th value into the faster cluster. What does that do to a median interval? For the mean, compare the spread with s/√33 ≈ 0.87 seconds.</p>
+      <p>For B, count the observations below 20. There are 16. A resample needs only one extra observation on that side to move the 17th value into the faster cluster. What does that do to a median interval? For the mean, compare the spread with <math><mi>s</mi><mo>/</mo><msqrt><mn>33</mn></msqrt><mo>≈</mo><mn>0.87</mn></math> seconds.</p>
     </section>
     <section>
       <h2>What does one cycle contribute?</h2>
@@ -91,7 +120,7 @@
       <div class="panel">
         <label>Machine<select class="sourceMachine"><option>A</option><option selected>B</option><option>C</option><option>C · skewed</option></select></label>
         <label>Statistic<select class="sourceStat"><option>Mean</option><option selected>Median</option></select></label>
-        <label>Omit cycle <output id="rank"></output><input id="omit" type="range" min="1" max="33" value="1"></label>
+        <label for="omit">Omit cycle <output id="rank"></output><input id="omit" type="range" min="1" max="33" value="1"></label>
         <button id="jackPlay">Play</button><button id="jackNext">Next omission</button><button id="jackAll">Show all 33</button><div id="jackSummary"></div>
         <div class="result"></div>
       </div>
@@ -100,24 +129,30 @@
   <div class="lesson-text">
     <section>
       <h3>From influence to uncertainty</h3>
-      <p>For the mean, omitting a time xᵢ changes the answer by (x̄ − xᵢ) / 32. Leave out the slowest cycle. Why does the point move down? Switch to the median. With 32 times left, the median averages the two middle values. How many distinct estimates can you find?</p>
-      <p>Call each leave-one-out estimate Tᵢ and their average T̄. Write dᵢ = T̄ − Tᵢ. The estimates share most of their observations, so the <a href="https://blogs.sas.com/content/iml/2017/06/21/jackknife-estimate-standard-error-sas.html" target="_blank" rel="noopener noreferrer">jackknife standard error</a> uses a special scaling.</p>
-      <p class="formula">SE<sub>jack</sub> = √[(n − 1) / n × Σ dᵢ²]</p>
-      <p>For the mean this equals s/√n. The median can jump when a single rank changes. Try B’s median and compare the jackknife result with the spread of the bootstrap histogram. Treat the jackknife standard error and BCa adjustment cautiously for such a discontinuous response.</p>
+      <p>For the mean, omitting a time xᵢ changes the answer by <math><mrow><mo stretchy="false">(</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>/</mi><mn>32</mn></mrow></math>. Leave out the slowest cycle. Why does the point move down? Switch to the median. With 32 times left, the median averages the two middle values. How many distinct estimates can you find?</p>
+      <p>Call each leave-one-out estimate Tᵢ and their average T̄. Write <math><msub><mi>d</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><mover accent="true"><mi>T</mi><mo>¯</mo></mover><mo>−</mo><msub><mi>T</mi><mrow><mi>i</mi></mrow></msub></math>. The estimates share most of their observations, so the <a href="https://blogs.sas.com/content/iml/2017/06/21/jackknife-estimate-standard-error-sas.html" target="_blank" rel="noopener noreferrer">jackknife standard error</a> uses a special scaling.</p>
+      <p class="formula">
+  <math display="block"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mi mathvariant="normal">j</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><msqrt><mrow><mfrac><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><mo>∑</mo><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></math>
+</p>
+      <p>For the mean this equals <math><mi>s</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. The median can jump when a single rank changes. Try B’s median and compare the jackknife result with the spread of the bootstrap histogram. Treat the jackknife standard error and BCa adjustment cautiously for such a discontinuous response.</p>
       <h2>Which two endpoints?</h2>
       <p>Use one set of bootstrap estimates to construct three intervals. The formulas below use the default 95% level. Change the level or selected method in either figure to update both without drawing new samples. Let T be the original estimate and Q(p) the p quantile of the bootstrap estimates.</p>
       <h3>Percentile</h3>
       <p>Read off Q(0.025) and Q(0.975). These are the dashed marks at the default settings. Ties can put more than 95% of the estimates between the endpoints.</p>
       <h3>Basic (pivotal)</h3>
-      <p>Suppose the bootstrap errors T* − T mimic the estimation error T − θ. Subtract the upper error from T for the lower endpoint, and the lower error for the upper endpoint. This reflects the percentile interval about T.</p>
-      <p class="formula">[2T − Q(0.975), 2T − Q(0.025)]</p>
+      <p>Suppose the bootstrap errors <math><mrow><msup><mi>T</mi><mo>*</mo></msup><mo>−</mo><mi>T</mi></mrow></math> mimic the estimation error <math><mrow><mi>T</mi><mo>−</mo><mi>θ</mi></mrow></math>. Subtract the upper error from T for the lower endpoint, and the lower error for the upper endpoint. This reflects the percentile interval about T.</p>
+      <p class="formula">
+  <math display="block"><mrow><mo stretchy="false">[</mo><mn>2</mn><mi>T</mi><mo>−</mo><mi>Q</mi><mo stretchy="false">(</mo><mn>0.975</mn><mo stretchy="false">)</mo><mo>,</mo><mn>2</mn><mi>T</mi><mo>−</mo><mi>Q</mi><mo stretchy="false">(</mo><mn>0.025</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math>
+</p>
       <p>This is also called the reverse percentile interval. We use “ordinary bootstrap” for the shared procedure of drawing observations with replacement.</p>
       <h3>Bias-corrected and accelerated (BCa)</h3>
       <p>BCa changes which percentiles we read. The bias correction z₀ measures where T falls among the resampled estimates on a standard normal scale. The acceleration a measures asymmetry in the jackknife influences. A single long delay can make the upper and lower adjustments quite different.</p>
       <details><summary>How do the percentiles move?</summary>
         <p>Let Φ be the standard normal cumulative distribution function. Count the fraction of estimates below T, giving half credit to ties, and apply Φ⁻¹ to obtain z₀. Use the jackknife deviations above to compute</p>
-        <p class="formula">a = Σ dᵢ³ / [6 (Σ dᵢ²)<sup>3/2</sup>]</p>
-        <p>For each tail p, set u = z₀ + Φ⁻¹(p). Replace p with Φ(z₀ + u / (1 − au)). When both corrections vanish the percentile interval returns. If all omissions give the same estimate, the acceleration is undefined.</p>
+        <p class="formula">
+  <math display="block"><mrow><mi>a</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><msubsup><mi>d</mi><mi>i</mi><mn>3</mn></msubsup></mrow><mrow><mn>6</mn><mo stretchy="false">(</mo><mo>∑</mo><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><msup><mo stretchy="false">)</mo><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></mfrac></mrow></math>
+</p>
+        <p>For each tail p, set <math><mi>u</mi><mo>=</mo><msub><mi>z</mi><mrow><mn>0</mn></mrow></msub><mo>+</mo><msup><mi>Φ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>p</mi><mo>)</mo></math>. Replace p with <math><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>u</mi><mi>/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>. When both corrections vanish the percentile interval returns. If all omissions give the same estimate, the acceleration is undefined.</p>
         <p><a href="https://blogs.sas.com/content/iml/2017/07/12/bootstrap-bca-interval.html" target="_blank" rel="noopener noreferrer">BCa derivation</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html" target="_blank" rel="noopener noreferrer">Bootstrap interval conventions</a></p>
       </details>
     </section>
@@ -131,6 +166,8 @@
       <div class="panel">
         <label>Machine<select class="sourceMachine"><option>A</option><option selected>B</option><option>C</option><option>C · skewed</option></select></label>
         <label>Statistic<select class="sourceStat"><option>Mean</option><option selected>Median</option></select></label>
+        <label>Bootstrap smoothing<select class="sourceNoise"><option value="0">Ordinary</option><option value="2">2% of SD</option><option value="5">5% of SD</option><option value="10">10% of SD</option><option value="20">20% of SD</option></select></label>
+        <small class="noiseSize"></small>
         <button id="growCI">Add 1,000 resamples</button>
         <button id="more">Add 10,000 resamples</button>
         <button id="resetCI">Reset resamples</button>
@@ -159,8 +196,8 @@
         <label>Population<select id="streamDist"><option value="normal">Normal</option><option value="uniform">Uniform</option><option value="right">Right skewed</option><option value="left">Left skewed</option></select></label>
         <label>Statistic<select id="streamStat"><option>Mean</option><option>Median</option></select></label>
         <label data-inference="level">Confidence level<select id="confidence"><option value="80">80%</option><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></label>
-        <label>Sample size <output id="streamSize"></output><input type="range" id="streamN" min="3" max="200" value="30"></label>
-        <label>Speed <output id="rateValue"></output><input type="range" id="rate" min="1" max="30" value="2"></label>
+        <label for="streamN">Sample size <output id="streamSize"></output><input type="range" id="streamN" min="3" max="200" value="30"></label>
+        <label for="rate">Speed <output id="rateValue"></output><input type="range" id="rate" min="1" max="30" value="2"></label>
         <div class="row"><button id="streamPlay">Play</button><button id="streamOne">One sample</button><button id="streamReset">Reset</button></div>
         <div>Observed coverage<div class="big" id="observedCoverage"></div><div id="score"></div></div>
         <div id="latestCI"></div>
@@ -170,11 +207,54 @@
   <div class="lesson-text">
     <section>
       <h3 id="evaluate">One distance, two readings</h3>
-      <p>Call the population target θ and the sample estimate T. The shaded band is fixed at θ ± z × SE. Each sample moves an interval of the same width to T ± z × SE. Either both contain the other’s center or neither does.</p>
-      <p class="formula">|T − θ| ≤ z × SE</p>
-      <p>For 95%, z ≈ 1.96. We use the known model to calculate the standard error. For the mean it is σ/√n. For the median m we use the large-sample approximation 1 / (2 f(m) √n), where f(m) is the population density at the median. A low density means a small change in rank can move the median a long way.</p>
-      <p>Normal data give exact normal coverage for the mean with known σ. For the other cases the bell curve is an approximation. Try the uniform median with n = 3, then n = 100. What changes when you increase the sample size? What changes when you simply let Play run longer?</p>
+      <p>Call the population target θ and the sample estimate T. The shaded band is fixed at <math><mi>θ</mi><mo>±</mo><mi>z</mi><mo>×</mo><mi>SE</mi></math>. Each sample moves an interval of the same width to <math><mi>T</mi><mo>±</mo><mi>z</mi><mo>×</mo><mi>SE</mi></math>. Either both contain the other’s center or neither does.</p>
+      <p class="formula">
+  <math display="block"><mrow><mo stretchy="false">|</mo><mi>T</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">|</mo><mo>≤</mo><mi>z</mi><mo>×</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mrow></math>
+</p>
+      <p>For 95%, <math><mi>z</mi><mo>≈</mo><mn>1.96</mn></math>. We use the known model to calculate the standard error. For the mean it is <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. For the median m we use the large-sample approximation <math><mn>1</mn><mo>/</mo><mo>(</mo><mn>2</mn><mi>f</mi><mo>(</mo><mi>m</mi><mo>)</mo><msqrt><mi>n</mi></msqrt><mo>)</mo></math>, where f(m) is the population density at the median. A low density means a small change in rank can move the median a long way.</p>
+      <p>Normal data give exact normal coverage for the mean with known σ. For the other cases the bell curve is an approximation. Try the uniform median with <math><mi>n</mi><mo>=</mo><mn>3</mn></math>, then <math><mi>n</mi><mo>=</mo><mn>100</mn></math>. What changes when you increase the sample size? What changes when you simply let Play run longer?</p>
       <p>Once we see an interval, the fixed target is either inside it or outside it. The confidence level describes the procedure over repeated studies. This experiment checks theoretical intervals. Evaluating the machine bootstrap methods would require resampling inside each new study.</p>
+    </section>
+    <section id="audit"><h2>Can one sample stand in for the population?</h2>
+      <p>Imagine a sensor whose errors follow a known distribution. We can repeat the entire experiment to see how well a bootstrap interval works. An engineer with just one batch can only resample that batch. How similar will the two histograms look?</p>
+      <p>Start with <strong>Normal mean</strong>. The left panel shows the population density and the fixed sample as a rug. Choose <strong>One study</strong>. The middle histogram receives a mean from fresh observations. The right receives a mean from sampling the orange ticks with replacement. Add 1,000 studies, then change only the fixed sample. Which histogram moves?</p>
+    </section>
+  </div>
+  <p class="source">Data · Simulated independent, unitless readings. Choose a standard normal mean, the upper endpoint of a uniform distribution on [0, 1], or the center of a standard Cauchy distribution. We estimate the endpoint with the maximum and both centers with the sample average.</p>
+  <div class="lab" id="studyCheck">
+    <div class="bar"><button id="auditOne" class="primary">One study</button><button id="auditBatch">Add 100</button><button id="auditLarge">Add 1,000</button><button id="auditReset">Reset</button><button class="expand"></button></div>
+    <div class="bar">
+      <label>Target <select id="auditModel"><option value="normal">Normal mean</option><option value="maximum">Uniform endpoint</option><option value="cauchy">Cauchy center</option></select></label>
+      <label>Sample size <input type="range" id="auditN" min="5" max="100" step="5" value="20"><output id="auditNOut"></output></label>
+    </div>
+    <div class="auditPlots">
+      <figure><h3>Population</h3><svg id="auditPop" viewBox="0 0 330 185" role="img" aria-label="Model density and fixed sample"></svg><figcaption id="auditObs"></figcaption><button id="auditFresh">New fixed sample</button></figure>
+      <figure><h3>Repeated sampling</h3><svg id="auditStudies" viewBox="0 0 330 185" role="img" aria-label="Estimates from independent samples"></svg><figcaption id="auditRuns"></figcaption></figure>
+      <figure><h3>Bootstrap</h3><svg id="auditCopies" viewBox="0 0 330 185" role="img" aria-label="Estimates from one sample resampled with replacement"></svg><figcaption id="auditB"></figcaption><button id="auditMore">Resample 1,000 more</button><p id="auditCI"></p></figure>
+    </div>
+    <div class="bar">Dashed line · population target. Orange line · fixed sample estimate when in view. Both histograms share a horizontal scale. Each uses its own count scale. The horizontal bracket shows the visible portion of the percentile interval. Off-scale values still enter the calculations.</div>
+    <div aria-live="polite"><p id="auditStats"></p><p id="auditScore"></p></div>
+    <label data-inference="level">Confidence level <select id="auditLevel"><option>80</option><option>90</option><option selected>95</option></select></label>
+  </div>
+  <div class="lesson-text">
+    <section><h3>How far off are we?</h3>
+      <p>Let T estimate a fixed target θ. <strong>Bias</strong> is the average signed error across repeated studies. <strong>Standard error</strong> measures scatter about the estimator’s own center. <strong>Root mean squared error</strong> (RMSE) measures distance from the target, so it includes both effects.</p>
+      <p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Bias</mtext><mo>=</mo><mi>E</mi><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">]</mo><mo>−</mo><mi>θ</mi></mrow></math>
+  <math display="block"><mrow><msup><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mn>2</mn></msup><mo>=</mo><mi>E</mi><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>θ</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mn>2</mn></msup><mo>+</mo><msup><mtext mathvariant="normal">Bias</mtext><mn>2</mn></msup></mrow></math>
+</p>
+      <p>The display averages over all simulated studies, dividing by their count for each moment. For normal readings with SD 1 the sample average has zero bias and SE <math><mn>1</mn><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. Try <math><mi>n</mi><mo>=</mo><mn>5</mn></math> and <math><mi>n</mi><mo>=</mo><mn>20</mn></math>. Which change would halve that SE, quadrupling the sample size or quadrupling the number of studies?</p>
+      <h3>Which repetitions count toward coverage?</h3>
+      <p>Each fresh study in the middle gets its <em>own</em> 199 bootstrap resamples. We take the central percentiles and count whether that interval covers the target. This tests the finite simulation procedure, including noise in its endpoints. On the right, adding resamples only refines the interval from the fixed sample, shown after 100 resamples. Change the confidence level to reuse the same draws.</p>
+      <p>For R independent studies and observed coverage c, the estimated Monte Carlo SE of coverage is <math><msqrt><mo>[</mo><mi>c</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo>)</mo><mo>/</mo><mi>R</mi><mo>]</mo></msqrt></math>. At either extreme the plug-in formula gives zero, so we omit it. Seeing no misses in a short run cannot guarantee perfect coverage.</p>
+    </section>
+    <section><h3>What if we need the largest possible reading?</h3>
+      <p>Choose <strong>Uniform endpoint</strong> and add 1,000 studies. Imagine a device with an unknown upper limit θ. Its readings are uniform from 0 to θ. A sample maximum M can approach the limit from below. The chance that all n observations fall below x is <math><mrow><mo stretchy="false">(</mo><mi>x</mi><mi>/</mi><mi>θ</mi><msup><mo stretchy="false">)</mo><mi>n</mi></msup></mrow></math> for <math><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>θ</mi></math>. Integrating this distribution gives <math><mi>E</mi><mo>[</mo><mi>M</mi><mo>]</mo><mo>=</mo><mi>n</mi><mi>θ</mi><mo>/</mo><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></math>. The maximum underestimates the limit by <math><mrow><mi>θ</mi><mi>/</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> on average.</p>
+      <p>Every bootstrap maximum is at most M. With a continuous population M is almost surely below θ, so the ordinary percentile interval here has <strong>zero coverage</strong>. The spike at M occurs because the chance of including the largest observation at least once is <math><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>n</mi><msup><mo stretchy="false">)</mo><mi>n</mi></msup></mrow></math>, about 63% for large n. More resamples sharpen that spike.</p>
+      <p>Knowing the uniform model gives another option. For confidence 1 − α, the interval <math><mrow><mo stretchy="false">[</mo><mi>M</mi><mo>,</mo><mi>M</mi><mi>/</mi><msup><mi>α</mi><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup><mo stretchy="false">]</mo></mrow></math> misses only when <math><mrow><mi>M</mi><mo>&lt;</mo><mi>θ</mi><msup><mi>α</mi><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup></mrow></math>. Substitute that threshold into the probability above to get α. Compare the measured coverage of this exact procedure with the percentile method. This argument relies on a uniform population starting at zero.</p>
+      <h3>What if extreme values keep changing the average?</h3>
+      <p>Choose <strong>Cauchy center</strong> and add 1,000 studies at each sample size. The density is <math><mrow><mn>1</mn><mi>/</mi><mo stretchy="false">[</mo><mi>π</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math>. Its symmetry gives a median of zero, but the population mean and variance do not exist. The average of independent standard Cauchy readings has the same distribution as one reading. Increase n and watch the middle plot. A tidy bootstrap histogram from one batch can miss extremes absent from that batch.</p>
+      <p>Here coverage refers to the symmetry center. A finite simulation still produces numbers for its average and spread, but there is no finite population RMSE for this estimator. This is why the <a href="clt.html#math">assumptions behind the central limit theorem</a> matter.</p>
     </section>
     <section><h2>What would you report?</h2>
       <p>Give the target, units, sampling design, estimate, interval method, level and number of resamples. Explain which sources of uncertainty are missing. With few observations, ties or a gap at the median, even a stable numerical interval can have poor coverage. If cycles drift together, resampling individual cycles destroys that dependence. Identify independent batches before deciding what to resample.</p>
@@ -184,6 +264,9 @@
     <section id="sources"><h2>Data and references</h2>
       <p>Machine data are constructed. Coverage uses simulated observations from the selected model.</p>
       <p><a href="https://physics.nist.gov/cuu/Uncertainty/basic.html" target="_blank" rel="noopener noreferrer">NIST, Measurement uncertainty</a> · <a href="https://online.stat.psu.edu/stat800/Lesson04" target="_blank" rel="noopener noreferrer">Penn State, confidence intervals</a></p>
+      <p>Model checks · Kyle Siegrist, <a href="https://www.randomservices.org/random/special/Cauchy.html" target="_blank" rel="noopener noreferrer">The Cauchy Distribution</a>. The uniform endpoint and coverage calculations above follow from independence. All three model comparisons are constructed simulations.</p>
+      <p id="smoothSources">B. W. Silverman and G. A. Young (1987). <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/biomet/74.3.469">The bootstrap: To smooth or not to smooth?</a> <i>Biometrika</i> 74, 469–479. See pp. 470–471 of the <a href="https://www.math.wustl.edu/~kuffner/AlastairYoung/SilvermanYoung1987.pdf" target="_blank" rel="noopener noreferrer">manuscript</a> for kernel resampling with and without shrinkage.</p>
+      <p>Yvonne H. S. Ho and Stephen M. S. Lee (2005). <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1214/009053604000000878">Iterated smoothed bootstrap confidence intervals for population quantiles</a>. <i>The Annals of Statistics</i> 33, 437–462.</p>
       <p>Bradley Efron and Robert Tibshirani (1986). <a href="https://doi.org/10.1214/ss/1177013815" target="_blank" rel="noopener noreferrer">Bootstrap Methods for Standard Errors, Confidence Intervals, and Other Measures of Statistical Accuracy</a>. Statistical Science 1, 54–75.</p>
       <p>Bradley Efron and Robert J. Tibshirani (1993). <a href="https://catalogue.library.cern/literature/fc0ns-p8v38" target="_blank" rel="noopener noreferrer">An Introduction to the Bootstrap</a>. Chapters 6, 11 and 12–14.</p>
       <p>Resampling · <a href="https://online.stat.psu.edu/stat500/Lesson11" target="_blank" rel="noopener noreferrer">Penn State, Bootstrap methods</a> · <a href="https://blogs.sas.com/content/iml/2017/07/12/bootstrap-bca-interval.html" target="_blank" rel="noopener noreferrer">Wicklin, BCa intervals</a></p>
@@ -193,7 +276,8 @@
   </div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
-<script type="module" src="src/js/resampling.js"></script>
+<script type="module" src="src/js/resampling.js?v=2"></script>
 <script type="module" src="src/js/coverage.js"></script>
 <script type="module" src="src/js/zt.js"></script>
+<script type="module" src="src/js/study-check.js"></script>
 </body></html>

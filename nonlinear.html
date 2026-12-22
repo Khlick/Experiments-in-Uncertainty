@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nonlinear relationships · Experiments in Uncertainty</title>
+  <title>Does zero correlation mean independence? · Experiments in Uncertainty</title>
   <link rel="stylesheet" href="src/css/book.css">
   <script src="src/js/book.js"></script>
   <link rel="stylesheet" href="src/css/chance.css">
@@ -21,15 +21,15 @@
 </header>
 <main>
   <small><a id="trail" href="./#chapters">Chapters</a></small>
-  <h1>Can zero correlation hide a relationship?</h1>
+  <h1>Does zero correlation mean independence?</h1>
   <section class="predict">
     <h2>What would you expect?</h2>
     <p>A <a href="relationships.html">straight-line calibration</a> gives us one slope. What happens when a sensor responds equally to movement in either direction? Move its core away from the center and the output rises. Could you predict its output from its position? What sign would you expect for the correlation?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Scatterplots</a><a href="#information">Mutual information</a><a href="#math">Entropy</a><a href="#bias">Bootstrap bias</a><a href="#miTest">Null and effects</a><a href="#knn">Nearest neighbors</a><a href="#sharedNull">Compare nulls</a><a href="#curve">Nonlinear least squares</a><a href="#evaluate">Evaluate</a></div>
+  <div class="lesson-links"><a href="#explore">Scatterplots</a><a href="#information">Mutual information</a><a href="#math">Entropy</a><a href="#geometry">Information geometry</a><a href="#bias">Bootstrap bias</a><a href="#miTest">Null and effects</a><a href="#knn">Nearest neighbors</a><a href="#sharedNull">Compare nulls</a><a href="#curve">Nonlinear least squares</a><a href="#evaluate">Evaluate</a></div>
   <section id="explore">
     <h2>Explore</h2>
-    <p class="lead">Each simulated point pairs a dimensionless input x, sampled uniformly between −1 and 1, with a response y. Start with the U-shaped response. Set noise to zero and predict y at x = −0.5 and x = 0.5.</p>
+    <p class="lead">Each simulated point pairs a dimensionless input x, sampled uniformly between −1 and 1, with a response y. Start with the U-shaped response. Set noise to zero and predict y at <math><mi>x</mi><mo>=</mo><mo>−</mo><mn>0.5</mn></math> and <math><mi>x</mi><mo>=</mo><mn>0.5</mn></math>.</p>
     <p class="source">Data · Independent simulated pairs. Noise is uniform from minus to plus the selected amplitude. Independent uses a separate uniform response on [−1, 1] before adding noise.</p>
     <div class="lab">
       <div class="bar">
@@ -44,9 +44,9 @@
           <figcaption id="cloudCaption"></figcaption>
         </figure>
         <div class="panel">
-          <label>Sample size <output id="sizeOut"></output><input type="range" id="size" min="20" max="500" step="10" value="200"></label>
-          <label>Noise amplitude <output id="noiseOut"></output><input type="range" id="noise" min="0" max="1" step=".05" value=".15"></label>
-          <label id="slopeLabel">Slope <output id="slopeOut"></output><input type="range" id="slope" min="-1" max="1" step=".1" value=".8"></label>
+          <label for="size">Sample size <output id="sizeOut"></output><input type="range" id="size" min="20" max="500" step="10" value="200"></label>
+          <label for="noise">Noise amplitude <output id="noiseOut"></output><input type="range" id="noise" min="0" max="1" step=".05" value=".15"></label>
+          <label for="slope" id="slopeLabel">Slope <output id="slopeOut"></output><input type="range" id="slope" min="-1" max="1" step=".1" value=".8"></label>
           <label><input type="checkbox" id="line" checked> Least-squares line</label>
           <label><input type="checkbox" id="margins" checked> Marginal histograms</label>
           <button class="primary" id="resample">New sample</button>
@@ -86,29 +86,74 @@
   <div class="lesson-text">
     <h3>What would independence look like?</h3>
     <p>The top bars count observations in each x column. The bars at right count each y row. Shuffle y and those totals stay fixed, but the number in the orange square can change. Switch to Counts to see which combinations occur often. Stronger teal means more observations on the same scale in both grids.</p>
-    <p>Suppose 40 of 200 observations fall in a column and 30 fall in a row. If the column tells us nothing about the row, we expect 40 × 30 / 200 = 6 in their intersection. Compare that calculation with the live counts. Is the selected row more or less likely once you know the column?</p>
+    <p>Suppose 40 of 200 observations fall in a column and 30 fall in a row. If the column tells us nothing about the row, we expect <math><mn>40</mn><mo>×</mo><mn>30</mn><mo>/</mo><mn>200</mn><mo>=</mo><mn>6</mn></math> in their intersection. Compare that calculation with the live counts. Is the selected row more or less likely once you know the column?</p>
     <section id="math">
 
       <h2>From a straight line to dependence</h2>
       <p>Recall <a href="relationships.html#math">Pearson’s r and Spearman’s rank correlation</a>. Both can miss a change of direction. The angle displayed above is between the centered data columns, with cosine r.</p>
       <h3>Why a perfect rule can give zero correlation</h3>
-      <p>Let X be uniform on [−1, 1] and Y = X². Symmetry gives E[X] = E[X³] = 0. Consequently,</p>
-      <p class="formula">Cov(X, Y) = E[X³] − E[X] E[X²] = 0.</p>
+      <p>Let X be uniform on [−1, 1] and <math><mi>Y</mi><mo>=</mo><msup><mi>X</mi><mrow><mn>2</mn></mrow></msup></math>. Symmetry gives <math><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>=</mo><mi>E</mi><mo>[</mo><msup><mi>X</mi><mrow><mn>3</mn></mrow></msup><mo>]</mo><mo>=</mo><mn>0</mn></math>. Consequently,</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false">[</mo><msup><mi>X</mi><mn>3</mn></msup><mo stretchy="false">]</mo><mo>−</mo><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mi>E</mi><mo stretchy="false">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow></math>
+</p>
       <p>Knowing X still determines Y exactly. The population correlation is zero, although your sample r will fluctuate. Increase the sample size and draw another sample. Does the curve disappear?</p>
       <h3>Measuring dependence in bits</h3>
       <p>For each cell, divide its count by n to get the fraction pᵢⱼ. Let pᵢ and qⱼ be the corresponding column and row fractions. Under independence, the probability of landing in both bins is the product of their probabilities. Mutual information compares the observed joint distribution with that product.</p>
-      <p class="formula">I = Σᵢ Σⱼ pᵢⱼ log₂(pᵢⱼ / (pᵢ qⱼ))</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><msub><mi>p</mi><mi>i</mi></msub><msub><mi>q</mi><mi>j</mi></msub></mrow></mfrac></mrow></math>
+</p>
       <p>Empty cells contribute zero. An occupied cell contributes a negative term when its observed fraction falls below the product of its margins. The sum over the whole table is always nonnegative. See <a href="#dedeo">DeDeo and colleagues</a> for the joint-probability interpretation. If a cell contains twice the fraction expected under independence, its log ratio is one bit. Weight these log ratios by the observed cell fractions and add them. For discrete variables, mutual information is zero exactly when the joint probabilities factor into the marginals.</p>
       <p>Here we calculate the empirical mutual information of the <em>bin labels</em>. A coarse grid can hide structure. A fine grid with few observations can inflate the estimate even under independence. Shuffling shows the scale of that effect for this particular grid. It makes sense here because the simulated observations are independent across pairs.</p>
       <h3>What is learned about the response?</h3>
       <p>Entropy measures average surprise. For a response bin with probability q, surprise is −log₂ q bits. Average over bins to obtain H(Y). Repeat within each x column and average those entropies using the column probabilities. That gives H(Y | X).</p>
-      <p class="formula">I(X; Y) = H(Y) − H(Y | X)</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>I</mi><mo stretchy="false">(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>−</mo><mi>H</mi><mo stretchy="false">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
       <p>One bit of information reduces uncertainty by the equivalent of one fair binary choice on average. MI has no sign. It neither specifies the response function nor establishes causation.</p>
-    </section>
+<details class="reasoning"><summary>How can knowing x help when the slope is zero?</summary>
+<p>Give −1, 0 and 1 equal probability and set <math><mi>Y</mi><mo>=</mo><msup><mi>X</mi><mrow><mn>2</mn></mrow></msup></math>. The two nonzero contributions to the average of XY cancel. Since X has mean zero, covariance is zero too. Yet observing <math><mi>Y</mi><mo>=</mo><mn>0</mn></math> tells us exactly which X occurred. Independence would leave the probability of <math><mi>X</mi><mo>=</mo><mn>0</mn></math> at one third.</p></details>
+</section>
+  </div>
+  <section id="geometry">
+    <small>Information geometry</small>
+    <h2>Can we erase the pattern without moving the margins?</h2>
+    <p class="lead">A shuffle gives one possible arrangement. What would we see if we averaged the cell counts over every possible shuffle? Each column would receive the same proportions of response bins as the sample overall.</p>
+    <p class="source">Data · Probabilities calculated from the <a href="#information">original simulated grid</a>. Each column is an x bin and each row a y bin. Move toward independence to replace a fraction of the joint distribution with the product of its margins. No new pairs are drawn.</p>
+    <div class="lab" id="miGeometry">
+      <div class="bar"><h3>Keep both margins fixed</h3><button id="mixReset">Reset blend</button><button class="expand"></button></div>
+      <div class="bar"><label>Toward independence <input type="range" id="blend" min="0" max="100" value="0"> <output id="blendOut"></output></label>
+      <label>Bins per axis <input id="mixBins" type="range" min="2" max="20" value="8"> <output id="mixBinsOut"></output></label></div>
+      <div class="diagnostics">
+        <figure><h3>Joint Pₜ</h3><svg></svg><figcaption></figcaption></figure>
+        <figure><h3>Independent Q</h3><svg></svg><figcaption></figcaption></figure>
+        <figure><h3>Contribution in bits</h3><svg></svg><figcaption></figcaption></figure>
+      </div>
+      <div class="noteRow" id="mixReadout" aria-live="polite"></div>
+      <div class="metrics"><div>Positive bits<output></output></div><div>Negative bits<output></output></div><div>Mutual information (bits)<output></output></div></div>
+      <p class="source">Select a square or use the arrow keys. The first two grids share a probability scale. Gray bars show the fixed column and row totals. In the last grid teal adds bits and orange subtracts them. Blank squares contribute zero. Changing the bin count updates the other grids and restarts their simulations.</p>
+    </div>
+  </section>
+  <div class="lesson-text">
+    <h3>Which independent model fits best?</h3>
+    <p>Think of an entire probability table as one point. The slider follows a straight path <math><msub><mi>P</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo><mi>P</mi><mo>+</mo><mi>t</mi><mi>Q</mi></math> from the observed table P to <math><mi>Q</mi><mo>=</mo><msub><mi>P</mi><mrow><mi>x</mi></mrow></msub><msub><mi>P</mi><mrow><mi>y</mi></mrow></msub></math>. Both endpoints have identical row and column totals, so every blend does too. Halfway along the path, is half the information left?</p>
+    <p>The <strong>Kullback–Leibler divergence</strong> measures the average extra surprise when we use Q to describe draws from P. Subtract the surprise under P from the surprise under Q and average over P.</p>
+    <p class="formula">
+  <math display="block"><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∑</mo><mi>p</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>p</mi><mi>/</mi><mi>q</mi><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mi>I</mi><mo stretchy="false">(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><mi>P</mi><mo>∥</mo><msub><mi>P</mi><mi>X</mi></msub><msub><mi>P</mi><mi>Y</mi></msub><mo stretchy="false">)</mo></mrow></math>
+</p>
+    <p>Each term uses one cell. Reversing the tables generally changes the answer. If Q rules out an event that P allows, the divergence is infinite. The product of P’s margins always covers its occupied cells.</p>
+    <details><summary>Why does the product of the margins win?</summary>
+      <p>Try any independent model with column probabilities a and row probabilities b, positive wherever needed. Split the log ratio pᵢⱼ/(aᵢbⱼ) into three logarithms by multiplying and dividing by pᵢqⱼ. Summing over cells gives</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>P</mi><mo>∥</mo><mi>a</mi><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false">(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>+</mo><mi>D</mi><mo stretchy="false">(</mo><msub><mi>P</mi><mi>X</mi></msub><mo>∥</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>D</mi><mo stretchy="false">(</mo><msub><mi>P</mi><mi>Y</mi></msub><mo>∥</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p>Each extra divergence is nonnegative because <math><mo>−</mo><mi>ln</mi><mi>u</mi><mo>≥</mo><mn>1</mn><mo>−</mo><mi>u</mi></math>. Apply this to <math><mi>u</mi><mo>=</mo><mi>q</mi><mo>/</mo><mi>p</mi></math> and sum with weights p over occupied cells. Equality requires matching distributions. So the closest independent model in this direction of KL divergence matches both margins. This is the information geometry counterpart of <a href="relationships.html#projection">projecting onto a fitted model</a>.</p>
+    </details>
+    <p>At 100% the constructed table is exactly independent. A finite sample from an independent population rarely matches its product table exactly. Try Independent in the scatterplot and compare the two endpoints. The nearest-neighbor estimate later on uses distances in the original continuous sample. It can differ from the information in these bin labels. First, what happens when we resample just four observations?</p>
   </div>
   <div class="lesson-text"><section id="bias">
       <h2>Can resampling create apparent dependence?</h2>
-      <p>Imagine a 2 × 2 grid with one observation in each cell. Each joint probability is ¼, exactly the product ½ × ½. The observed information is zero. Now draw four times with replacement. What if you pick the upper left twice and the lower right twice? Knowing the column now tells you the row perfectly, worth one bit.</p>
+      <p>Imagine a 2 × 2 grid with one observation in each cell. Each joint probability is ¼, exactly the product <math><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>×</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>. The observed information is zero. Now draw four times with replacement. What if you pick the upper left twice and the lower right twice? Knowing the column now tells you the row perfectly, worth one bit.</p>
       <p>Label the cells A through D in reading order. Compare A, D, D, A with A, D, A, D. The order differs, but both give the same counts. Each dot below represents one ordered sequence. Select a stack to inspect its tables.</p>
     </section>
   </div>
@@ -126,8 +171,8 @@
   </div>
   <div class="lesson-text">
     <h3>What if we eliminate Monte Carlo error?</h3>
-      <p>In this example there are 4⁴ = 256 equally likely ordered resamples. Of these, 172 give positive MI and the rest give zero. Averaging over all 256 gives <strong>0.2373 bits</strong>. Even with every possible draw accounted for, the gap remains.</p>
-      <p>Each cell count has bootstrap expectation n × (nᵢⱼ / n) = nᵢⱼ. But the logarithm and the changing margins make MI nonlinear. Computing MI from the average table and averaging MI over tables can give different answers.</p>
+      <p>In this example there are <math><msup><mn>4</mn><mrow><mn>4</mn></mrow></msup><mo>=</mo><mn>256</mn></math> equally likely ordered resamples. Of these, 172 give positive MI and the rest give zero. Averaging over all 256 gives <strong>0.2373 bits</strong>. Even with every possible draw accounted for, the gap remains.</p>
+      <p>Each cell count has bootstrap expectation <math><mi>n</mi><mo>×</mo><mo>(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>/</mo><mi>n</mi><mo>)</mo><mo>=</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math>. But the logarithm and the changing margins make MI nonlinear. Computing MI from the average table and averaging MI over tables can give different answers.</p>
     <section>
       <h3>Is the pattern stronger than chance?</h3>
       <p>Choose the number of bins along each axis. Hold the edges fixed for the run. Under independence shuffle the y-bin labels without replacement and recompute information. Only the upper tail matters. Count values at least as large as observed, then add one to both the tail count and number of permutations for the Monte Carlo p-value.</p>
@@ -138,29 +183,36 @@
   <div class="lab" id="miTest"></div>
   <div class="lesson-text"><section>
       <h3>Estimating bias from the gap</h3>
-      <p>Bias is the difference between an estimator’s long-run mean and the population quantity it estimates. We have one sample. Following <a href="#dedeo">DeDeo and colleagues</a>, use its joint proportions as a stand-in population. Write Î for the observed binned MI and I*<sub>b</sub> for replicate b. With B replicates, the teal line estimates the mean under this empirical population.</p>
-      <p class="formula">m* = (1/B) Σ<sub>b</sub> I*<sub>b</sub> &nbsp; &nbsp; estimated bias = m* − Î</p>
+      <p>Bias is the difference between an estimator’s long-run mean and the population quantity it estimates. We have one sample. Following <a href="#dedeo">DeDeo and colleagues</a>, use its joint proportions as a stand-in population. Write Î for the observed binned MI and <math><msubsup><mi>I</mi><mi>b</mi><mo>*</mo></msubsup></math> for replicate b. With B replicates, the teal line estimates the mean under this empirical population.</p>
+      <p class="formula">
+  <math display="block"><mrow><msup><mi>m</mi><mo>*</mo></msup><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>b</mi></munder><msubsup><mi>I</mi><mi>b</mi><mo>*</mo></msubsup></mrow></math>
+  <math display="block"><mrow><mtext mathvariant="normal">estimated bias</mtext><mo>=</mo><msup><mi>m</mi><mo>*</mo></msup><mo>−</mo><mover class="hat" accent="true"><mi>I</mi><mo stretchy="false">ˆ</mo></mover></mrow></math>
+</p>
       <p><strong>Show bias correction</strong> marks the corrected point estimate in purple. Subtract the estimated bias once from the observed value.</p>
-      <p class="formula">Î<sub>corrected</sub> = Î − (m* − Î) = 2Î − m*</p>
+      <p class="formula">
+  <math display="block"><mrow><msub><mover class="hat" accent="true"><mi>I</mi><mo stretchy="false">ˆ</mo></mover><mtext mathvariant="normal">corrected</mtext></msub><mo>=</mo><mover class="hat" accent="true"><mi>I</mi><mo stretchy="false">ˆ</mo></mover><mo>−</mo><mo stretchy="false">(</mo><msup><mi>m</mi><mo>*</mo></msup><mo>−</mo><mover class="hat" accent="true"><mi>I</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mover class="hat" accent="true"><mi>I</mi><mo stretchy="false">ˆ</mo></mover><mo>−</mo><msup><mi>m</mi><mo>*</mo></msup></mrow></math>
+</p>
       <p>For the four observations this gives −0.2373 bits. A negative result warns that the correction went too far. MI itself cannot be negative. Sparse samples leave cells unseen, and the bootstrap cannot recover their probabilities. The adjustment can make an estimate worse.</p>
       <p><strong>Recentered bootstrap</strong> subtracts the same gap from every replicate. The histogram moves until its mean meets the orange line. Its spread stays fixed. This view illustrates the shift only. Return to Raw bootstrap for intervals computed from the original draws. BCa adjusts interval quantiles separately from the point correction.</p>
-      <p class="formula">Bootstrap SE = √[Σ<sub>b</sub> (I*<sub>b</sub> − m*)² / (B − 1)]</p>
-      <p>The standard error estimates how much the statistic varies across samples. The Monte Carlo error of the simulated mean is smaller, about SE / √B for independent replicates.</p>
+      <p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Bootstrap SE</mtext><mo>=</mo><msqrt><mfrac><mrow><munder><mo>∑</mo><mi>b</mi></munder><mo stretchy="false">(</mo><msubsup><mi>I</mi><mi>b</mi><mo>*</mo></msubsup><mo>−</mo><msup><mi>m</mi><mo>*</mo></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mi>B</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math>
+</p>
+      <p>The standard error estimates how much the statistic varies across samples. The Monte Carlo error of the simulated mean is smaller, about <math><mi>SE</mi><mo>/</mo><msqrt><mi>B</mi></msqrt></math> for independent replicates.</p>
       <h3>What if you collect more observations?</h3>
       <p>Choose Independent in the <a href="#explore">scatterplot</a>. Compare 8 and 20 bins per axis on the same sample. Which grid has more empty cells? Watch the gap as you add draws. Then increase the sample size n and repeat. Increasing B sharpens your estimate of the gap. Increasing n gives you more evidence about the joint probabilities. Changing the grid changes which bin labels you are studying.</p>
     </section>
     <section id="knn">
     <h2>What changes when the grid disappears?</h2>
-    <p>Try Independent with 50 pairs and 20 bins per axis. Most cells are empty. Even a shuffled sample can look highly informative. Now use two bins on the noiseless quadratic. The split at y = 0 puts almost every response in the same row. Which question did each partition answer?</p>
+    <p>Try Independent with 50 pairs and 20 bins per axis. Most cells are empty. Even a shuffled sample can look highly informative. Now use two bins on the noiseless quadratic. The split at <math><mi>y</mi><mo>=</mo><mn>0</mn></math> puts almost every response in the same row. Which question did each partition answer?</p>
     <p>A <strong>k-nearest neighbor</strong> estimator uses a local scale instead. Click an observation to inspect its neighborhood. After standardizing each coordinate, expand a square until it reaches neighbor k. In the original units this square appears as a rectangle. The two strips count nearby x and nearby y values separately. Change the number of bins here to update the grid above. Compare the estimators under repeated shuffling below.</p>
   </section></div>
   <div class="lab" id="localMI">
     <div class="bar"><h3>One neighborhood at a time</h3><button class="expand"></button></div>
     <div class="split"><figure><svg id="neighborhood" viewBox="0 0 480 325" role="img"></svg><figcaption id="neighborCount"></figcaption></figure>
     <div class="panel">
-      <label>Neighbors k <output id="neighborOut"></output><input type="range" id="neighbors" min="1" max="15" value="3"></label>
-      <label>Focus pair <output id="focusOut"></output><input type="range" id="focus" min="1" value="1"></label>
-      <label>Bins per axis <output id="localBinsOut"></output><input type="range" id="localBins" min="2" max="20" value="8"></label>
+      <label for="neighbors">Neighbors k <output id="neighborOut"></output><input type="range" id="neighbors" min="1" max="15" value="3"></label>
+      <label for="focus">Focus pair <output id="focusOut"></output><input type="range" id="focus" min="1" value="1"></label>
+      <label for="localBins">Bins per axis <output id="localBinsOut"></output><input type="range" id="localBins" min="2" max="20" value="8"></label>
       <strong id="continuous"></strong><p id="discrete"></p><button id="randomizeMI">Shuffle again</button>
     </div></div>
   </div>
@@ -172,29 +224,31 @@
     <section><h3>Two estimates, different targets</h3>
       <p>The entropy calculation describes the chosen bin labels. Moving a boundary can change the answer even if no observation moves. Adaptive rules such as Freedman–Diaconis choose widths from the data and still impose boundaries. Fix the resolution before testing. Searching for the smallest p-value across many grids changes the test.</p>
       <p>The continuous Kraskov–Stögbauer–Grassberger estimator (KSG 1) averages local counts over every pair. Small k resolves fine structure with greater sampling variation. Larger k smooths over details. The focus slider changes only the explanation of a single neighborhood.</p>
-      <details><summary>How do the strips give bits?</summary><p>Use the larger of the two absolute standardized coordinate differences as distance. Exclude the focus and count strict distances below the kth joint radius separately in each coordinate. With Hⱼ = 1 + 1/2 + … + 1/j and H₀ = 0, the estimate in bits is</p>
-      <p class="formula">[Hₖ₋₁ + Hₙ₋₁ − average(Hₙₓ + Hₙᵧ)] / ln 2</p>
+      <details><summary>How do the strips give bits?</summary><p>Use the larger of the two absolute standardized coordinate differences as distance. Exclude the focus and count strict distances below the kth joint radius separately in each coordinate. With <math><msub><mi>H</mi><mrow><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>+</mo><mo>…</mo><mo>+</mo><mn>1</mn><mo>/</mo><mi>j</mi></math> and <math><msub><mi>H</mi><mrow><mn>0</mn></mrow></msub><mo>=</mo><mn>0</mn></math>, the estimate in bits is</p>
+      <p class="formula">
+  <math display="block"><mfrac><mrow><msub><mi>H</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>H</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">(</mo><msub><mi>H</mi><msub><mi>n</mi><mi>x</mi></msub></msub><mo>+</mo><msub><mi>H</mi><msub><mi>n</mi><mi>y</mi></msub></msub><mo stretchy="false">)</mo></mrow><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn></mrow></mfrac></math>
+</p>
       <p>Here H denotes a harmonic number. We display the raw estimate, including possible negative values from finite samples. True MI cannot be negative. Some software reports nats and clips estimates at zero.</p></details>
       <p><strong>Beware of duplicates.</strong> A pairs bootstrap repeats identical points. As <a href="#piras">Piras and colleagues</a> demonstrate, repeated points can create spurious information. Zero neighbor distances violate the continuous estimator’s assumptions. The effects interval above therefore uses fixed bins only. Its endpoints can still have poor coverage near independence or on sparse grids. For KNN, compare the same k with shuffled data and try fresh simulated samples.</p>
       <p>With zero noise a nonconstant deterministic smooth response here has a singular joint distribution. Its continuous MI is infinite. Neither the finite neighborhood estimate nor the grid recovers a finite universal score for that curve.</p>
     </section>
     <section id="curve"><h2>Which curve would you fit?</h2>
-      <p>MI can reveal a relationship without telling us its shape. Suppose a sensor rises rapidly and approaches a ceiling A. A candidate mean response is A(1 − exp(−kx)). A larger k approaches the ceiling sooner. Unlike adding x² as a predictor, this model is nonlinear in an unknown parameter inside the exponential.</p>
-      <p>For any trial k, let gᵢ = 1 − exp(−kxᵢ). The best amplitude is A = Σgᵢyᵢ / Σgᵢ². Change k to reduce the sum of squared vertical residuals. Then compare your choice with a search over the slider grid.</p>
+      <p>MI can reveal a relationship without telling us its shape. Suppose a sensor rises rapidly and approaches a ceiling A. A candidate mean response is <math><mrow><mi>A</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mi>−</mi><mi>k</mi><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>. A larger k approaches the ceiling sooner. Unlike adding x² as a predictor, this model is nonlinear in an unknown parameter inside the exponential.</p>
+      <p>For any trial k, let <math><msub><mi>g</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mi>k</mi><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo></math>. The best amplitude is <math><mi>A</mi><mo>=</mo><mo>∑</mo><msub><mi>g</mi><mrow><mi>i</mi></mrow></msub><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub><mo>/</mo><mo>∑</mo><msup><msub><mi>g</mi><mrow><mi>i</mi></mrow></msub><mrow><mn>2</mn></mrow></msup></math>. Change k to reduce the sum of squared vertical residuals. Then compare your choice with a search over the slider grid.</p>
     </section>
   </div>
-  <p class="source">Constructed example · 16 unitless inputs spaced by 0.5 from 0.5 to 8. Responses follow A = 8 and k = 0.55 plus 0.28 sin(4i), starting at i = 0.</p>
+  <p class="source">Constructed example · 16 unitless inputs spaced by 0.5 from 0.5 to 8. Responses follow <math><mi>A</mi><mo>=</mo><mn>8</mn></math> and <math><mi>k</mi><mo>=</mo><mn>0.55</mn></math> plus 0.28 sin(4i), starting at <math><mi>i</mi><mo>=</mo><mn>0</mn></math>.</p>
   <div class="lab"><div class="bar"><h3>Fit a saturating response</h3><button class="expand"></button></div>
     <div class="split"><figure><svg id="saturation" viewBox="0 0 460 285" role="img"></svg><figcaption>Response versus input. Compare the orange curve and its residuals with the dashed least-squares line.</figcaption></figure>
-    <div class="panel"><label>Rate k <output id="rateOut"></output><input type="range" min=".05" max="1.5" step=".01" value=".2" id="rate"></label><button id="minimize">Find best grid fit</button><p id="sseOut"></p></div></div>
+    <div class="panel"><label for="rate">Rate k <output id="rateOut"></output><input type="range" min=".05" max="1.5" step=".01" value=".2" id="rate"></label><button id="minimize">Find best grid fit</button><p id="sseOut"></p></div></div>
   </div>
   <div class="lesson-text">
     <section id="what-if"><h2>What if we saw only the first few inputs?</h2><p>For small kx, the response is approximately Akx. Many combinations of amplitude and rate have almost the same product. Where would you collect another observation to distinguish them?</p></section>
     <section id="evaluate"><h2>How good is our answer?</h2><p>Report the sample size, resolution or k, units and comparison with shuffled data. For prediction, check residuals and test the chosen curve on fresh observations. Would the same model make physical sense outside the measured range?</p>
-      <p>Several curves may follow the same observations. Tomorrow another engineer will take measurements with this instrument.</p>
-      <a href="prediction.html">Will the curve predict a new reading? →</a>
+      <p>Several curves can follow the same sensor readings. A more flexible curve may even follow the noise. How could we tell which features will show up again?</p>
+      <a href="prediction.html">Does the best fit make the best prediction? →</a>
     </section>
-    <section id="sources"><h2>Data and references</h2>
+    <section id="sources"><h2>Data and references</h2><p>Shun-ichi Amari (2016), <a href="https://doi.org/10.1007/978-4-431-55978-8" target="_blank" rel="noopener noreferrer">Information Geometry and Its Applications</a>, Springer, §§2.8.2–2.8.3, pp. 46–47. We use base-two logarithms for bits.</p>
       <p>All examples are simulated or constructed as described above.</p>
       <p>The <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mutual_info_score.html" target="_blank" rel="noopener noreferrer">discrete mutual information formula</a> is expressed here with base-two logarithms for bits. See also <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.adjusted_mutual_info_score.html" target="_blank" rel="noopener noreferrer">the effect of chance agreement</a>.</p>
       <p id="dedeo">DeDeo, Hawkins, Klingenstein and Hitchcock (2013), <a href="https://www.mdpi.com/1099-4300/15/6/2246" target="_blank" rel="noopener noreferrer">Bootstrap Methods for the Empirical Study of Decision-Making and Information Flows in Social Systems</a>. Entropy 15, 2246–2276. Discrete MI and bootstrap bias correction. The four-observation example is illustrative.</p>

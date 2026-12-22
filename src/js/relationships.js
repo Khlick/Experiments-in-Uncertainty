@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import './expand.js';
 import {fit,calibration,crossValidation,information,shuffle} from './association.js';
 import {dot,line,label,grid,teal,orange} from './plot.js';
@@ -35,7 +36,10 @@ function sensor() {
     set('cv',fmt(cv)+' mV');
     const modified=points.some((p,i)=>p[1]!==calibration[i][1]);
     set('checkFit',(modified?'Edited':'Original')+' pairs · Fitting error '+fmt(model.rmse)+' mV. Leave-one-out error '+fmt(cv)+' mV. The largest absolute fitted residual is '+fmt(Math.max(...model.residuals.map(Math.abs)))+' mV.');
-    set('equation',(modified?'Edited':'Original')+' pairs · ŷ = '+fmt(model.intercept)+(model.slope<0?' − ':' + ')+fmt(Math.abs(model.slope))+'x · Selected residual '+fmt(model.residuals[index])+' mV');
+    const fitLabel=document.createElement('span');
+    showMath(fitLabel,'ŷ = '+fmt(model.intercept)+(model.slope<0?' − ':' + ')+fmt(Math.abs(model.slope))+'x');
+    get('equation').replaceChildren((modified?'Edited':'Original')+' pairs · ',fitLabel,
+      ' · Selected residual '+fmt(model.residuals[index])+' mV');
     const maxError=Math.max(1,Math.ceil(Math.max(...model.residuals.map(Math.abs))));
     const E=e=>78-48*e/maxError;
     let svg=label(60,17,'Output (mV)','start'), errors=label(60,16,'Residual (mV)','start');
@@ -99,23 +103,10 @@ function scatter(id,row,residual=false) {
   ink+=line(x(a),y(residual?0:model.predict(a)),x(b),y(residual?0:model.predict(b)),orange);
   display(id,ink+xs.map((u,i)=>dot(x(u),y(ys[i]),4)).join(''),residual?'Residual versus x':'Response versus x');
 }
-// Fixed random stream keeps the same inputs and noise across the four patterns.
-let seed=2026;
-function uniform() {
-  seed=seed*16807%2147483647;
-  return seed/2147483647;
-}
-const observations=Array.from({length:90},()=>[
-  1+8*uniform(),Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform())
-]);
+import {responsePairs} from './conditional.js';
 function example() {
   const kind=get('example').value;
-  const row=kind==='Order' ? grid(1,9,24).map(x=>[x,1+8*(x/9)**4])
-    : observations.map(([x,e])=>{
-      const y=kind==='Fan'?1.4+.7*x+(.1+.16*x)*e:
-        kind==='Curve'?1.5+.4*(x-5)**2+.58*e:kind==='Flat'?5+1.2*e:1.4+.7*x+.78*e;
-      return [x,y];
-    });
+  const row=kind==='Order' ? grid(1,9,24).map(x=>[x,1+8*(x/9)**4]) : responsePairs(kind);
   scatter('raw',row);
   scatter('rankView',ranked(row));
   scatter('spread',row,true);

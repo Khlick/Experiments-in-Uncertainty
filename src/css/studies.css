@@ -21,3 +21,11 @@
 .studies .split svg text {font-size:18px}
 .studies .panel {grid-template-columns:1fr}
 }
+
+#lookPlot {max-height:48vh}
+#looks figure {padding:1em}
+#looks select {width:auto;margin:0}
+#looks .bar label {flex-wrap:wrap}
+
+#groupPlot {touch-action:pan-y;cursor:ew-resize}
+#sliceControls[hidden] {display:none}

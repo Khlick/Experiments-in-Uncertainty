@@ -58,7 +58,8 @@ export function periodogram(data,hann){
   const {re,im}=fft(data.map((v,i)=>v*w[i]));
   const power=bins(n/2+1).map(k=>factor(k,n)*(re[k]**2+im[k]**2)/(fs*energy));
   const amplitude=power.map((_,k)=>factor(k,n)*Math.hypot(re[k],im[k])/sum);
-  return {power,amplitude,w,gain:sum/n,meanSquare:energy/n};
+  const weightedPower=data.reduce((total,v,i)=>total+(v*w[i])**2,0)/energy;
+  return {power,amplitude,w,gain:sum/n,meanSquare:energy/n,weightedPower};
 }
 export function welch(data,length,hann,overlap){
   const frames=[],hop=overlap?length/2:length;

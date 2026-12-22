@@ -103,3 +103,35 @@ td,th {border-bottom:1px solid var(--grid);padding:.45em}
 .fourInspect span {display:grid;grid-template-columns:repeat(2,1.65em);margin-top:.6em}
 .fourInspect b {border:1px solid var(--grid);text-align:center}
 @media(max-width:520px){#fourMI svg text {font-size:19px}}
+
+.windowCharts {display:grid;grid-template-columns:450fr 220fr;width:min(100%,960px);margin:.8em auto}
+.windowCharts svg {width:100%;height:auto;max-height:none;min-width:0}
+.windowCharts text {font-size:13px}
+#windowScatter {touch-action:pan-y;cursor:ew-resize}
+#windowLab label {display:flex;align-items:center;gap:.5em}
+#windowLab select {width:auto;margin:0}
+#windowLab output {font-variant-numeric:tabular-nums;color:var(--teal)}
+#windowNote {background:var(--panel)}
+@media(max-width:640px){
+  .windowCharts {grid-template-columns:1fr}
+  #windowHistogram {width:62%;margin:auto}
+  .windowCharts text {font-size:16px}
+  #windowLab .metrics {grid-template-columns:1fr}
+  #windowLab .metrics div {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4em;padding:.65em;border-bottom:1px solid var(--grid)}
+  #windowLab .metrics output {margin:0;font-size:1em}
+}
+
+#projectionLab .source {padding:1em 1.4em;margin:0}
+#projectionLab .bar label {display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#projectionLab svg text {font-size:17px}
+#projectionLab figcaption {font-size:.9em}
+
+#miGeometry .bar label {display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#miGeometry figure {text-align:center;min-width:0;padding:.7em}
+#miGeometry svg {width:100%;max-height:39vh;cursor:crosshair}
+#miGeometry svg text {font-size:15px}
+#miGeometry figcaption {font:1em Consolas,monospace}
+#miGeometry .source,#mixReadout {padding:.8em 1.3em;margin:0}
+#mixReadout {text-align:center;font-variant-numeric:tabular-nums}
+#miGeometry .metrics div:nth-child(2) output {color:var(--orange)}
+@media(max-width:700px){#miGeometry .diagnostics {grid-template-columns:1fr}}

@@ -1,4 +1,5 @@
 import {dot, grid, label, line, path, teal, orange} from './plot.js';
+import {suggestedWidths} from './binning.js';
 import {gaussian} from './sampling.js';
 
 const get = id => document.getElementById(id);
@@ -110,12 +111,26 @@ export function geyser(waits) {
     get('interval').textContent = interval+' · bandwidth '+h+' min';
     get('estimate').textContent = 'Observed '+percent(observed/n)+' ('+observed+' of '+n+'). The smooth curve estimates '+percent(area)+'.';
     const a = bin(average), k = bins.get(a);
-    get('example').textContent = 'Bin ['+a+', '+(a+width)+') · '+k+' waits · area '+percent(k/n);
+    get('example').innerHTML = `<math><mtext>Bin </mtext><mo>[</mo><mn>${a}</mn><mo>,</mo><mn>${a+width}</mn><mo>)</mo></math>
+      <math><mtext>Area</mtext><mo>=</mo><mfrac><mn>${k}</mn><mn>${n}</mn></mfrac><mo>≈</mo><mn>${percent(k/n)}</mn></math>`;
   }
   function show(next) {view=next;render();}
   buttons.forEach(button => button.onclick = () => show(button.dataset.view));
   document.querySelectorAll('.settings input').forEach(input => input.oninput = render);
+  const widths=suggestedWidths(waits);
+  const rule=get('binRule');
+  function explain(){
+    get('ruleNote').textContent=rule.value==='manual'?'':widths[rule.value].toFixed(2)+' min suggested · rounded to whole minutes';
+  }
+  rule.onchange=()=>{
+    if(rule.value!=='manual') get('width').value=Math.round(widths[rule.value]);
+    explain();
+    render();
+  };
+  get('width').oninput=()=>{rule.value='manual';explain();render();};
   get('resetView').onclick = () => {
+    rule.value='manual';
+    explain();
     document.querySelectorAll('.settings input').forEach(input => {
       if (input.type === 'checkbox') input.checked = input.defaultChecked;
       else input.value = input.defaultValue;

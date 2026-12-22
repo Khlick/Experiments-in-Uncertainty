@@ -28,10 +28,10 @@
     <p>Suppose the boxes came from different production lots. What could we change before the first test to separate a difference between lots from a difference between lubricants?</p>
   </section>
   <div class="lesson-links"><a href="#explore">Assign treatments</a><a href="#math">The mathematics</a><a href="#what-if">Test order</a><a href="#evaluate">Check the design</a></div>
-  <h2 id="explore">Explore</h2>
+  <h2 id="explore">Which bearings get the new lubricant?</h2>
   <p class="lead">Our response is peak friction torque in millinewton metres (mN·m) during one run at fixed load, speed and temperature. Lower is better. Each of the twelve bearings receives one treatment, standard (S) or new (N). The standard lubricant is the control. The bearing is the <strong>experimental unit</strong> because we can assign its treatment separately.</p>
   <p>Start with the true lubricant effect set to zero. Switch individual bearings or let the computer assign them. Can you make the apparent difference disappear without changing the lubricant effect?</p>
-  <p class="source">Data · Constructed for illustration. Each lot has six baseline torques at ±1, ±2 and ±3 mN·m from its center. Lot 1 is centered at 20. The lot gap raises the center of lot 2. The new lubricant adds the same effect to every bearing that receives it.</p>
+  <p class="source">Data · Constructed for illustration. Each lot has six baseline torques at <math><mo>±</mo><mn>1</mn><mo>,</mo><mo>±</mo><mn>2</mn></math> and <math><mo>±</mo><mn>3</mn></math> mN·m from its center. Lot 1 is centered at 20. The lot gap raises the center of lot 2. The new lubricant adds the same effect to every bearing that receives it.</p>
   <div class="lab experiment" id="allocation">
     <div class="bar"><button id="byLot">One lot per treatment</button><button id="randomize">Randomize all</button><button id="blocked">Randomize within lots</button><button class="expand"></button></div>
     <div class="split">
@@ -42,8 +42,8 @@
         <figcaption>Select a numbered bearing to switch its treatment. Each dot is one run. Teal and orange identify the lots. Dashed ticks mark the treatment means.</figcaption>
       </figure>
       <div class="panel">
-        <label>Lot gap <output id="lotValue"></output><input id="lotGap" type="range" min="0" max="10" value="6"></label>
-        <label>True effect of N <output id="effectValue"></output><input id="effect" type="range" min="-5" max="5" value="0"></label>
+        <label for="lotGap">Lot gap <output id="lotValue"></output><input id="lotGap" type="range" min="0" max="10" value="6"></label>
+        <label for="effect">True effect of N <output id="effectValue"></output><input id="effect" type="range" min="-5" max="5" value="0"></label>
         <div aria-live="polite">Mean torque, N − S<strong id="contrast"></strong><span id="imbalance"></span></div>
       </div>
     </div>
@@ -51,20 +51,27 @@
   <div class="lesson-text">
     <section id="math">
       <h2>The mathematics</h2>
+      <h3>Which part of the experiment could mislead us?</h3>
+      <p>First decide which bearings we want to learn about. <strong>Sampling</strong> selects bearings from that population. <strong>Assignment</strong> determines which lubricant each selected bearing receives. <strong>Replication</strong> gives each lubricant several independently treated bearings. Reading the same torque trace six times cannot replace six bearings.</p>
+      <p>Imagine a technician choosing the smoothest bearings for the new lubricant. Even if both lubricants work equally well, this rule tends to favor the new one. That systematic tendency is <strong>bias</strong>. Testing more bearings under the same rule can make a misleading result look very precise.</p>
       <h3>What did the first comparison measure?</h3>
-      <p>With one lot per treatment, knowing the lubricant tells you the lot. Their effects are <strong>confounded</strong>. Even a perfectly calibrated instrument cannot separate them. At the starting settings the apparent penalty is 26 − 20 = 6 mN·m. The entire difference comes from the two production lots.</p>
+      <p>With one lot per treatment, knowing the lubricant tells you the lot. Their effects are <strong>confounded</strong>. Even a perfectly calibrated instrument cannot separate them. At the starting settings the apparent penalty is <math><mn>26</mn><mo>−</mo><mn>20</mn><mo>=</mo><mn>6</mn></math> mN·m. The entire difference comes from the two production lots.</p>
       <p>For a bearing with baseline torque b, the standard gives b and the new lubricant gives b + δ. In this model the measured difference is</p>
-      <p class="formula">mean(N) − mean(S) = δ + (b̄<sub>N</sub> − b̄<sub>S</sub>)</p>
+      <p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo><mo>−</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mi>δ</mi><mo>+</mo><mo stretchy="false">(</mo><msub><mover><mi>b</mi><mo accent="true">‾</mo></mover><mi>N</mi></msub><mo>−</mo><msub><mover><mi>b</mi><mo accent="true">‾</mo></mover><mi>S</mi></msub><mo stretchy="false">)</mo></mrow></math>
+</p>
       <p>The last term compares the baseline torques of the assigned groups. In a real single-run experiment, we would never see both outcomes for the same bearing. Here you can set δ to zero to isolate the effect of the assignment.</p>
       <h3>What does randomization buy us?</h3>
       <p><strong>Randomize all</strong> gives six randomly chosen bearings N and the remaining six S. Try several allocations. The rule gives every bearing the same chance of receiving N. A particular assignment can still put most of lot 2 in one group.</p>
-      <p><strong>Randomize within lots</strong> treats each lot as a block. Choose three bearings at random for N within each lot. Both treatment groups now contain half of their bearings from lot 2. Move the lot gap from zero to ten. Both means move together. Why can the contrast still differ from δ?</p>
+      <p><strong>Randomize within lots</strong> treats each lot as a <strong>block</strong>, a group defined before assignment by a feature likely to affect the response. Choose three bearings at random for N within each lot. Both treatment groups now contain half of their bearings from lot 2. Move the lot gap from zero to ten. Both means move together. Why can the contrast still differ from δ?</p>
       <details><summary>Separate the lot effect from individual differences</summary>
-        <p>Let g be the lot gap and q the fraction of each treatment group drawn from lot 2. The contribution of lot to the contrast is g(q<sub>N</sub> − q<sub>S</sub>). Blocking makes this term zero. The individual offsets within each lot can still be unbalanced. An analysis of real results should retain the block labels.</p>
+        <p>Let g be the lot gap and q the fraction of each treatment group drawn from lot 2. The contribution of lot to the contrast is <math><mrow><mi>g</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>N</mi></msub><mo>−</mo><msub><mi>q</mi><mi>S</mi></msub><mo stretchy="false">)</mo></mrow></math>. Blocking makes this term zero. The individual offsets within each lot can still be unbalanced. An analysis of real results should retain the block labels.</p>
       </details>
       <h3>Twelve bearings or twelve readings?</h3>
       <p>Suppose we record ten readings during each run. That gives 120 readings, twelve bearing-level peaks and twelve assigned units. Denser recording can help locate a peak. It cannot tell us how another bearing would respond. If we instead apply one lubricant to an entire box at once, which unit receives the treatment?</p>
-    </section>
+<details class="reasoning"><summary>What if every new bearing comes from one lot?</summary>
+<p>Suppose one lot has less friction even with standard lubricant. If we use the new lubricant only on that lot, either change could account for the improvement. Randomly assigning both lubricants within each lot gives us a comparison in which the lot stays fixed.</p></details>
+</section>
     <section id="what-if">
       <h2>What if…?</h2>
       <h3>What if every bearing tries both lubricants?</h3>
@@ -81,8 +88,8 @@
         <figcaption>Read across each row. A point to the right of zero means the new lubricant took more torque, whichever run came first.</figcaption>
       </figure>
       <div class="panel">
-        <label>Second-run shift <output id="periodValue"></output><input type="range" id="period" min="-5" max="5" value="3"></label>
-        <label>Residue from N <output id="residueValue"></output><input id="residue" type="range" min="0" max="5" value="0"></label>
+        <label for="period">Second-run shift <output id="periodValue"></output><input type="range" id="period" min="-5" max="5" value="3"></label>
+        <label for="residue">Residue from N <output id="residueValue"></output><input id="residue" type="range" min="0" max="5" value="0"></label>
         <div aria-live="polite">Mean paired difference<strong id="pairedResult"></strong><span id="orderCount"></span></div>
       </div>
     </div>
@@ -98,11 +105,12 @@
       <div class="check"><small>Before collecting data</small>
         <p>Write a test plan another team could follow. Identify the target population, the unit receiving treatment, the control, the assignment rule and the response with units. Specify how you will handle a failed run before seeing its torque. Could the person selecting each peak work from coded treatment labels?</p>
       </div>
-      <p>If we measured each bearing a hundred times, how many independent tests would we have? A biologist faces the same choice when collecting cells from animals.</p>
+      <p>If we took a hundred readings from each bearing, would that give us 1,200 independent treatment assignments? A biologist faces the same choice when collecting cells from animals.</p>
       <a href="units.html">Are 300 cells 300 replicates? →</a>
     </section>
     <section id="sources">
       <h2>Data and references</h2>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, 2nd ed., §§5.4, 10.1 and 10.4, sampling, experiments and paired comparisons.</p>
       <p>Both bearing experiments use constructed values and randomized assignments generated in the browser. They make no performance claims about commercial lubricants.</p>
       <p>NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i> · <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm" target="_blank" rel="noopener noreferrer">Randomized block designs</a>.</p>
       <p>Penn State · <a href="https://online.stat.psu.edu/stat502/Lesson12" target="_blank" rel="noopener noreferrer">Cross-over repeated measure designs</a> and <a href="https://online.stat.psu.edu/stat505/Lesson09" target="_blank" rel="noopener noreferrer">Repeated measures analysis</a>.</p>

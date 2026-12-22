@@ -10,7 +10,7 @@ Explore probability, statistical inference and numerical methods through interac
 
 - [Seeing data](https://khlick.github.io/Interactives/seeing-data.html) — What can an average hide?
 - [Learning from samples](https://khlick.github.io/Interactives/clt.html) — Why does the bell curve keep appearing?
-- [Finding relationships](https://khlick.github.io/Interactives/nonlinear.html) — Can zero correlation hide a relationship?
+- [Finding relationships](https://khlick.github.io/Interactives/nonlinear.html) — Does zero correlation mean independence?
 - [Bayesian inference](https://khlick.github.io/Interactives/bayes.html) — What does a positive test tell us?
 
 ## Run locally
@@ -27,13 +27,13 @@ Open [the local textbook](http://127.0.0.1:8137/). No build step is required.
 
 - Run `npm test` with Node.js to check the numerical models.
 - Edit [the table of contents](src/js/contents.js) to organize chapters and lessons.
-- See [the authoring guide](AUTHORING.md) for the page structure and publishing workflow.
+- Use the [lesson template](lesson-template.html) as the starting point for a new page.
 
 Each chapter includes sources for its data and mathematical methods.
 
 ## Attribution and reuse
 
-© 2026 Khris Griffis, [Experiments in Uncertainty](https://khlick.github.io/Interactives/).
+© 2026-2027 Khris Griffis, [Experiments in Uncertainty](https://khlick.github.io/Interactives/).
 
 Original prose and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original software is licensed under the [Apache License 2.0](LICENSE). Retain applicable [attribution notices](NOTICE). Both allow commercial and noncommercial use under their terms.
 

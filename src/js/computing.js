@@ -1,3 +1,4 @@
+import {showMath} from './math.js';
 import {duration} from './step-motion.js';
 import './expand.js';
 import {playback} from './playback.js';
@@ -38,7 +39,8 @@ function windLab(data){
     get('records').innerHTML=data.slice(begin,Math.min(last+1,begin+5)).map(r=>
       '<tr class="'+(r.t===i?'now':step&&r.t===i-1?'before':'')+'">'+[r.t+1,r.t,f(r.v),f(r.p),r.v>=threshold?'Yes':'No'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
     const second=get('bug').value==='repeat'?left:right;
-    get('trace').textContent=step?'('+f(left.p)+' + '+f(second.p)+') / 2 × 1 s ≈ '+f(area)+' J':'Initialize energy to 0 J. The first interval needs two readings.';
+    if(step) showMath(get('trace'),'('+f(left.p)+' + '+f(second.p)+') / 2 × 1 s ≈ '+f(area)+' J');
+    else get('trace').textContent='Initialize energy to 0 J. The first interval needs two readings.';
     results('windResults',[['Intervals used',step+' / '+(last-first)],['Energy',f(energy)+' J'],['Full slice reference',f(reference)+' J'],['Difference',f(energy-reference)+' J']]);
     get('cursor').value=step;
     get('cursorOut').value='Row '+(i+1);
@@ -78,7 +80,7 @@ function moveCards(before,action){
   for(const [id,{node,box}] of after){
     const from=before.get(id)?.box;
     if(!from){
-      node.animate([{opacity:0},{}],ms);
+      node.animate([{transform:'translateY(-6px)'},{transform:'none'}],ms);
       continue;
     }
     const dx=from.left-box.left,dy=from.top-box.top;

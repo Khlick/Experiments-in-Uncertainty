@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image bootstrap · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+  <link rel="stylesheet" href="src/css/spatial.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral spatial">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How many observations are in an image?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>A camera records 1,024 pixels. If one bright spot lights up several pixels, how precisely can we estimate the average brightness of the process that produced the image?</p></section>
+<div class="lesson-text"><section id="explore"><h2>Keep the neighbors together</h2>
+<p>On the <a href="spatial.html">Soho map</a>, two households could share a water source. Here adjacent pixels share inputs. Look for a bright patch in the original image. Choose <strong>One draw</strong> and compare what survives in each copy. The orange outline traces the first square from its original position to the upper left of the block copy. It may wrap across an edge. Each copy contributes one mean to its histogram.</p>
+<p class="source">Data · Simulated 32 × 32 intensity field in arbitrary units. Each pixel starts at 50 and adds a scaled sum of random signs from a square neighborhood. Brighter pixels have larger values. The color scale saturates below 35 and above 65. Both copies sample the same original field with replacement.</p></section></div>
+<div class="lab"><div class="bar"><button class="primary" id="one">One draw</button><button id="play">Play</button><button id="batch">Add 1,000</button><button id="clear">Reset draws</button><button id="fresh">New image</button><button class="expand"></button></div>
+<div class="bar"><label>Shared input width <select id="width"><option>1</option><option>2</option><option selected>4</option><option>8</option></select> px</label>
+<label>Block side <select id="block"><option>1</option><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select> px</label><strong id="count"></strong></div>
+<div class="images"><figure><strong>Original</strong><div class="patch"><canvas width="32" height="32" id="im0" aria-label="Original"></canvas><svg viewBox="0 0 32 32" id="trace0" aria-hidden="true"></svg></div><figcaption id="cap0"></figcaption></figure><figure><strong>Single pixels</strong><canvas width="32" height="32" id="im1" aria-label="Single pixels"></canvas><figcaption id="cap1"></figcaption></figure><figure><strong>Square blocks</strong><div class="patch"><canvas width="32" height="32" id="im2" aria-label="Square blocks"></canvas><svg viewBox="0 0 32 32" id="trace2" aria-hidden="true"></svg></div><figcaption id="cap2"></figcaption></figure></div>
+<div class="pairCharts"><figure><strong>Pixel bootstrap</strong><svg id="pixels" viewBox="0 0 360 166"></svg></figure><figure><strong>Block bootstrap</strong><svg id="blocks" viewBox="0 0 360 166"></svg></figure></div>
+<div class="results" id="errors"></div></div>
+<div class="lesson-text"><p>Both histograms count resampled means on identical scales. The orange line marks the original mean. The standard error (SE) below each distribution is the sample standard deviation of those means. Compare it with the known SE across independently generated images.</p>
+<section id="math"><h2>How much do two pixels share?</h2>
+<p>Give each grid location an independent sign, +1 or −1 with equal probability. For width w, sum the signs in a w × w window starting there, wrapping around both edges. Multiply by 5/w and add 50. Each pixel has mean 50 and standard deviation 5. For <math><mi>w</mi><mo>=</mo><mn>4</mn></math>, horizontal neighbors share 12 of their 16 signs. Their correlation is <math><mn>12</mn><mo>/</mo><mn>16</mn><mo>=</mo><mn>0.75</mn></math>.</p>
+<p>Each sign appears in w² windows. When we average all 1,024 pixels, each independent sign therefore carries weight 5w/1,024. Adding the variances of those weighted signs gives</p>
+<p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mtext mathvariant="normal">image mean</mtext><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mo>=</mo><msqrt><mrow><mn>1</mn><mo>,</mo><mn>024</mn><mo stretchy="false">(</mo><mn>5</mn><mi>w</mi><mi>/</mi><mn>1</mn><mo>,</mo><mn>024</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mfrac><mrow><mn>5</mn><mi>w</mi></mrow><mn>32</mn></mfrac></mrow></math>
+</p>
+<p>For <math><mi>w</mi><mo>=</mo><mn>4</mn></math>, the SE is 0.625 units. Independent pixels would give 0.15625. In terms of precision for the mean, this image behaves like 64 independent pixels of the same variance.</p></section>
+<section id="shiftImage"><h2>How far does the resemblance reach?</h2>
+<p>Shift the image by one pixel to the right. Now move one pixel down as well. How many inputs still overlap? A diagonal step spans <math><msqrt><mn>2</mn></msqrt></math> pixel widths. Compare directions at similar physical distances.</p>
+<details class="reasoning"><summary>Why divide squared pixel differences by two?</summary>
+<p>For two readings with common mean and variance σ², the expected squared difference is 2σ² minus twice their covariance. Dividing by two gives σ² minus the covariance. Far apart, uncorrelated pixels reach σ² in expectation. A brightness gradient can break the common-mean assumption.</p></details>
+</section></div>
+<p class="source">Data · The same simulated 32 × 32 field above. Each shift pairs all 1,024 pixels with wrapped neighbors. Change the shared input width above to change the correlation range.</p>
+<div class="lab" id="offsetLab"><div class="bar"><h3>Slide the same image over itself</h3><button class="expand"></button></div>
+<div class="bar"><label>Steps <input type="range" id="shift" min="0" max="12" step="1" value="1"><output for="shift" id="shiftOut"></output></label>
+<label>Direction <select id="direction"><option value="horizontal">Right</option><option value="diagonal">Down and right</option></select></label></div>
+<div class="images">
+<figure>Original<canvas id="imOriginal" width="32" height="32" aria-label="Original field"></canvas><figcaption id="capOriginal"></figcaption></figure>
+<figure>Shifted neighbor<canvas id="imShift" width="32" height="32" aria-label="Neighbor values aligned to original locations"></canvas><figcaption id="capShift"></figcaption></figure>
+<figure>Absolute difference<canvas id="imDelta" width="32" height="32" aria-label="Absolute intensity differences"></canvas><figcaption id="capDelta"></figcaption></figure>
+</div>
+<p class="readout">Each pixel in the middle image shows its neighbor’s intensity at the original location. Brighter pixels on the right mean larger differences, on a scale from 0 to 30 with larger differences saturated. Try zero steps.</p>
+<div class="pairCharts"><figure><svg id="pixelPairs" role="img" aria-label="Each pixel pairs with its shifted neighbor. Larger dots indicate repeated pairs. The dashed line marks equal values." viewBox="0 0 520 275"></svg><figcaption>Each pixel pairs with its shifted neighbor. Larger dots indicate repeated pairs. The dashed line marks equal values.</figcaption></figure>
+<figure><svg id="variogram" role="img" aria-label="Teal shows the sample semivariogram. The large dot marks your shift. Orange gives the model expectation." viewBox="0 0 520 275"></svg><figcaption>Teal shows the sample semivariogram. The large dot marks your shift. Orange gives the model expectation.</figcaption></figure></div><div class="results" id="offsetLabStats"></div></div>
+<div class="lesson-text">
+<p>The empirical <strong>semivariance</strong> at a shift is half the average squared difference between paired intensities. With common mean and variance it estimates variance minus covariance. At d horizontal steps the shared fraction is <math><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><mi>d</mi><mi>/</mi><mi>w</mi><mo stretchy="false">)</mo></mrow></math>. Along the diagonal square that fraction. Multiply the unshared fraction by 25 to predict semivariance.</p>
+<p>Here inputs stop overlapping after w steps. Try patches wider than that range, then check how many fit. At the same precision for estimating the mean, this image is equivalent to 1,024/w² independent pixels of variance 25. Finer sampling of the same shared structure need not deliver more independent information.</p>
+<section id="what-if"><h2>What if we resample larger patches?</h2>
+<p>Extend the <a href="fuji.html">time series block bootstrap</a> in two directions. Choose a starting pixel uniformly at random. Copy a b × b square, wrapping at the edges. Repeat independently until (32/b)² squares tile the copy. Candidate windows overlap in the source. Each copied patch preserves local relationships inside it, while seams interrupt them.</p>
+<p>Try <math><mi>b</mi><mo>=</mo><mn>1</mn></math>, 8 and 32. At 1 the two methods follow the same sampling rule. At 32 every draw merely shifts the whole image. Its mean never changes. A zero bootstrap SE here tells us we ran out of independent choices for the mean.</p></section>
+<section id="evaluate"><h2>How good is our answer?</h2>
+<p>Look for blocks wide enough to capture the dependence and small enough to leave many patches. Compare several sizes and repeat with a new image. More draws stabilize the histograms but cannot restore spatial variation missing from the original field.</p>
+<p>This model has the same statistical behavior everywhere and wraps by construction. A real image might have a brightness gradient or distinct tissues. Joining opposite edges could introduce false neighbors. If the aim is to compare patients, resampling pixels from one scan cannot measure patient-to-patient variation.</p>
+<p>In the simulated image we knew exactly how neighbors shared information. Back in Soho, we can see where death marks gather. How could we tell whether the same streets also experienced a surge at the same time?</p><a href="clustering.html">Did nearby events happen together? →</a></section>
+<section id="sources"><h2>Data and references</h2><p>Esri, <a target="_blank" rel="noopener noreferrer" href="https://pro.arcgis.com/en/pro-app/3.6/help/analysis/geostatistical-analyst/creating-empirical-semivariograms.htm">Creating empirical semivariograms</a>.</p><p>S. N. Lahiri (2003), <a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/book/10.1007/978-1-4757-3803-2">Resampling Methods for Dependent Data</a>, chapter 12, spatial block resampling on a regular grid. The periodic field, exact benchmark and wrapped sampling windows are teaching choices for this experiment.</p></section><a data-back href="./#spatial">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/image-bootstrap.js"></script></body></html>

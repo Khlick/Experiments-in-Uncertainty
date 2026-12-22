@@ -1,9 +1,10 @@
+import {readout} from './math.js';
 import {line,label,dot} from './plot.js';
 import {swarm} from './runs.js';
 export const get = id => document.getElementById(id);
 export function render(id,ink,result) {
   get(id).querySelector('svg').innerHTML = ink;
-  get(id).querySelector('.result').textContent = result;
+  readout(get(id).querySelector('.result'),String(result));
 }
 export function slider(id,unit) {
   const control = get(id);

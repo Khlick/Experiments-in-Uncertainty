@@ -8,6 +8,7 @@
   <script src="src/js/book.js"></script>
   <link rel="stylesheet" href="src/css/chance.css">
   <link rel="stylesheet" href="src/css/bayes.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;display=swap">
 </head>
 <body>
 <header>
@@ -22,37 +23,105 @@
 <main>
   <small><a id="trail" href="./#chapters">Chapters</a></small>
   <h1>What does a positive test tell us?</h1>
-  <section class="predict"><h2>What would you expect?</h2>
-    <p>A factory screen catches 99% of defective chips and flags only 1% of working ones. Your chip triggers an alarm. Would you discard it? What else do you need to know?</p>
+  <div class="lesson-links"><a href="#problem">Screening problem</a><a href="#theorem">Bayes’ theorem</a><a href="#explore">Antigen and PCR</a><a href="#math">Calculating PPV</a><a href="#fallacy">Prosecutor’s fallacy</a><a href="#updating">Likelihood and posterior</a><a href="#predictive">Predictive checks</a><a href="#darwin">Darwin’s maize</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">Evaluate</a></div>
+  <section class="predict" id="problem"><h2>What would you expect?</h2>
+    <p>A campus screens everyone for COVID-19. In a typical week, about one person in every thousand screened has a current SARS-CoV-2 infection. The rapid antigen test detects 80% of infections and returns a negative result for 99% of uninfected people.</p>
+    <p>Someone chosen at random from this week’s screening tests positive. <strong>What is the chance they have the infection?</strong></p>
+    <div id="guesses" role="group" aria-label="Predict the chance of infection after a positive test">
+      <button>0.1%</button><button>About 7%</button><button>80%</button><button>99%</button>
+    </div>
+    <p id="feedback" aria-live="polite"></p>
   </section>
-  <div class="lesson-links"><a href="#explore">Screening</a><a href="#math">PPV and Bayes’ rule</a><a href="#fallacy">Prosecutor’s fallacy</a><a href="#updating">Updating a distribution</a><a href="#darwin">Darwin’s maize</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">Evaluate</a></div>
-  <h2 id="explore">Count the ways to get an alarm</h2>
-  <p class="lead">Recall the <a href="chance.html#venn">conditional sample space</a>. Start with 100,000 chips, of which just 100 are defective. Follow each branch, then pool the flags. Raise the defect rate until most flagged chips are defective. Did the test itself improve?</p>
-  <p class="source">Illustrative screening model · Expected counts per 100,000 chips. Sensitivity and specificity start at 99%.</p>
+  <p class="source">Data · Hypothetical screening problem inspired by <a href="#casscells">Casscells and colleagues</a>. The rates are illustrative. Assume one test per person and no other information about the individual.</p>
+  <div class="lesson-text">
+    <h2 id="theorem">How does evidence change a probability?</h2>
+    <p><strong>Bayes’ theorem</strong> tells us how to update the probability of a hypothesis after observing evidence. Suppose H₁, …, Hₘ are mutually exclusive possibilities that cover every case, each with positive prior probability. If the evidence E has positive probability, then</p>
+    <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo>∣</mo><mi>E</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>E</mi><mo>∣</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mi>P</mi><mo stretchy="false">(</mo><mi>E</mi><mo>∣</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>H</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</p>
+    <p>For each possibility, multiply its starting probability (the <strong>prior</strong>) by the chance of seeing the evidence under that possibility (the <strong>likelihood</strong>). Add these weights over all m possibilities to get P(E). The share belonging to Hᵢ is its updated probability (the <strong>posterior</strong>).</p>
+    <h3>Which question did you answer?</h3>
+    <p>Let D mean current infection, Dᶜ no infection, + a positive antigen test and − a negative one. Read the vertical bar as “given.” The expression to its right tells you whom to count.</p>
+    <ul>
+      <li><strong>Prior P(D)</strong> asks how common infection was in the screened group before seeing the result. One in a thousand is 0.1%.</li>
+      <li><strong>Sensitivity P(+ | D)</strong> asks how often an infected person tests positive. Here it’s 80%.</li>
+      <li><strong>Specificity P(− | Dᶜ)</strong> asks how often an uninfected person tests negative. The remaining 1% test positive.</li>
+      <li><strong>Posterior P(D | +)</strong> asks how often someone who tested positive has the infection. This is the positive predictive value (PPV).</li>
+    </ul>
+    <p>The prior leaves out the test result. Answering 80% reverses the condition. To find the posterior, imagine screening 100,000 people. Which group will contribute more positive tests?</p>
+  </div>
+  <div class="lab" id="baseRate">
+    <div class="bar"><h3>Who gets a positive result?</h3><button id="revealRate" aria-expanded="false" aria-controls="rateBody">Reveal the counts</button><button id="resetRate" hidden>Reset</button><button class="expand" hidden></button></div>
+    <div id="rateBody" hidden>
+      <div class="split">
+        <div class="sheet">
+          <div class="pencil">
+            <div class="pageTitle">Antigen screening <span><math><mi>n</mi><mo>=</mo><mn>100,000</mn></math></span></div>
+            <div class="scratch">Expected true positives</div>
+            <div id="trueWork"></div><div id="trueGroup"></div>
+            <div class="scratch">Expected false positives</div>
+            <div id="falseWork"></div><div id="falseGroup"></div>
+            <div class="scratch">Of all positive tests, how many are true?</div>
+            <div class="division"><math><mi>P</mi><mo>(</mo><mi>D</mi><mo>∣</mo><mo>+</mo><mo>)</mo><mo>=</mo><mfrac><mn id="numerator"></mn><mrow><mn id="positiveHits"></mn><mo>+</mo><mn id="positiveMisses"></mn></mrow></mfrac></math></div>
+            <div class="answer"><span id="posteriorAnswer" aria-live="polite"></span>
+              <svg aria-hidden="true" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M240 10 C177 -1 18 5 7 36 S143 72 239 58 S298 14 222 8 Q190 4 151 6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <label for="basePrevalence">Prevalence <output></output><input id="basePrevalence" type="range" min="0" max="100" step=".1" value=".1"></label>
+          <label for="baseSensitivity">Sensitivity <output></output><input id="baseSensitivity" type="range" min="0" max="100" step=".1" value="80"></label>
+          <label for="baseSpecificity">Specificity <output></output><input id="baseSpecificity" type="range" min="0" max="100" step=".1" value="99"></label>
+          <p id="rateNote"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lesson-text">
+    <p>Try raising prevalence to 2% without changing the test. When do true positives begin to outnumber false positives?</p>
+    <h3>Where does the prevalence come from?</h3>
+    <p>Imagine the campus estimates prevalence each week from a representative sample. A <strong>frequentist</strong> analysis can tell us how much that estimate would vary across repeated samples. For a person drawn from the same population, we can use the estimate as a starting probability and apply <strong>Bayes’ theorem</strong> when their test result arrives.</p>
+    <p>Using a single estimate treats prevalence as known. A <strong>Bayesian</strong> analysis can also describe uncertainty about prevalence itself, starting with a distribution over possible rates and updating it with the weekly data. We’ll try that kind of update with the mouse example.</p>
+    <p>In practice, how do we decide which tests were right? The Wisconsin study used a second test as its reference.</p>
+  </div>
+
+
+  <h2 id="explore">Which positive tests agree?</h2>
+  <p class="lead">At two Wisconsin universities in September and October 2020, researchers compared the Sofia rapid antigen test with RT-PCR for SARS-CoV-2. Each observation pairs two nasal swabs from one testing visit. Let A mean a positive antigen result and R a positive RT-PCR result. Within each symptom group, we can now ask for P(R | A). Follow the PCR branches first, then gather the positive antigen results from both sides.</p>
+  <p class="source">Data · <a href="#covidSource">Pray et al., Table 2</a>. The 1,098 visits include repeat visits by 57 participants. Groups reflect symptoms reported at collection. These historical estimates describe this test and these campuses. PCR is the study reference and cannot establish infectiousness.</p>
   <div class="lab" id="screening">
-    <div class="bar"><h3>Which chips get flagged?</h3><button class="expand"></button></div>
-    <div class="split"><figure><svg viewBox="0 0 480 270" role="img" aria-label="Expected counts by chip condition and test outcome"></svg><figcaption>The bar conditions on an alarm. Teal represents true positives and orange represents false positives.</figcaption></figure>
-      <div class="panel"><label>Defect rate <output></output><input type="range" id="faults" min=".1" max="5" step=".1" value=".1"></label>
-        <label>Sensitivity <output></output><input type="range" id="sensitivity" min="50" max="100" value="99"></label>
-        <label>Specificity <output></output><input type="range" id="specificity" min="90" max="100" value="99"></label>
+    <div class="bar"><button data-cohort="symptoms">With symptoms</button><button data-cohort="none">Without symptoms</button><button id="restoreStudy">Restore study</button><button class="expand"></button></div>
+    <div class="split"><figure><svg viewBox="0 0 480 270" role="img" aria-label="Paired PCR and antigen results"></svg><figcaption>The bottom bar keeps only antigen positives. Teal also tested positive by PCR. Orange tested negative by PCR.</figcaption></figure>
+      <div class="panel">
+        <strong id="studyMode"></strong>
+        <label for="prevalence">Prevalence (PCR+) <output></output><input type="range" id="prevalence" min="0" max="100" step="0.01"></label>
+        <label for="sensitivity">Sensitivity <output></output><input type="range" id="sensitivity" min="0" max="100" step="0.01"></label>
+        <label for="specificity">Specificity <output></output><input type="range" id="specificity" min="0" max="100" step="0.01"></label>
         <div class="result" aria-live="polite"></div></div>
     </div>
   </div>
   <div class="lesson-text">
-    <section id="math"><h2>How often is an alarm right?</h2>
-      <p>The test catches 99 of the 100 defective chips. But there are 99,900 working chips. Even a 1% false alarm rate sends 999 of them into the same bin. Pick a flagged chip at random. Only about one in eleven is defective.</p>
-      <p>That chance is the <strong>positive predictive value (PPV)</strong>. It depends on how common defects are in the first place. We call that starting rate the <strong>prevalence</strong>.</p>
-      <p class="formula">PPV = true alarms / all alarms = 99 / (99 + 999) ≈ 9.02%</p>
-      <p>Raise the defect rate to 1%. Half the alarms are now right, even though the test hasn’t changed.</p>
-      <details><summary>How does Bayes’ rule give the same answer?</summary>
-        <p>Let D mean defective and + mean flagged. Sensitivity is the chance of catching a defect. Specificity is the chance of passing a working chip. Subtract specificity from one to get the false alarm rate.</p>
-        <p class="formula">P(D | +) = P(+ | D) P(D) / P(+)</p>
-        <p>Start with the defect rate (the prior). Use how likely an alarm is for each type of chip (the likelihood) to update it. The updated chance of a defect is the posterior.</p>
-        <p class="formula">PPV = (0.99 × 0.001) / [(0.99 × 0.001) + (0.01 × 0.999)]</p>
-      </details>
-      <h3>Would a second alarm settle it?</h3>
-      <p>A second alarm gives the same boost to the odds only if the second result has the same conditional rates and is independent of the first given the chip’s condition. A fixture that repeatedly makes poor contact could trigger both alarms. How would you design a second check?</p>
-    </section>
+    <section id="math"><h2>How often does PCR confirm a positive antigen result?</h2>
+      <p>Start with the 227 visits <strong>with symptoms</strong> in <a href="#covidSource">Table 2</a>. The two possibilities are a positive PCR result (R) and a negative one (Rᶜ). The evidence is a positive antigen result (A). Bayes’ theorem gives</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo>∣</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∣</mo><msup><mi>R</mi><mi>c</mi></msup><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><msup><mi>R</mi><mi>c</mi></msup><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</p>
+      <p>Before seeing the antigen result, the PCR-positive fraction is 40/227. Follow each branch to calculate its share of all visits.</p>
+      <ul>
+        <li><strong>PCR positive.</strong> Of 40 visits, 32 tested antigen-positive. The first weight is <math><mo>(</mo><mn>32</mn><mo>/</mo><mn>40</mn><mo>)</mo><mo>×</mo><mo>(</mo><mn>40</mn><mo>/</mo><mn>227</mn><mo>)</mo><mo>=</mo><mn>32</mn><mo>/</mo><mn>227</mn></math>.</li>
+        <li><strong>PCR negative.</strong> Of 187 visits, 2 tested antigen-positive. The second weight is <math><mo>(</mo><mn>2</mn><mo>/</mo><mn>187</mn><mo>)</mo><mo>×</mo><mo>(</mo><mn>187</mn><mo>/</mo><mn>227</mn><mo>)</mo><mo>=</mo><mn>2</mn><mo>/</mo><mn>227</mn></math>.</li>
+      </ul>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo>∣</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>32</mn><mi>/</mi><mn>227</mn></mrow><mrow><mn>32</mn><mi>/</mi><mn>227</mn><mo>+</mo><mn>2</mn><mi>/</mi><mn>227</mn></mrow></mfrac><mo>=</mo><mfrac><mn>32</mn><mn>34</mn></mfrac><mo>≈</mo><mn>94.1</mn><mi>%</mi></mrow></math>
+</p>
+      <p>The common total of 227 cancels. That leaves exactly the 34 antigen positives in the bar, 32 of which were PCR-positive. This is the test’s positive predictive value relative to PCR in this group.</p>
+      <p>Try the same calculation <strong>without symptoms</strong>. The prior is 17/871. The two weights are <math><mrow><mo stretchy="false">(</mo><mn>7</mn><mi>/</mi><mn>17</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>17</mn><mi>/</mi><mn>871</mn><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mo stretchy="false">(</mo><mn>14</mn><mi>/</mi><mn>854</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>854</mn><mi>/</mi><mn>871</mn><mo stretchy="false">)</mo></mrow></math>. Among the 21 antigen positives, only 7 were PCR-positive, giving <math><mi>P</mi><mo>(</mo><mi>R</mi><mo>|</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>7</mn><mo>/</mo><mn>21</mn><mo>≈</mo><mn>33.3</mn><mo>%</mo></math>.</p>
+      <p>The groups differed in all three rates, and there were only 17 PCR positives in the second group. These estimates are uncertain. To isolate the effect of prevalence in the model, choose <strong>Without symptoms</strong> and raise only prevalence to about 18%. How much of the gap closes?</p>
+      <p>Moving a slider turns the observed table into expected counts for the same number of visits. Fractional counts are averages over hypothetical repetitions. The calculation uses unrounded rates for untouched controls.</p>
+      <p>Would a second positive give the same boost to the odds? That requires unchanged test performance and conditional independence given PCR status. Two tests on the same visit could share sources of error.</p>
+<details class="reasoning"><summary>What if we change only the population being screened?</summary>
+<p>Compare two equally large groups with different prevalences. With sensitivity fixed, doubling the number of infected people doubles the expected true positives. The pool of uninfected people also shrinks, so the expected false positives fall if specificity stays fixed below one. Both changes raise the fraction of positives who are infected when sensitivity is positive.</p></details>
+</section>
     <section id="fallacy"><h2>The prosecutor’s fallacy</h2>
       <p>In <a href="#collinsSource"><em>People v. Collins</em> (1968)</a>, witnesses described a couple and a partly yellow car linked to a robbery. The prosecutor argued that only one couple in 12 million would fit the description.</p>
       <p>Consider two questions.</p>
@@ -61,7 +130,7 @@
         <li>If a couple matches the description, how likely are they to be innocent?</li>
       </ol>
       <p>The prosecutor’s figure was meant to answer the first question. Using it as the answer to the second is the <strong>prosecutor’s fallacy</strong>.</p>
-      <p>Think back to false alarms in the chip test. Even a rare coincidence can turn up when there are many opportunities for it. Try changing the number of couples below. What happens to the number of matches you’d expect by chance?</p>
+      <p>Think back to the 14 antigen positives among 854 PCR-negative visits without symptoms. Even a rare coincidence can turn up when there are many opportunities for it. Try changing the number of couples below. What happens to the number of matches you’d expect by chance?</p>
     </section>
   </div>
   <p class="source">Illustrative model inspired by <a href="#collinsSource">People v. Collins</a> · Suppose one couple committed the robbery and fits the description. All couples start equally likely. For this exercise, assume each innocent couple has a one-in-12-million chance of matching.</p>
@@ -72,7 +141,7 @@
       <div class="matchBar"><div id="matchShare"></div></div>
       <figcaption>Among matches, teal represents the responsible couple’s share. Orange represents coincidental matches.</figcaption>
     </figure><div class="panel">
-      <label>Possible couples <output id="poolOut"></output><input id="pool" type="range" min="1" max="24" value="12"></label>
+      <label for="pool">Possible couples <output id="poolOut"></output><input id="pool" type="range" min="1" max="24" value="12"></label>
       <div id="poolPresets"><button data-pool="1">1 million</button><button data-pool="12">12 million</button><button data-pool="24">24 million</button></div>
       <div class="result" id="matchResult" aria-live="polite"></div>
     </div></div>
@@ -83,36 +152,60 @@
       <p>Pick one couple at random before checking the description. With N possible couples, their starting chance of being responsible is 1/N. A match can happen in two ways.</p>
       <ul>
         <li>The couple committed the robbery and matches. The chance is 1/N.</li>
-        <li>The couple is innocent and matches by coincidence. The chance is (1 − 1/N) × 1/12,000,000.</li>
+        <li>The couple is innocent and matches by coincidence. The chance is <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>N</mi><mo stretchy="false">)</mo><mo>×</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>,</mo><mn>000</mn><mo>,</mo><mn>000</mn></mrow></math>.</li>
       </ul>
       <p>Bayes’ rule gives the share of matches that come from the first group.</p>
-      <p class="formula">P(responsible | match) = 1 / [1 + (N − 1)/12,000,000]</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext mathvariant="normal">responsible</mtext><mo>∣</mo><mtext mathvariant="normal">match</mtext><mo stretchy="false">)</mo></mrow></math>
+  <math display="block"><mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>/</mi><mn>12</mn><mo>,</mo><mn>000</mn><mo>,</mo><mn>000</mn></mrow></mfrac></mrow></math>
+</p>
     </details>
     <p><strong>What happened in court?</strong> The California Supreme Court reversed the conviction. The prosecution hadn’t established how common the traits were or whether they were independent. The model above shows why the size of the group matters. It can’t tell us whether the defendants were guilty.</p>
     <section><h2>When the probability itself is unknown</h2>
-      <p>For a chip we weighed two possibilities, working or defective. What if the unknown is a rate? Every value between zero and one is a candidate. Each gets a prior density and a likelihood. We add up the possibilities using an integral.</p>
-      <p class="formula">π(p | data) = L(p) π(p) / ∫₀¹ L(u) π(u) du</p>
+      <p>For each testing visit we weighed two possibilities, PCR-positive or PCR-negative. What if the unknown is a rate? Every value between zero and one is a candidate. Each gets a prior density and a likelihood. We add up the possibilities using an integral.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mtext mathvariant="normal">data</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>L</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mi>π</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mrow></mfrac></mrow></math>
+</p>
       <p>A rate that makes the data more likely gains weight relative to its competitors. We scale the curve to a total area of one. Probability now comes from area over a range of rates.</p>
-      <p>In <a href="chance.html#mice">Breeding like mice</a> we fixed p = ½ and asked how often at least four of five pups would be female. Now let p vary continuously. Which values remain plausible after seeing four females? Assume independent outcomes with a common probability p.</p>
-      <p>For k females among n pups, the binomial likelihood is proportional to pᵏ(1 − p)<sup>n−k</sup>. The binomial coefficient is constant across p. A Beta(a,b) prior has density proportional to p<sup>a−1</sup>(1 − p)<sup>b−1</sup>. Multiply and normalize by the integral over all p from zero to one. Adding the exponents gives a beta posterior directly.</p>
-      <p class="formula">p | k,n ∼ Beta(a + k, b + n − k)</p>
-      <p>This is a conjugate model. The posterior belongs to the same family as the prior. Its mean (a + k)/(a + b + n) is the predictive probability for one more pup under this model.</p>
+      <p>In <a href="chance.html#mice">Breeding Mice</a> we fixed <math><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> and asked how often at least 19 of 28 pups would be female. Keep that same illustrative count. Which values of p make exactly 19 females plausible? Assume independent outcomes with a common probability p.</p>
+      <p>For k females among n pups, the binomial likelihood is proportional to <math><mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow></math>. The binomial coefficient is constant across p. A Beta(a,b) prior has density proportional to <math><mrow><msup><mi>p</mi><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>. Multiply and normalize by the integral over all p from zero to one. Adding the exponents gives a beta posterior directly.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>p</mi><mo>∣</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>k</mi><mo>,</mo><mi>b</mi><mo>+</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math>
+</p>
+      <p>This is a conjugate model. The posterior belongs to the same family as the prior. Its mean <math><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>/</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></math> is the predictive probability for one more pup under this model.</p>
     </section>
   </div>
-  <p class="source">Illustrative litter counts · Exact beta densities, with no simulation required.</p>
-  <div class="lab" id="updating"><div class="bar"><h3>How much do five observations tell us?</h3><button class="expand"></button></div>
-    <div class="split"><figure><svg viewBox="0 0 480 280" role="img" aria-label="Prior and posterior densities for the female probability"></svg><figcaption>Teal is the prior. Orange is the posterior, with its mean marked. Compare 4 of 5 with 40 of 50. How much does the prior matter in each case?</figcaption></figure>
-      <div class="panel">
-        <label>Prior<select id="prior"><option value="1">Uniform · Beta(1, 1)</option><option value="5">Beta(5, 5)</option><option value="20">Beta(20, 20)</option></select></label>
-        <label>Pups <output></output><input type="range" id="records" min="1" max="50" value="5"></label>
-        <label>Females <output></output><input type="range" id="successes" min="0" max="5" value="4"></label>
-        <div class="result" aria-live="polite"></div>
-      </div>
+  <h2 id="predictive">What would another batch look like?</h2>
+  <p class="source">Data · Constructed mouse example. Each pup is one independent Bernoulli trial with a shared female probability p. The charts show exact model calculations for equally sized batches.</p>
+  <div class="lab" id="updating">
+    <div class="bar"><h3>From counts to predictions</h3><button id="restorePups">Reset</button><button class="expand"></button></div>
+    <div class="bar">
+      <label for="records">Pups <output></output><input type="range" id="records" min="1" max="50" value="28"></label>
+      <label for="successes">Females <output></output><input type="range" id="successes" min="0" max="28" value="19"></label>
+      <label for="trialRate">Trial p <output></output><input type="range" id="trialRate" min="0" max="1" step=".01" value=".5"></label>
+      <label>Prior <select id="prior"><option value="1">Uniform · Beta(1, 1)</option><option value="5">Beta(5, 5)</option><option value="20">Beta(20, 20)</option></select></label>
     </div>
+    <div class="pupCharts">
+      <figure><h3>Fix p, vary the count</h3><svg></svg><figcaption></figcaption></figure>
+      <figure><h3>Fix the count, vary p</h3><svg></svg><figcaption></figcaption></figure>
+      <figure><h3>Update the rate</h3><svg></svg><figcaption></figcaption></figure>
+      <figure><h3>Predict another batch</h3><svg></svg><figcaption></figcaption></figure>
+    </div>
+    <div class="result" aria-live="polite"></div>
   </div>
   <div class="lesson-text">
-    <h3>What changes when the sample grows?</h3>
-      <p>For four females in five pups, a uniform prior gives Beta(5, 2) and a predictive probability of 5/7. A 95% credible interval encloses 95% of the posterior area under our assumptions. Compare this with the repeated-sampling interpretation of a <a href="uncertainty.html#coverage">confidence interval</a>. Would you still use this likelihood if you heard about the litter only because it was unusual?</p>
+    <h3>What stays fixed?</h3>
+    <p>Move <strong>Trial p</strong>. The orange bar gives the probability of exactly the observed count. The dot traces that same probability on the likelihood curve. Its peak is at k/n. The area under this likelihood curve need not equal one. Trying a different p leaves the evidence and posterior unchanged.</p>
+    <p>Reset and change only the prior. With 19 females in 28 trials the uniform prior becomes Beta(20, 10). The chance of a female on the next trial is 20/30. Which direction does Beta(20, 20) pull this prediction? Would you use this likelihood if you heard about the litter only because it was unusual?</p>
+    <h3>Would the model generate counts like ours?</h3>
+    <p>In the last chart, teal shows predictions before observing the batch and orange shows predictions after it. The dashed line marks the observed count. Compare the chances of reaching or exceeding that count. The prior predictive check asks whether the starting assumptions allowed much room for what happened. The posterior predictive check asks whether the fitted model can reproduce that feature.</p>
+    <details><summary>Why do the predictions spread out?</summary>
+    <p>Draw one shared p from the prior or posterior, then generate n pups at that rate. Averaging the binomial probabilities over all possible rates gives a beta-binomial distribution. For a Beta(a,b) distribution on p and a new count J,</p>
+    <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>J</mi><mo>=</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>n</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>j</mi><mo>,</mo><mi>b</mi><mo>+</mo><mi>n</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</p>
+    <p>Here C counts arrangements and B is the beta function. A uniform prior assigns each possible count probability 1/(n+1). Plugging the mean rate into a single binomial ignores uncertainty in p.</p></details>
+    <p>The posterior check reuses the very count that determined the posterior. It is a weak test of independence. Separate litters would let us check variation between litters. In the next experiment, look for a similar issue with plants sharing a pot. A 95% credible interval contains 95% of the posterior probability under the model. Compare that with <a href="uncertainty.html#coverage">confidence interval coverage</a>.</p>
     <section id="darwin"><h2>Would you bet on the crossed plant?</h2>
       <p>Charles Darwin grew maize from cross-fertilized and self-fertilized seeds. He matched seedlings of the same age and planted them on opposite sides of four pots. At an early measurement he recorded height to the leaf tips in inches. In the first pair the crossed plant was 6⅛ inches taller. In the second it was 8⅜ inches shorter.</p>
       <p>Define p as the chance that the crossed plant is taller in a comparable pair. As in the <a href="design.html">paired experiment</a>, subtract within pairs. Keep only the sign. A narrow win counts as much as a large one, so this answers a question about frequency rather than average height gain. There were no ties.</p>
@@ -126,7 +219,7 @@
       <figcaption>Teal shows the prior. Orange shows the posterior. Shading gives P(p &gt; ½). The thick segment spans the central 95% credible interval.</figcaption>
     </figure><div class="panel">
       <label>Prior<select id="plantPrior"><option value="1">Uniform · Beta(1, 1)</option><option value="5">Beta(5, 5)</option><option value="20">Beta(20, 20)</option></select></label>
-      <label>Pairs included <output></output><input id="pairs" type="range" min="0" max="15" value="0"></label>
+      <label for="pairs">Pairs included <output></output><input id="pairs" type="range" min="0" max="15" value="0"></label>
       <div id="plantStrip"></div><small>+ crossed taller · − selfed taller<br>Gaps separate pots.</small>
       <div class="result" aria-live="polite"></div>
     </div></div>
@@ -137,7 +230,7 @@
   </div>
   <div class="lesson-text">
     <h3>Two questions, two answers</h3>
-    <p>With all 15 pairs, the crossed plant was taller 13 times. Assuming independent pairs with a common p, the likelihood is proportional to p¹³(1 − p)². The uniform prior gives Beta(14, 3).</p>
+    <p>With all 15 pairs, the crossed plant was taller 13 times. Assuming independent pairs with a common p, the likelihood is proportional to <math><mrow><msup><mi>p</mi><mn>13</mn></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>. The uniform prior gives Beta(14, 3). Keep this exact answer as a check when we later <a href="mcmc.html#math">sample the maize posterior with a Markov chain</a>.</p>
     <p><strong>Is the underlying chance above half?</strong> Integrate the posterior density from ½ to 1. That area is about 99.79%. The central credible interval leaves 2.5% of the area in each tail.</p>
     <p><strong>Will the next crossed plant be taller?</strong> Each possible p gives its own chance of a win. Average those chances under the posterior. The result is 14/17, about 82.35%. Even a convincing advantage leaves room for a loss.</p>
     <h3>Frequentism and Bayesianism · What does 95% mean?</h3>
@@ -177,24 +270,30 @@
     <details><summary>Why does switching work?</summary>
       <p>Your first pick wins with probability 1/3. Whenever it is wrong, the host must leave the prize behind the only other closed door. Switching wins in exactly those cases, with probability 2/3. At the end of every round we score both strategies against the same prize placement.</p>
       <p>We can also use <strong>Bayes’ theorem</strong>. Suppose you chose door 1 and the host opened door 2. If the prize is behind door 1, the host opens door 2 half the time. If the prize is behind door 3, the host must open door 2. Each prize location started with probability 1/3.</p>
-      <p class="formula">P(prize at 3 | opens 2) = (1/3) / (1/6 + 1/3) = 2/3</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext mathvariant="normal">prize at 3</mtext><mo>∣</mo><mtext mathvariant="normal">opens 2</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>6</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow></math>
+</p>
       <p>The host’s action is twice as likely when door 3 holds the prize.</p>
       <p>Suppose instead that the host opened an unchosen door at random and happened to reveal an empty door. When you initially picked the prize, this always happens. When you missed, it happens half the time. The weights are now 1/3 and (2/3)(1/2), so conditioning on an empty reveal gives equal chances. The host’s rule matters.</p>
     </details>
     <section id="evaluate"><h2>How good is our answer?</h2>
       <p>Play a few rounds, then simulate 1,000 more. How much variation should you expect if the host follows the stated rule?</p>
       <div class="check"><small>Switching strategy</small><p id="assessment"></p><a href="#monty">Return to the doors ↑</a></div>
-      <p>Each round produces one win or loss for switching. Across independent rounds the win count follows the same binomial model as the turbine counts, with p = 2/3. The two strategies within a round are perfectly linked. Counting them as two independent experiments would exaggerate how much evidence we have.</p>
+      <p>Each round produces one win or loss for switching. Across independent rounds the win count follows the same binomial model as the turbine counts, with <math><mi>p</mi><mo>=</mo><mn>2</mn><mo>/</mo><mn>3</mn></math>. The two strategies within a round are perfectly linked. Counting them as two independent experiments would exaggerate how much evidence we have.</p>
       <p>Agreement with 2/3 checks the simulation against the model. It cannot establish that a real host follows these rules. What would you need to observe to check that assumption?</p>
-      <p>Think back to plants sharing a pot and measurements sharing a bench. In a temperature record, nearby readings also share a history. Can their order tell us when an animal’s daily rhythm changes?</p>
-      <a href="fourier.html">Is there a clock inside the day? →</a>
+      <p>We know the host’s rule because we programmed it. When a model is fitted to measurements instead, how could we discover what it misses?</p>
+      <a href="checking.html">Could our model have produced these data? →</a>
     </section>
     <section id="sources"><h2>Data and references</h2>
+      <p id="casscells">W. Casscells, A. Schoenberger and T. B. Graboys (1978), <a href="https://www.nejm.org/doi/full/10.1056/NEJM197811022991808" target="_blank" rel="noopener noreferrer">Interpretation by Physicians of Clinical Laboratory Results</a>. The opening problem adapts the screening question with a hypothetical antigen test and explicitly specified sensitivity and specificity.</p>
+      <p id="covidSource">I. W. Pray, L. Ford, D. Cole et al. (2021), <a href="https://www.cdc.gov/mmwr/volumes/69/wr/mm695152a3.htm" target="_blank" rel="noopener noreferrer">Performance of an Antigen-Based Test for Asymptomatic and Symptomatic SARS-CoV-2 Testing at Two University Campuses — Wisconsin, September–October 2020</a>. MMWR 69, 1642–1647. Table 2 supplies both two-by-two tables. Table 1 documents repeat visits.</p>
+      <p>Michael J. Evans and Jeffrey S. Rosenthal, <a href="https://utstat.utoronto.ca/mikevans/jeffrosenthal/" target="_blank" rel="noopener noreferrer">Probability and Statistics: The Science of Uncertainty</a>, second edition, §§7.1–7.2, prior and posterior prediction.</p>
+      <p>A. Johnson, M. Ott and M. Dogucu (2022), <a href="https://www.bayesrulesbook.com/chapter-3.html" target="_blank" rel="noopener noreferrer">Bayes Rules! The Beta-Binomial Bayesian Model</a>.</p>
       <p id="collinsSource">Supreme Court of California (1968), <a href="https://law.justia.com/cases/california/supreme-court/2d/68/319.html" target="_blank" rel="noopener noreferrer">People v. Collins, 68 Cal. 2d 319</a>. The opinion and appendix discuss the match calculation and the possibility of additional matches. The Bayesian example above is a separate teaching model.</p>
       <p>Kevin Ross, <a target="_blank" rel="noopener noreferrer" href="https://bookdown.org/kevin_davisross/bayesian-reasoning-and-methods/comparing-bayesian-and-frequentist-interval-estimates.html">Comparing Bayesian and frequentist interval estimates</a>.</p>
       <p id="maizeSource">Charles Darwin (1876), <a href="https://www.gutenberg.org/files/4346/4346-h/4346-h.htm" target="_blank" rel="noopener noreferrer">The Effects of Cross and Self Fertilisation in the Vegetable Kingdom</a>, chapter VI, Table 6/97, Zea mays. We use the first heights, before subsequent plant losses, and count positive crossed-minus-selfed differences. The Bayesian analysis here is a teaching example.</p>
       <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK550207/" target="_blank" rel="noopener noreferrer">Performance measures and predictive values</a> · William C. Thompson and Edward L. Schumann (1987), <a href="https://joelvelasco.net/teaching/122/thompson%26schumann87-statisticslaw.pdf" target="_blank" rel="noopener noreferrer">Interpretation of Statistical Evidence in Criminal Trials</a>.</p>
-      <p>Chip rates and litter counts are illustrative. Games are simulated using the stated host policy. The game draws on Beth and Frank Chance’s Monty Hall applet.</p>
+      <p>Slider scenarios and litter counts are illustrative. Games are simulated using the stated host policy. The game draws on Beth and Frank Chance’s Monty Hall applet.</p>
       <p><a href="https://online.stat.psu.edu/stat414/Lesson06" target="_blank" rel="noopener noreferrer">Penn State, Bayes’ theorem</a> · <a href="https://www.bookdown.org/kevin_davisross/stat415-handouts/beta-binomial.html" target="_blank" rel="noopener noreferrer">Kevin Ross, Beta-binomial model</a> · <a href="https://mathworld.wolfram.com/MontyHallProblem.html" target="_blank" rel="noopener noreferrer">MathWorld, Monty Hall problem</a></p>
     </section>
     <a data-back href="./#chapters">← Back to the chapter</a>

@@ -30,7 +30,7 @@
   <div class="lesson-text">
     <h2>Read the record before writing the loop</h2>
     <p>The first time stamp is 0 s. The last is 60 s. Both matter. Two neighboring readings enclose one interval, so 61 readings give us 60 intervals. Each row of the <a href="src/data/wind_timeseries.csv">CSV file</a> holds a time t in seconds and a wind speed v in metres per second.</p>
-    <p>The power available in wind passing through an area A is ½ρAv³, where ρ is air density. Here ρ = 1.225 kg/m³ and A = 2 m². At 6 m/s the available power is 264.6 watts. A real turbine extracts only a fraction of that power.</p>
+    <p>The power available in wind passing through an area A is ½ρAv³, where ρ is air density. Here <math><mi>ρ</mi><mo>=</mo><mn>1.225</mn></math> kg/m³ and <math><mi>A</mi><mo>=</mo><mn>2</mn></math> m². At 6 m/s the available power is 264.6 watts. A real turbine extracts only a fraction of that power.</p>
     <p>Take one step at a time. The highlighted row closes the current interval. Watch the shaded area accumulate as the program adds each contribution to the energy total.</p>
   </div>
   <p class="source">Constructed wind record · <a href="#sources">61 one-second samples</a> from a smooth gust. The reported energy is for the wind crossing the area.</p>
@@ -41,19 +41,19 @@
       <table><thead><tr><th>Row</th><th>t (s)</th><th>v (m/s)</th><th>P (W)</th><th>Pass?</th></tr></thead><tbody id="records"></tbody></table>
       <figcaption>Orange marks the current reading. Teal dots pass the speed threshold within the slice. The table follows the loop. Pass uses the unrounded speeds.</figcaption>
     </figure><div class="panel">
-      <label>First row <output id="fromOut"></output><input type="range" id="from" min="1" max="60" value="1"></label>
-      <label>Last row <output id="toOut"></output><input type="range" id="to" min="2" max="61" value="61"></label>
-      <label>Threshold <output id="thresholdOut"></output><input type="range" id="threshold" min="6" max="8" step=".1" value="7.5"></label>
+      <label for="from">First row <output id="fromOut"></output><input type="range" id="from" min="1" max="60" value="1"></label>
+      <label for="to">Last row <output id="toOut"></output><input type="range" id="to" min="2" max="61" value="61"></label>
+      <label for="threshold">Threshold <output id="thresholdOut"></output><input type="range" id="threshold" min="6" max="8" step=".1" value="7.5"></label>
       <p id="maskResult"></p>
       <label>Loop version<select id="bug"><option value="none">Use both endpoints</option><option value="skip">Stop one row early</option><option value="repeat">Read left endpoint twice</option></select></label>
-      <label>Trace <output id="cursorOut"></output><input type="range" id="cursor" min="0" max="60" value="1"></label>
+      <label for="cursor">Trace <output id="cursorOut"></output><input type="range" id="cursor" min="0" max="60" value="1"></label>
     </div></div>
     <div id="trace"></div><div class="results" id="windResults" aria-live="polite"></div>
   </div>
   <div class="lesson-text">
     <section id="math"><h2>Which numbers belong together?</h2>
       <p>A table keeps named columns together. Each numeric column is a one-dimensional <strong>array</strong> with an ordered entry for each time. The row number is an index. We count rows from one here, so row 12 describes second 11. A language that counts from zero would use index 11 for the same reading.</p>
-      <p>Set the first row to 11 and the last to 21. This contiguous <strong>slice</strong> contains eleven readings and spans ten seconds. A <strong>logical mask</strong> asks a yes-or-no question of each entry. For example, v ≥ 7.5 selects the faster readings. The mask highlights them without changing the time integral. Removing slow readings and joining the gaps would change the experiment.</p>
+      <p>Set the first row to 11 and the last to 21. This contiguous <strong>slice</strong> contains eleven readings and spans ten seconds. A <strong>logical mask</strong> asks a yes-or-no question of each entry. For example, <math><mi>v</mi><mo>≥</mo><mn>7.5</mn></math> selects the faster readings. The mask highlights them without changing the time integral. Removing slow readings and joining the gaps would change the experiment.</p>
       <h3>One calculation, two ways to organize it</h3>
       <p>Compute each power independently by applying the same function to every speed. This is an elementwise operation. For energy we also need adjacent pairs. Approximate each interval’s energy by its average endpoint power times the elapsed time. A watt times a second is a joule.</p>
       <pre class="code">function availablePower(speed)
@@ -67,11 +67,13 @@ for i from first + 1 through last
     meanPower ← (power[i − 1] + power[i]) / 2
     energy ← energy + meanPower × dt</pre>
       <p>This is pseudocode. A script can read the file, check units and draw the plot. Keeping the conversion and accumulation in separate functions lets us test each with a few known inputs. The same sum can also be written as an array of interval widths multiplied element by element by an array of mean powers, then added up.</p>
-    </section>
+<details class="reasoning"><summary>Can 61 timestamps describe one minute?</summary>
+<p>Write the first four timestamps as 0, 1, 2 and 3 seconds. Four readings span three intervals. With both endpoints present, 61 readings spaced one second apart span 60 seconds. Check the spacing as well as the row count before concluding that a record is complete.</p></details>
+</section>
     <section id="what-if"><h2>What if the wrong loop gets the right answer?</h2>
       <p>Select rows 1 through 61 and finish. The reference loop gives 28,876.22 J. Stop one row early and the last 271.65 J disappear. Now read the left endpoint twice. Why does this mistake survive a check of the final total?</p>
       <details><summary>Find a test that exposes the error</summary>
-        <p>With equal spacing Δt, subtract the trapezoid sum from the left-endpoint sum. The interior terms cancel, leaving Δt(P₁ − Pₙ)/2. Here the first and last speeds match. Set the last row to 31 and finish again. The rising half of the record exposes the error because the endpoint powers now differ.</p>
+        <p>With equal spacing Δt, subtract the trapezoid sum from the left-endpoint sum. The interior terms cancel, leaving <math><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></math>. Here the first and last speeds match. Set the last row to 31 and finish again. The rising half of the record exposes the error because the endpoint powers now differ.</p>
         <p>Try a two-row slice to check one iteration by hand. Then test a constant speed. A test can confirm one property of a program while missing another. The reference checks the specified trapezoid algorithm, not whether straight segments describe the true wind.</p>
       </details>
     </section>
@@ -89,7 +91,7 @@ for i from first + 1 through last
       <figcaption>Gold outlines mark matching tops. Read the bottommost visible card as the top of each pile. Up to five cards are shown per pile. The counts include hidden cards.</figcaption>
     </figure><div class="panel">
       <label>Initial deal<select id="deal"><option value="3,1">12 cards · A</option><option value="3,7">12 cards · B</option><option value="13,1">52 cards · A</option><option value="13,2">52 cards · B</option></select></label>
-      <label>Move <output id="moveOut"></output><input type="range" id="move" min="0" value="1"></label>
+      <label for="move">Move <output id="moveOut"></output><input type="range" id="move" min="0" value="1"></label>
       <p id="action"></p><strong id="pending" aria-live="polite"></strong>
       <p>Predict the next action before stepping. Try Finish on each small deck.</p>
     </div></div>
@@ -130,16 +132,16 @@ for i from first + 1 through last
   </div>
   <div class="lesson-text">
     <h3>One step changes every point</h3>
-    <p>At the center the first pulse gives 100 + 0.25 × (20 − 2 × 100 + 20) = 60 °C. Each neighbor goes from 20 to 40 °C. Every calculation reads the same old profile. Only after calculating all the new temperatures do we replace the old row.</p>
+    <p>At the center the first pulse gives <math><mn>100</mn><mo>+</mo><mn>0.25</mn><mo>×</mo><mo>(</mo><mn>20</mn><mo>−</mo><mn>2</mn><mo>×</mo><mn>100</mn><mo>+</mo><mn>20</mn><mo>)</mo><mo>=</mo><mn>60</mn></math> °C. Each neighbor goes from 20 to 40 °C. Every calculation reads the same old profile. Only after calculating all the new temperatures do we replace the old row.</p>
     <p>In <strong>Hold temperature</strong> mode the source stays at its set temperature, supplying whatever heat is needed. This differs from a heater delivering constant power. Hold the left end at 100 °C and fix the right at 20 °C. What shape do you expect after a long wait? Now insulate the right end. Where can the heat escape?</p>
     <p>Each end represents half as much material as an interior point, so its temperature responds twice as fast to a given heat flow. An insulated end exchanges heat only with its neighbor. Ambient cooling also connects it to 20 °C air with one tenth the conductance of that neighbor. Selecting a fixed end as the hot spot releases its clamp. Fixing it again moves the heater one point inward.</p>
     <h3>Two clocks and three states</h3>
-    <p>The <strong>time step</strong> determines how much simulated time passes per update. The coefficient in the <a href="diffusion.html#math">heat equation</a> is r = α Δt / Δx². Here α = 1 cm²/s and Δx = 1 cm, so a 0.25 s step gives r = 0.25. Compare profiles at the same simulated time when changing Δt. Playback speed changes only how quickly the steps appear.</p>
+    <p>The <strong>time step</strong> determines how much simulated time passes per update. The coefficient in the <a href="diffusion.html#math">heat equation</a> is <math><mi>r</mi><mo>=</mo><mi>α</mi><mi>Δ</mi><mi>t</mi><mo>/</mo><mi>Δ</mi><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup></math>. Here <math><mi>α</mi><mo>=</mo><mn>1</mn></math> cm²/s and <math><mi>Δ</mi><mi>x</mi><mo>=</mo><mn>1</mn></math> cm, so a 0.25 s step gives <math><mi>r</mi><mo>=</mo><mn>0.25</mn></math>. Compare profiles at the same simulated time when changing Δt. Playback speed changes only how quickly the steps appear.</p>
     <p>Like solitaire, this experiment has rules for what happens next. The <strong>finite-state machine</strong> starts ready, repeats the update while running and keeps the current profile when paused. Changing the hot spot, temperature, source mode, end conditions or time step returns it to the initial condition. Moving the inspection point leaves the simulation alone.</p>
     <p>The display rounds the readings, but the calculation keeps more digits. How many can a computer store?</p>
     <a href="precision.html">Where did the last digit go? →</a>
     <section id="sources"><h2>Data and references</h2>
-      <p>Khris Griffis, <a href="src/data/wind_timeseries.csv">wind time series</a>. The 61 speeds agree to rounding with v(t) = 6 + 2 sin(πt/60) for integer seconds 0 through 60. This illustrative record is used to test a calculation. The energy model excludes conversion losses and generator behavior.</p>
+      <p>Khris Griffis, <a href="src/data/wind_timeseries.csv">wind time series</a>. The 61 speeds agree to rounding with <math><mi>v</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>6</mn><mo>+</mo><mn>2</mn><mi>sin</mi><mo>(</mo><mi>π</mi><mi>t</mi><mo>/</mo><mn>60</mn><mo>)</mo></math> for integer seconds 0 through 60. This illustrative record is used to test a calculation. The energy model excludes conversion losses and generator behavior.</p>
       <p><a href="https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook" target="_blank" rel="noopener noreferrer">U.S. Department of Energy, Small Wind Guidebook</a> · Power in the wind and the power coefficient. See also <a href="integration.html#math">numerical integration</a> for the trapezoid rule.</p>
       <p>The rod is a constructed example of a state machine for a numerical loop. See Driscoll and Braun, <a href="https://fncbook.com/methodlines/" target="_blank" rel="noopener noreferrer">The method of lines</a>, for the spatial discretization behind the update.</p>
       <p>Perpetual solitaire adapts the author’s four-pile demonstration. The decks use reproducible shuffles, with seeds 1 and 7 for the small decks and 1 and 2 for the full decks. The examples illustrate stopping conditions and do not estimate win probabilities.</p>

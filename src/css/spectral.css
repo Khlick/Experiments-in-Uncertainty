@@ -21,3 +21,40 @@
  .spectral .lab svg text {font-size:18px}
  .spectral .bar label {max-width:100%}
 }
+
+#processLab .bar label {display:flex;align-items:center;gap:.45em}
+#processLab .bar output {min-width:2em}
+#processLab svg {cursor:crosshair;touch-action:pan-y}
+#processLab h3 {margin:0 0 .45em;text-align:center}
+#processLab .results {font-variant-numeric:tabular-nums}
+
+#lagLab .bar label {display:flex;align-items:center;gap:.45em}
+#lagLab .bar output {min-width:2em}
+#lagLab .wide svg,#lagLab .pairCharts figure:last-child svg {cursor:crosshair;touch-action:pan-y}
+#lagLab h3 {text-align:center;margin:0 0 .4em}
+#lagLab .results {font-variant-numeric:tabular-nums}
+#lagLab .wide svg {max-height:26vh}
+#lagLab .pairCharts svg {max-height:28vh}
+@media(max-width:600px){#lagLab .wide svg {overflow:visible} #lagLab .wide svg text {font-size:22px}}
+
+#lagPower .bar label {display:flex;align-items:center;gap:.45em}
+#lagPower .pairCharts figure:last-child svg {cursor:crosshair}
+#lagPower .pairCharts h3 {text-align:center;margin:0 0 .4em}
+
+#scopeCompare:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:.8em}
+#lagPower .pairCharts svg text {font-size:14px}
+
+#cellSketch {display:grid;grid-template-columns:repeat(6,1fr);gap:.5em;padding:1em}
+#cellSketch button {border-radius:50%;background:color-mix(in srgb,var(--teal) var(--level),var(--paper));color:var(--ink);text-shadow:0 0 4px var(--paper)}
+#cellSketch button[aria-pressed=true] {outline:3px solid var(--orange)}
+
+#gaugeLab svg {max-width:520px}
+#midPoint .bar label,#gaugeLab .bar label {display:flex;align-items:center;gap:.35em}
+
+#groupLab .wide svg {max-height:26vh}
+#cellMatrix text,#cellTree text,#metadata text,#consensus text {font-size:14px}
+#groupLab .bar label,#stableLab .bar label,#cellLab .bar label {max-width:100%}
+#cellSketch button {color:var(--ink);background:color-mix(in srgb,var(--teal) calc(var(--level) * .57),var(--paper))}
+#groupLab:fullscreen .wide svg {max-height:20vh}
+
+#rodPSD .bar label[hidden] {display:none}

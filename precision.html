@@ -46,15 +46,22 @@
   </div>
   <div class="lesson-text">
     <section id="math"><h2>The gaps grow with the number</h2>
-      <p>Try −6.5. Its magnitude is 110.1 in binary, or 1.101 × 2². The leading one in a normal number is implicit. Single precision stores 23 fraction bits, giving 24 significant binary digits. Double stores 52, giving 53.</p>
-      <p class="formula">Stored value = (−1)ˢ × (1 + fraction) × 2ᵉ</p>
+      <p>Try −6.5. Its magnitude is 110.1 in binary, or <math><mrow><mn>1.101</mn><mo>×</mo><msup><mn>2</mn><mn>2</mn></msup></mrow></math>. The leading one in a normal number is implicit. Single precision stores 23 fraction bits, giving 24 significant binary digits. Double stores 52, giving 53.</p>
+      <p class="formula">
+  <math display="block"><mrow><mtext mathvariant="normal">Stored value</mtext><mo>=</mo><mo stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false">)</mo><mi>s</mi></msup><mo>×</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mtext mathvariant="normal">fraction</mtext><mo stretchy="false">)</mo><mo>×</mo><msup><mn>2</mn><mi>e</mi></msup></mrow></math>
+</p>
       <p>The sign bit s is one for negative values. To recover e for normal numbers, read the exponent field as an unsigned integer and subtract 127 for single or 1023 for double. At −6.5 the exponent is 2 in both formats.</p>
       <p>For positive normal values from 2ᵉ up to the next power of two, the gap to the next larger finite value is 2ᵉ⁻²³ in single precision and 2ᵉ⁻⁵² in double. At 1 the double-precision gap is 2⁻⁵², often called machine epsilon. It is not a universal error tolerance.</p>
       <details><summary>What happens near zero?</summary><p>An all-zero exponent field uses a leading zero instead of the implicit one and keeps the smallest normal exponent. This represents zero and subnormal values with constant absolute spacing. An all-ones exponent field is reserved for infinities and NaNs.</p></details>
-      <p>This also explains why a direct equality test can surprise us. In binary64, 0.1 + 0.2 gives 0.30000000000000004. Compare approximate results using a tolerance tied to their scale and the accuracy you need. Near zero, include an absolute tolerance.</p>
-    <p class="formula">|a − b| ≤ absolute tolerance + relative tolerance × max(|a|, |b|)</p>
-    <p>Select 10¹⁰ + 1. Near ten billion, adjacent single-precision numbers are 1,024 apart. Adding one is too small to change the stored total. Double precision still distinguishes the two integers.</p>
-    </section>
+      <p>This also explains why a direct equality test can surprise us. In binary64, <math><mrow><mn>0.1</mn><mo>+</mo><mn>0.2</mn></mrow></math> gives 0.30000000000000004. Compare approximate results using a tolerance tied to their scale and the accuracy you need. Near zero, include an absolute tolerance.</p>
+    <p class="formula">
+  <math display="block"><mrow><mo stretchy="false">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">|</mo><mo>≤</mo><mtext mathvariant="normal">absolute tolerance</mtext></mrow></math>
+  <math display="block"><mrow><mo>+</mo><mtext mathvariant="normal">relative tolerance</mtext><mo>×</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>a</mi><mo stretchy="false">|</mo><mo>,</mo><mo stretchy="false">|</mo><mi>b</mi><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math>
+</p>
+    <p>Select <math><mrow><msup><mn>10</mn><mn>10</mn></msup><mo>+</mo><mn>1</mn></mrow></math>. Near ten billion, adjacent single-precision numbers are 1,024 apart. Adding one is too small to change the stored total. Double precision still distinguishes the two integers.</p>
+<details class="reasoning"><summary>How can adding a positive number leave a total unchanged?</summary>
+<p>Imagine arithmetic rounded to three significant digits after each operation. Starting at 1,000, adding one rounds back to 1,000 each time. Sum ten ones first and the final result is 1,010. The order changed the rounding errors even though both calculations represent the same sum.</p></details>
+</section>
     <h2>Can we recover the missing pulses?</h2>
     <p>Start a counter at 2ᵉ. Add one repeatedly, then subtract the starting value. Compare that with counting the pulses in a separate small batch and adding the batch once. Predict the outcome for 64 pulses at 2²⁴ in single precision.</p>
   </div>
@@ -65,8 +72,8 @@
       <figcaption>Orange adds one at a time. Teal adds a batch. The vertical marker selects the starting scale. Each dot is a separate calculation.</figcaption>
     </figure><div class="panel">
       <label>Arithmetic<select id="width"><option value="32">Single</option><option value="64">Double</option></select></label>
-      <label>Exponent e <output id="exponentOut"></output><input type="range" min="19" max="29" id="exponent" value="24"></label>
-      <label>Pulses <output id="nOut"></output><input type="range" min="1" max="100" id="n" value="64"></label>
+      <label for="exponent">Exponent e <output id="exponentOut"></output><input type="range" min="19" max="29" id="exponent" value="24"></label>
+      <label for="n">Pulses <output id="nOut"></output><input type="range" min="1" max="100" id="n" value="64"></label>
       <p id="gap"></p><strong id="totals" aria-live="polite"></strong>
     </div></div>
   </div>
@@ -74,21 +81,25 @@
     <p>At 2²⁴ in single precision, the gap is two. Adding one lands exactly halfway. Rounding to the nearest value with an even last bit returns the starting number. The next pass through the loop encounters exactly the same state. A loop waiting for this counter to reach a larger target could run forever.</p>
     <p>Try 65 pulses. Grouping them helps, but the final total still has to fit the grid. In an actual counter, choose an integer representation with enough range or retain the small increments separately.</p>
     <section id="what-if"><h2>What if two formulas disagree?</h2>
-      <p>Consider x² − Bx + 1 = 0 with B larger than 2. We want the smaller root. The quadratic formula subtracts two nearly equal numbers. If the square root has already been rounded, the difference can lose most of its meaningful digits. This is <strong>catastrophic cancellation</strong>.</p>
-      <p class="formula">x = (B − √(B² − 4))/2</p>
-      <p>Multiply top and bottom by B + √(B² − 4). The difference of squares simplifies to 4. The equivalent formula adds two positive quantities instead.</p>
-      <p class="formula">x = 2 / (B + √(B² − 4))</p>
-      <p>Start at B = 10⁴ in single precision. If the direct formula returns zero, substitute it into the equation. What is the residual?</p>
+      <p>Consider <math><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mo>−</mo><mi>B</mi><mi>x</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math> with B larger than 2. We want the smaller root. The quadratic formula subtracts two nearly equal numbers. If the square root has already been rounded, the difference can lose most of its meaningful digits. This is <strong>catastrophic cancellation</strong>.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mi>B</mi><mo>−</mo><msqrt><mrow><msup><mi>B</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow></msqrt></mrow><mn>2</mn></mfrac></mrow></math>
+</p>
+      <p>Multiply top and bottom by <math><mi>B</mi><mo>+</mo><msqrt><mo>(</mo><msup><mi>B</mi><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>4</mn><mo>)</mo></msqrt></math>. The difference of squares simplifies to 4. The equivalent formula adds two positive quantities instead.</p>
+      <p class="formula">
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><mfrac><mn>2</mn><mrow><mi>B</mi><mo>+</mo><msqrt><mrow><msup><mi>B</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn></mrow></msqrt></mrow></mfrac></mrow></math>
+</p>
+      <p>Start at <math><mi>B</mi><mo>=</mo><msup><mn>10</mn><mrow><mn>4</mn></mrow></msup></math> in single precision. If the direct formula returns zero, substitute it into the equation. What is the residual?</p>
     </section>
   </div>
-  <p class="source">Analytic test · B = 10ᵏ. Single precision rounds intermediate results with the browser’s float32 conversion. The reference uses the scaled double-precision expression (2/B)/(1 + √(1 − (2/B)²)).</p>
+  <p class="source">Analytic test · <math><mi>B</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>k</mi></mrow></msup></math>. Single precision rounds intermediate results with the browser’s float32 conversion. The reference uses the scaled double-precision expression <math><mo>(</mo><mn>2</mn><mo>/</mo><mi>B</mi><mo>)</mo><mo>/</mo><mo>(</mo><mn>1</mn><mo>+</mo><msqrt><mo>(</mo><mn>1</mn><mo>−</mo><mo>(</mo><mn>2</mn><mo>/</mo><mi>B</mi><msup><mo>)</mo><mrow><mn>2</mn></mrow></msup><mo>)</mo></msqrt><mo>)</mo></math>.</p>
   <div class="lab" id="cancellation">
     <div class="bar"><h3>Which digits survive subtraction?</h3><button class="expand"></button></div>
     <div class="split"><figure><svg id="errorPlot" viewBox="0 0 590 315" role="img" aria-label="Relative errors in direct and rearranged quadratic formulas"></svg>
       <figcaption>Orange is the direct formula. Teal is the rearranged formula. The logarithmic scale places zero and errors below 10⁻¹⁶ at the floor. Agreement with the reference does not prove exactness.</figcaption>
     </figure><div class="panel">
       <label>Arithmetic<select id="precision"><option value="32">Single</option><option value="64">Double</option></select></label>
-      <label>Exponent k <output id="scaleOut"></output><input id="scale" type="range" min="1" max="10" value="4"></label>
+      <label for="scale">Exponent k <output id="scaleOut"></output><input id="scale" type="range" min="1" max="10" value="4"></label>
       <p id="loss"></p>
     </div></div>
     <div class="results" id="answers" aria-live="polite"></div>

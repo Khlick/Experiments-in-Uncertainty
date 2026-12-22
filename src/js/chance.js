@@ -1,5 +1,6 @@
+import {readout} from './math.js';
 import './expand.js';
-import {failureRate, ways, die, binomial, approximation} from './probability.js';
+import {coinRuns, fractionSpread, ways, die, binomial, approximation} from './probability.js';
 import {line, path, label, dot, teal, orange} from './plot.js';
 
 const get = id => document.getElementById(id);
@@ -37,12 +38,15 @@ function distribution(id,first,caption,counts,total,exact,normal=[],selected) {
   get(id).setAttribute('aria-label',caption+'. '+fmt(total)+' trials. '+(total ? 'Most frequent value '+(first+counts.indexOf(Math.max(...counts))) : 'Showing model probabilities.'));
 }
 
-function trials() {
-  const records = {coin:{p:.5,history:[]}, turbine:{p:failureRate,history:[]}};
-  let key = 'coin', timer;
+function trials(coin) {
+  const prefix = coin ? '' : 'unit-';
+  const get = id => document.getElementById(prefix+id);
+  const set = (id,text) => {get(id).textContent=text;};
+  const history=[],rows=[history];
+  let timer;
   function run(times) {
-    const {p,history} = records[key];
-    const coin = key==='coin';
+    const p=coin ? .5 : Number(get('risk').value)/100;
+    if(!coin) get('riskOut').value=pct(p,0);
     const event = coin ? 'Heads' : 'Failure';
     const other = coin ? 'Tails' : 'Pass';
     let hits = history.at(-1) || 0;
@@ -60,12 +64,38 @@ function trials() {
       const trial = Math.round(xmax*i/5);
       graph += label(x(trial),254,fmt(trial));
     }
+    if(coin){
+      const runs=Number(get('runCount').querySelector('[aria-pressed="true"]').value);
+      const visible=coinRuns(rows,runs,n);
+      const spread=fractionSpread(visible,n);
+      const pp=v=>v===null?'—':(100*v).toFixed(2)+' pp';
+      set('modelSpread',pp(spread.model));
+      set('measuredSpread',pp(spread.observed));
+      get('compareSpread').hidden=runs===1;
+      get('repeatKey').hidden=runs===1;
+      if(n && runs>1){
+        const step=Math.ceil(n/500);
+        graph+='<g fill="none" stroke="currentColor" stroke-width="1" opacity=".78">';
+        for(const row of visible.slice(1)){
+          const coords=[];
+          for(let j=1;j<n;j+=step) coords.push(x(j).toFixed(2)+','+y(row[j-1]/j).toFixed(2));
+          coords.push(x(n)+','+y(row[n-1]/n));
+          graph+='<polyline stroke-opacity="'+(runs===10 ? .35 : .13)+'" points="'+coords.join(' ')+'"/>';
+          graph+=dot(x(n),y(row[n-1]/n),1.6,'currentColor');
+        }
+        graph+='</g>';
+      }
+    }
     if (reveal) graph += '<g stroke-width="2">'+line(62,y(p),602,y(p),orange,'6 4')+'</g>';
     const points = [];
-    for (let i=1;i<n;i+=Math.ceil(n/1200)) points.push([x(i),y(history[i-1]/i)]);
+    const stride=Math.max(1,Math.ceil(n/5000));
+    for (let i=1;i<n;i+=stride) points.push([x(i),y(history[i-1]/i)]);
     if (n) {
       points.push([x(n),y(hits/n)]);
-      graph += path(points,teal)+dot(x(n),y(hits/n),4);
+      graph += path(points,teal).replace('stroke-width="2.4"','stroke-width="1.15"');
+      const radius=Math.max(.65,Math.min(3.3,145/n));
+      graph += points.slice(0,-1).map(([a,b])=>dot(a,b,radius)).join('')+dot(x(n),y(hits/n),3.3);
+
     }
     get('history').innerHTML = graph;
     get('history').setAttribute('aria-label',event+' rate after '+n+' trials, '+rate(hits,n));
@@ -78,18 +108,27 @@ function trials() {
     const recent = history.slice(-10).map((v,i,a) => v>(history[n-a.length+i-1] || 0));
     get('recent').innerHTML = recent.map(hit => '<span class="'+(hit?'hit':'')+'">'+(hit?event:other)[0]+'</span>').join('');
     set('latest',n ? 'Latest · '+(recent.at(-1)?event:other) : 'Start with one trial.');
-    for (const id of Object.keys(records)) get(id).setAttribute('aria-pressed',id===key);
-    get('history').nextElementSibling.querySelector('.theory').hidden = !reveal;
+    set('density',stride>1?'Showing every '+stride+' trials and the latest result. All trials contribute.':'');
+    get('history').closest('figure').querySelector('.theory').hidden = !reveal;
   }
   function stop() {
     clearInterval(timer);
     timer = null;
     set('play','▶ Play');
   }
-  for (const id of Object.keys(records)) get(id).onclick = () => {stop();key=id;run(0);};
+
+  if (coin) get("hundred").onclick = () => run(100);
   for (const [id,n] of Object.entries({single:1,ten:10,thousand:1000})) get(id).onclick = () => run(n);
   get('reveal').onchange = () => run(0);
-  get('clear').onclick = () => {stop();records[key].history=[];run(0);};
+  get('clear').onclick = () => {stop();history.length=0;rows.length=1;run(0);};
+  if(coin) {
+    const choices=get('runCount').querySelectorAll('button');
+    for(const choice of choices) choice.onclick=()=>{
+      for(const button of choices) button.setAttribute('aria-pressed',button===choice);
+      run(0);
+    };
+  }
+  if(!coin) get('risk').oninput=get('clear').onclick;
   get('play').onclick = () => {
     if (timer) return stop();
     run(1);
@@ -139,7 +178,7 @@ function probability(value) {
 
 function batches() {
   const options = document.querySelectorAll('[data-preset]');
-  let preset='turbine', counts, total, n, p, exact, last;
+  let preset='coin', counts, total, n, p, exact, last;
   function run(times) {
     for (let i=0;i<times;i++) {
       last=0;
@@ -154,19 +193,20 @@ function batches() {
     const sumFromK = values => values.slice(k).reduce((a,b) => a+b,0);
     const tail = k===0 ? 1 : sumFromK(exact);
     set('kValue',k);
-    set('tail','Model · P(K = '+k+') = '+probability(exact[k])+' · P(K ≥ '+k+') = '+probability(tail)+
+    readout(get('tail'),'Model · P(X = '+k+') = '+probability(exact[k])+' · P(X ≥ '+k+') = '+probability(tail)+
       (total ? ' · Observed at or above '+k+' in '+pct(sumFromK(counts)/total,2)+' of batches.' : ''));
     distribution('counts',0,'Events per batch',counts,total,exact,show ? approximation(n,p) : [],k);
-    set('batchReadout',total ? fmt(total)+(total===1?' batch':' batches')+' · Latest count '+last+' · Zero events in '+pct(counts[0]/total)+' of batches.' : 'Run a batch to add observations.');
+    set('batchReadout',total ? fmt(total)+(total===1?' batch':' batches')+' · Latest count '+last : 'The orange dots show the model. Add one batch to see a bar.');
   }
   function reset() {
     n=Number(get('n').value);
-    p=({coin:.5,turbine:failureRate,dice:ways(selectedSum())/36})[preset] ?? Number(get('p').value);
+    p=({coin:.5,turbine:Number(get('unit-risk').value)/100,dice:ways(selectedSum())/36})[preset] ?? Number(get('p').value);
     get('p').value=p;
     get('k').max=n;
     set('nValue',n);
     set('pValue',pct(p,2));
-    set('batchTitle',({coin:'Heads',turbine:'Failures',dice:'Rolls totaling '+selectedSum()})[preset] || 'Events');
+    set('oneBatch',preset==='coin' && n===5?'Flip five times':'Run one batch');
+    set('batchTitle',({coin:'Tails',turbine:'Failures',dice:'Rolls totaling '+selectedSum()})[preset] || 'Events');
     set('expected','Expected count · '+Number((n*p).toFixed(3)));
     exact=binomial(n,p);
     set('zero','P(zero) · '+probability(exact[0]));
@@ -178,14 +218,24 @@ function batches() {
   options.forEach(button=>button.onclick=()=>{preset=button.dataset.preset;reset();});
   get('n').oninput=reset;
   get('p').oninput=()=>{preset=null;reset();};
+  get('unit-risk').addEventListener('input',()=>{if(preset==='turbine') reset();});
   get('sum').addEventListener('input',()=>{if (preset==='dice') reset();});
-  get('k').oninput=get('normal').onchange=()=>run(0);
+  get('k').oninput=()=>run(0);
+  get('normal').onchange=()=>run(0);
   get('oneBatch').onclick=()=>run(1);
   get('manyBatches').onclick=()=>run(1000);
-  get('resetBatch').onclick=reset;
+  get('resetBatch').onclick=()=>{
+    preset='coin';
+    get('n').value=5;
+    get('k').max=5;
+    get('k').value=4;
+    get('normal').checked=false;
+    reset();
+  };
   reset();
 }
 
-trials();
+trials(true);
+trials(false);
 dice();
 batches();

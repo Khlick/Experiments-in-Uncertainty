@@ -24,19 +24,24 @@
 <main class="motion studies">
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>Are 300 cells 300 replicates?</h1>
-<section class="predict"><h2>What would you expect?</h2><p>A biologist gives three animals the same treatment and measures fluorescence in 100 cells from each. A second lab can afford another 100 cell readings. Would you measure more cells from the same animals or recruit another animal?</p></section>
-<div class="lesson-links"><a href="#math">Experimental units</a><a href="#explore">Resample the study</a><a href="#what-if">Shared variation</a><a href="#evaluate">Evaluate</a></div>
+<section class="predict"><h2>What would you expect?</h2><p>A biologist gives three animals the same treatment and measures fluorescence in 100 cells from each. The next study has a fixed budget. Would you spend it on more cells from each animal or on more animals with fewer cells each?</p></section>
+<div class="lesson-links"><a href="#math">Experimental units</a><a href="#explore">Resample the study</a><a href="#what-if">Shared variation</a><a href="#budgetLab">Plan a study</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="math"><h2>What received the treatment?</h2>
 <p>In the bearing experiment we decided which pieces could receive a lubricant independently. Here a whole animal receives the treatment. Every cell in that animal shares the assignment, its genetic background and much of its environment. A cell is a measurement unit. The animal is the experimental unit, assuming we can assign animals independently.</p>
 <p><strong>Pseudoreplication</strong> occurs when we treat subsamples as independent replicates of a treatment. Here we estimate the mean response of a randomly selected animal in one treatment arm. To estimate a treatment effect we would also need a comparison arm.</p>
-<p>Write a reading as Yᵢⱼ = μ + Aᵢ + εᵢⱼ. Each animal contributes one shared offset Aᵢ. Each cell adds an independent deviation εᵢⱼ. With <em>a</em> independent animals and <em>m</em> cells per animal, the variance of the grand mean is</p>
-<p class="formula">Var(Ȳ) = σ²<sub>animal</sub> / a + σ²<sub>cell</sub> / (am).</p>
-<p>Measuring more cells reduces only the second term. At the initial settings the two terms are 12 and about 0.053 in squared intensity units. Even perfect knowledge of these three animals leaves considerable uncertainty about other animals.</p></section>
+<p>Write a reading as <math><msub><mi>Y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>A</mi><mrow><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math>. Here μ is the population mean. Each animal contributes one shared offset Aᵢ. Each cell adds an independent deviation εᵢⱼ. Assume both kinds of deviation have mean zero and are independent of each other. With <em>a</em> independent animals and <em>m</em> cells per animal, the variance of the grand mean is</p>
+<p class="formula">
+  <math display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mfrac><msubsup><mi>σ</mi><mtext mathvariant="normal">animal</mtext><mn>2</mn></msubsup><mi>a</mi></mfrac><mo>+</mo><mfrac><msubsup><mi>σ</mi><mtext mathvariant="normal">cell</mtext><mn>2</mn></msubsup><mrow><mi>a</mi><mi>m</mi></mrow></mfrac></mrow></math>
+</p>
+<p>At a fixed animal count, measuring more cells reduces only the second term. At the initial settings the two terms are 12 and about 0.053 in squared intensity units. Even perfect knowledge of these three animals leaves considerable uncertainty about other animals.</p>
+<details class="reasoning"><summary>What would ten times as many cells buy us?</summary>
+<p>Suppose every cell from a given animal returns the same reading. Adding cells then leaves each animal’s average exactly where it was. Even when cells differ, measuring more of them can sharpen an animal’s average while leaving us with only three animals and no untreated comparison.</p></details>
+</section>
 <section id="explore"><h2>Which parts of the study should we repeat?</h2>
 <p>Imagine making copies of the study by sampling its records with replacement. This is a first look at the <a href="uncertainty.html">bootstrap</a>. Choose One draw, then change the highlighted method. The counts beside each row show how many of the copied cells came from that animal. Try +500 to see the spread of the means.</p>
-<p>Data · Simulated fluorescence in arbitrary units. The population mean is 50. Independent normal offsets have the selected animal standard deviation and a cell standard deviation of 4. Changing the design generates a new study. Reset keeps the readings.</p></section></div>
-<div class="lab" id="explore"><div class="bar"><button id="unitOne" class="primary">One draw</button><button id="unitPlay">Play</button><label>Speed <input type="range" min=".25" max="4" step=".25" value="1" id="unitSpeed"><output>1×</output></label><button id="unitMany">+500</button><button id="unitReset">Reset</button><button id="fresh">New study</button><button class="expand"></button></div>
-<div class="bar"><label>Animals <output id="subjectsOut">3</output><input type="range" id="subjects" min="3" max="12" step="1" value="3"></label><label>Cells per animal <output id="cellsOut">100</output><input type="range" id="cells" min="10" max="100" step="10" value="100"></label><label>Animal SD <output id="spreadOut">6</output><input type="range" id="spread" min="0" max="8" step="1" value="6"></label>
+<p class="source">Data · Simulated fluorescence in arbitrary units. The population mean is 50. Independent normal offsets have the selected animal standard deviation and a cell standard deviation of 4. Changing the design generates a new study. Reset keeps the readings.</p></section></div>
+<div class="lab" id="experimentPanel"><div class="bar"><button id="unitOne" class="primary">One draw</button><button id="unitPlay">Play</button><label>Speed <input type="range" min=".25" max="4" step=".25" value="1" id="unitSpeed"><output>1×</output></label><button id="unitMany">+500</button><button id="unitReset">Reset</button><button id="fresh">New study</button><button class="expand"></button></div>
+<div class="bar"><label for="subjects">Animals <output id="subjectsOut">3</output><input type="range" id="subjects" min="3" max="12" step="1" value="3"></label><label for="cells">Cells per animal <output id="cellsOut">100</output><input type="range" id="cells" min="10" max="100" step="1" value="100"></label><label for="spread">Animal SD <output id="spreadOut">6</output><input type="range" id="spread" min="0" max="8" step="1" value="6"></label>
 <label>Highlight <select id="highlight"><option value="0">Individual cells</option><option selected value="1">Whole animals</option><option value="2">Animals, then cells</option></select></label></div>
 <div class="pairCharts"><figure><svg id="groupsPlot" viewBox="0 0 485 305" role="img" aria-label="Cell intensities grouped by source animal"></svg><figcaption>Each row is one animal. Teal dots are cells. Orange marks the animal mean.</figcaption></figure>
 <figure><svg id="unitHist" viewBox="0 0 480 305" role="img" aria-label="Three bootstrap distributions of mean intensity"></svg><figcaption>Compare widths on a common intensity axis. Each histogram scales its tallest bin separately. The dashed line is the observed mean. Orange marks the latest resample.</figcaption></figure></div>
@@ -46,12 +51,43 @@
 <p><strong>Animals, then cells.</strong> Draw animals and independently redraw m cells within each selected copy. This hierarchical bootstrap mimics two sampling stages. Animal means already contain cell noise, so adding another level of resampling can overstate variability. Choose the method to match the study design.</p>
 <section id="what-if"><h2>What if every animal had the same underlying mean?</h2>
 <p>Set animal SD to zero. Compare each bootstrap standard error (SE) with the model SE, the square root of the variance above. Try several new studies. Grouping then buys little for estimating this mean, although treatment assignment still took place at the animal level. Now restore the offsets and compare 3 animals × 100 cells with 10 animals × 30 cells. The reading budget stays fixed.</p></section>
+<section id="budgetLab"><h2>Where would you spend the next credit?</h2>
+<p>Both designs above require 300 readings. But if each animal costs 50 credits and each reading costs one, the first design costs 450 credits and the second costs 800. What is the most precise estimate we can afford with 450?</p>
+<p>Choose the number of animals. The planner fills each group with as many cells as the budget permits. Start with three animals, then try seven. Expect fewer readings. Do you also expect a less precise mean?</p>
+</section></div>
+<p class="source">Data · Constructed costs and theoretical precision for one treatment group. The model above uses a cell SD of 4 arbitrary intensity units (a.u.). Choose 3–12 independent animals and 10–100 cells per animal, with equal group sizes. These limits are illustrative.</p>
+<div class="lab" id="planner">
+  <div class="bar"><button id="chooseBest">Select lowest SE</button><button id="startPlan" class="primary">Simulate this design ↑</button><button id="planReset">Reset</button><button class="expand"></button></div>
+  <div class="split">
+    <figure><svg id="budgetPlot" viewBox="0 0 490 346" role="img" aria-label="Predicted standard error versus animals, with affordable cells per animal below"></svg>
+    <figcaption>Each dot represents one affordable design. Orange marks your choice. A ring marks the smallest standard error. A dash means the minimum of ten cells per animal is unaffordable.</figcaption></figure>
+    <div class="panel">
+      <label for="budget">Budget (credits) <output id="budgetOut"></output><input type="range" id="budget" min="360" max="1200" step="10" value="450"></label>
+      <label for="animalCost">Credits per animal <output id="animalCostOut"></output><input type="range" id="animalCost" min="10" max="100" step="5" value="50"></label>
+      <label for="planSD">Animal SD (a.u.) <output id="planSDOut"></output><input type="range" id="planSD" min="0" max="8" value="6"></label>
+      <label for="planAnimals">Animals <output id="planAnimalsOut"></output><input type="range" id="planAnimals" min="3" max="12" value="3"></label>
+      <strong id="planLabel"></strong><p id="planSpend"></p>
+    </div>
+  </div>
+  <div class="results" id="varianceParts"></div>
+  <div class="noteRow" id="bestPlan" aria-live="polite"></div>
+</div>
+<div class="lesson-text">
+<p>The first two numbers below the plot are variances in squared intensity units. Add them and take the square root to get the standard error (SE). The planner predicts precision from the model. <strong>Simulate this design</strong> generates a fresh study above and clears its resamples. Compare the model SE with the spread of the resampled means.</p>
+<h3>What makes the best allocation change?</h3>
+<p>At the starting costs, seven animals leave 100 credits for cells. Fourteen cells per animal use 98 credits. The remaining two cannot buy another reading for every animal. Despite having only 98 readings, the predicted SE falls from 3.47 to 2.30 a.u. because the animal offsets dominate.</p>
+<p>Set animal SD to zero. Which design buys the most readings now? If the true offsets were larger than you assumed, how would that affect your choice?</p>
+<details><summary>Why check just one point per animal count?</summary>
+<p>Let B be the budget and c the cost per animal. The total cost is <math><mrow><mi>a</mi><mo stretchy="false">(</mo><mi>c</mi><mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></math>. For a fixed number of animals, each additional cell per animal decreases the cell variance term. Divide B by a, subtract c and round down to a whole number of cells. Cap the result at 100 and discard designs below 10. Comparing the remaining points gives the smallest model SE among all allowed balanced designs.</p>
+<p>This is a precision exercise for a single mean. It leaves out bias, welfare constraints, attrition and the treatment difference a study would need to detect. A minimum on this graph alone cannot justify a real study.</p></details>
 <section id="evaluate"><h2>What would you report?</h2><p>Give both counts, the level of assignment and the unit of analysis. If the animals shared a treated cage, ask whether the cage was the experimental unit. We will face the same question when adjacent pixels share structure or neighboring times share a signal.</p>
-<p>Once we know what counts as an independent observation, we can ask how its average behaves over repeated studies. <a href="clt.html">Why does the bell curve keep appearing? →</a></p></section>
+<p>The planner predicts how much an average varies. What shape would we see if we plotted averages from many independent studies? Return to the mill and consider a batch of cycle times. <a href="clt.html">Why does the bell curve keep appearing? →</a></p></section>
 <section id="sources"><h2>Data and references</h2><p>The balanced animal and cell model is constructed for this example. No biological measurements were collected.</p>
+<p>Stanley E. Lazic, Charlie J. Clarke-Williams and Marcus R. Munafò (2018), <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5902037/">What exactly is ‘N’ in cell culture and animal experiments?</a></p>
+<p>George R. Cooper and Clare D. McGillem, <a href="https://ci.nii.ac.jp/ncid/BA38160648" target="_blank" rel="noopener noreferrer">Probabilistic Methods of Signal and System Analysis</a>, 3rd ed. (1999), §§4-2–4-3, sampling variation.</p>
 <p>Lazic, <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2817684/">Pseudoreplication in neuroscientific studies</a> · Saravanan, Berman and Sober, <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7906290/">Application of the hierarchical bootstrap to multi-level data in neuroscience</a>.</p>
 </section><a data-back href="./#experimental-design">← Back to the chapter</a></div>
 </main>
 <script type="module" src="src/js/lesson.js"></script>
-<script type="module" src="src/js/units.js"></script>
+<script type="module" src="src/js/units.js?v=2"></script>
 </body></html>

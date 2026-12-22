@@ -1,0 +1,15 @@
+.spatial #district {max-height:65vh;cursor:crosshair}
+.spatial meter {width:100%;accent-color:var(--teal)}
+.images {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel)}
+.images figure {margin:0;padding:1em;text-align:center;font-size:.9em}
+.images canvas {display:block;width:100%;max-width:230px;margin:.6em auto;image-rendering:pixelated;background:var(--grid)}
+.spatial .results {display:flex;justify-content:space-around;padding:1em;background:var(--panel);text-align:center;font-size:.9em}
+.spatial .results strong {display:block;color:var(--teal)}
+@media(max-width:600px){
+  .images figure {padding:.4em;font-size:.76em}
+  .spatial .pairCharts {grid-template-columns:1fr}
+}
+
+.patch {position:relative;max-width:230px;margin:.6em auto}
+.patch canvas {margin:0}
+.spatial .patch svg {position:absolute;inset:0;height:100%;max-height:none;pointer-events:none}

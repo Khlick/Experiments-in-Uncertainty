@@ -1,13 +1,11 @@
 import {get,num,fmt,listen,results,trace,axes,strip,muted,violet} from './spectral-ui.js';
-import {signal,days,sequence,background,centered,resample,amplitudes,summarize} from './spectrum-model.js';
+import {threshold,signal,days,sequence,background,centered,resample,amplitudes,summarize} from './spectrum-model.js';
 import {alphaControl} from './rejection.js';
 import {orange,teal,line,path,dot,label} from './plot.js';
 
 const searched=64;
 const spectrum=a=>amplitudes(a).slice(1,searched+1);
-const alpha=alphaControl(get('scopeLabel'),refresh,'fujiAlpha');
-alpha.value=1;
-alpha.previousElementSibling.value='0.01';
+alphaControl(get('scopeLabel'),refresh,'fujiAlpha',1);
 let seed=2,random,source,observed,latest,rows,tests,timer;
 function paint(){
   const selected=num('focus')-1;
@@ -32,6 +30,20 @@ function paint(){
   get('mountain').innerHTML=graph;
   const {cutoff,p,pass}=tests[selected],level=num('fujiAlpha')/100;
   results('fujiStats',[['Surrogates',rows.length],['Period',fmt(24*days/(selected+1))+' h'],['Measured',fmt(observed[selected])+' °C'],['Cutoff',cutoff===null?'—':fmt(cutoff)+' °C'],['Tail p',rows.length?fmt(p):'—']]);
+  const compare=get('scopeCompare');
+  compare.hidden=!rows.length;
+  if(rows.length){
+    const local=rows.map(row=>row[selected]);
+    const maxima=rows.map(row=>Math.max(...row));
+    const describe=(title,values)=>{
+      const hits=values.filter(v=>v>=observed[selected]).length;
+      const limit=threshold(values,level);
+      return '<div><strong>'+title+'</strong><br>'+hits+' of '+values.length+
+        ' at or above the observed amplitude<br>p ≈ '+fmt((hits+1)/(values.length+1))+
+        (limit===null?'':' · Cutoff '+fmt(limit)+' °C')+'</div>';
+    };
+    compare.innerHTML=describe('At '+fmt((selected+1)/days)+' cycles/day',local)+describe('Maximum over 64 bins',maxima);
+  }
   const peaks=tests.flatMap((t,i)=>t.pass?[(i+1)/days]:[]);
   get('fujiNote').textContent=cutoff===null?'Build at least '+(Math.ceil(1/level)-1)+' surrogates for this tail. Use 999 or more for a finer estimate.':
     (pass?'Selected bin exceeds':'Selected bin does not exceed')+' the '+(get('scope').value==='global'?'whole-search':'per-bin')+' cutoff at α = '+level+'. '+(peaks.length?'Above the ridge (cycles/day) · '+peaks.join(', '):'No bins above the ridge.');

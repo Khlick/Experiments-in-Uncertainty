@@ -1,6 +1,22 @@
 import {gaussian} from './sampling.js';
 
-export const failureRate = 0.1299;
+// Extend independent histories only as needed. Hidden runs retain their flips.
+export function coinRuns(rows,runs,n,random=Math.random){
+  for(let i=1;i<runs;i++){
+    const row=rows[i]??=[];
+    while(row.length<n) row.push((row.at(-1)??0)+Number(random()<.5));
+  }
+  return rows.slice(0,runs);
+}
+
+export function fractionSpread(rows,n,p=.5){
+  if(!n) return {model:null,observed:null};
+  const fractions=rows.map(row=>row[n-1]/n);
+  const mean=fractions.reduce((s,v)=>s+v,0)/fractions.length;
+  const ss=fractions.reduce((s,v)=>s+(v-mean)**2,0);
+  return {model:Math.sqrt(p*(1-p)/n),observed:rows.length>1?Math.sqrt(ss/(rows.length-1)):null};
+}
+
 export const ways = sum => 6-Math.abs(7-sum);
 export const die = () => 1+Math.floor(Math.random()*6);
 

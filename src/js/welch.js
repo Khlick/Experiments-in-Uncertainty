@@ -1,3 +1,4 @@
+import {mathMarkup} from './math.js';
 import {get,num,fmt,results,listen,trace,axes,strip,muted} from './spectral-ui.js';
 import {teal,orange,path,dot} from './plot.js';
 import {signal,background,welch,fs} from './spectrum-model.js';
@@ -24,8 +25,12 @@ const play=playback('windows',i=>{
   get('estimate').innerHTML=marks;
   const k=Math.round(num('frequency')/df);
   const power=p.average.reduce((a,b)=>a+b,0)*df;
+  const timePower=frames.slice(0,i+1).reduce((s,f)=>s+f.weightedPower,0)/(i+1);
+  const showPower=v=>v.toFixed(6);
+  get('powerCheck').hidden=!psd;
+  get('powerCheck').innerHTML='Through segment '+(i+1)+'. Average weighted mean square '+mathMarkup('= '+showPower(timePower))+' °C². Sum of '+mathMarkup('PSD × bin width = '+showPower(power))+' °C². Absolute difference '+Math.abs(timePower-power).toExponential(1)+' °C².';
   results('welchStats',[['Segment',(i+1)+' / '+frames.length],['Bin width',fmt(df)+' cycles/day'],['Mean window',fmt(p.gain)],['Mean square',fmt(p.meanSquare)],
-    psd?['Integrated PSD',fmt(power)+' °C²']:['At '+fmt(k*df)+' cycles/day',fmt(p.amplitude[k]*scale)+' °C']]);
+    psd?['Integrated PSD',showPower(power)+' °C²']:['At '+fmt(k*df)+' cycles/day',fmt(p.amplitude[k]*scale)+' °C']]);
   get('welchNote').textContent=psd?'Orange is this segment. Teal averages '+(i+1)+' power spectra through this step. The integral uses all bins through 32 cycles/day.':
     mode==='raw'?'Dividing by segment length alone leaves the taper’s attenuation in the amplitude.':'Dividing by the sum of window weights corrects coherent gain. A frequency between bins still spreads across bins.';
   get('binNote').textContent='The 0.32 °C component falls '+(Math.abs(k*df-num('frequency'))<1e-8?'on':'between')+' Fourier bins. Its nearest displayed bin is '+fmt(k*df)+' cycles/day.';
