@@ -1,6 +1,6 @@
 # Experiments in Uncertainty
 
-[Read the interactive textbook](https://khlick.github.io/Interactives/)
+[Read the interactive textbook](https://khrisgriffis.com/Experiments-in-Uncertainty/)
 
 **How do we make sense of an uncertain world?**
 
@@ -8,10 +8,10 @@ Explore probability, statistical inference and numerical methods through interac
 
 ## Start exploring
 
-- [Seeing data](https://khlick.github.io/Interactives/seeing-data.html) — What can an average hide?
-- [Learning from samples](https://khlick.github.io/Interactives/clt.html) — Why does the bell curve keep appearing?
-- [Finding relationships](https://khlick.github.io/Interactives/nonlinear.html) — Does zero correlation mean independence?
-- [Bayesian inference](https://khlick.github.io/Interactives/bayes.html) — What does a positive test tell us?
+- [Seeing data](https://khrisgriffis.com/Experiments-in-Uncertainty/seeing-data.html) — What can an average hide?
+- [Learning from samples](https://khrisgriffis.com/Experiments-in-Uncertainty/clt.html) — Why does the bell curve keep appearing?
+- [Finding relationships](https://khrisgriffis.com/Experiments-in-Uncertainty/nonlinear.html) — Does zero correlation mean independence?
+- [Bayesian inference](https://khrisgriffis.com/Experiments-in-Uncertainty/bayes.html) — What does a positive test tell us?
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Each chapter includes sources for its data and mathematical methods.
 
 ## Attribution and reuse
 
-© 2026-2027 Khris Griffis, [Experiments in Uncertainty](https://khlick.github.io/Interactives/).
+© 2026-2027 Khris Griffis, [Experiments in Uncertainty](https://khrisgriffis.com/Experiments-in-Uncertainty/).
 
 Original prose and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original software is licensed under the [Apache License 2.0](LICENSE). Retain applicable [attribution notices](NOTICE). Both allow commercial and noncommercial use under their terms.
 

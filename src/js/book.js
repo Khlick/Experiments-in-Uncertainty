@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <p><strong>Suggested credit</strong></p><blockquote></blockquote>
       <button type="button">Copy credit</button>
     </details>`;
-  const source=new URL(location.pathname.split('/').pop().replace(/^index\.html$/,''),'https://khlick.github.io/Interactives/');
+  const source=new URL(location.pathname.split('/').pop().replace(/^index\.html$/,''),'https://khrisgriffis.com/Experiments-in-Uncertainty/');
   const heading=document.querySelector('h1')?.textContent.trim();
   const citation='© 2026 Khris Griffis, '+(source.pathname.endsWith('/')?'':'“'+heading+'”, ')+
     'Experiments in Uncertainty. '+source.href+' · Text and figures CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Interactive software Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).';
