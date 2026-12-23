@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --paper:#fcf9f2; --ink:#101829; --teal:#006d69; --orange:#aa4006;
+  --paper:#fcf9f2; --ink:#101829; --teal:#006d69; --orange:#aa4006; --crest:#7542b5;
   --panel:#f3f0e9; --line:#9a9c98; --grid:#d8d8d0; --muted:#535d66;
   --serif:Georgia,'Times New Roman',serif;
 }
 :root[data-theme=dark] {
   color-scheme:dark;
-  --paper:#091321; --ink:#faf2e3; --teal:#6ceccf; --orange:#ff923d;
+  --paper:#091321; --ink:#faf2e3; --teal:#6ceccf; --orange:#ff923d; --crest:#c29aff;
   --panel:#172536; --line:#8190a2; --grid:#344355; --muted:#b7c2d0;
 }
 * {box-sizing:border-box}
@@ -35,7 +35,7 @@ button:hover,.primary:hover {box-shadow:0 0 0 2px var(--teal);text-decoration:no
 svg {display:block;width:100%;fill:currentColor}
 svg text {font:13px 'Segoe UI',sans-serif}
 svg .axis {font:italic 17px var(--serif)}
-.hero {display:grid;grid-template-columns:1.04fr 1fr;gap:3%;align-items:center;padding-bottom:2vw}
+.hero {display:grid;grid-template-columns:46fr 54fr;gap:3%;align-items:center;padding-bottom:2vw}
 .hero h1 {font-size:min(4.55vw,71px);line-height:1.02;letter-spacing:-.05em;margin:.27em 0}
 em {color:var(--teal)}
 .hero .primary {margin:1.4em 0}
@@ -142,7 +142,8 @@ li {padding-left:.4em;margin-bottom:.9em}
 .lesson-text .formula {text-align:center;line-height:1.65;color:var(--teal);font-size:clamp(20px,2vw,30px)}
 .lesson-text details {padding:1em 0}
 .lesson-text #what-if {border:0;border-left:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--paper));padding:1.5em;margin:0 0 2em}
-#what-if h2 {font-style:italic;color:var(--orange)}
+#what-if > small {display:block;font-size:.75em;letter-spacing:.09em;margin-bottom:.65em;color:var(--orange)}
+#what-if h2 {font-style:italic;color:var(--orange);font-size:clamp(26px,2.45vw,39px);text-wrap:balance}
 .check {background:var(--panel);border-radius:8px;padding:1.35em}
 #comparison {font-variant-numeric:tabular-nums}
 @media(max-width:760px){
@@ -192,3 +193,35 @@ math {font-family:"Cambria Math","STIX Two Math",math; font-style:normal}
 @media(max-width:540px) {
   .lesson-text .formula:has(math), .formula:has(math) {font-size:1.05rem}
 }
+
+/* Homepage experiment and interactive atlas */
+#atlasOpen {font:inherit;font-weight:500;border:none;padding:0}
+#atlasOpen:hover {text-decoration:underline;box-shadow:none}
+.demo canvas {display:block;width:100%}
+.demo figcaption {font:italic clamp(20px,1.8vw,30px) var(--serif);color:var(--teal)}
+.demo .motion {display:flex;gap:.75em;align-items:center;justify-content:center;margin:.65em 0}
+.demo .motion output {font:14px monospace}
+.demo .source,.demo a {font-size:.8em}
+.demo .source {margin:.55em 0 .2em}
+.method,#atlasGrid {display:grid;gap:1.4em;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+.method {padding:1.5em 0 0;border-block:1px solid var(--grid);margin:1.7em 0}
+.method svg {width:8em;margin-bottom:.6em}
+.method h3 {color:var(--teal)}
+#about .method p {font-size:.94em}
+#chapters>h2 {margin-bottom:.5em}
+#author p {max-width:68ch;margin:1em 0}
+#atlas {width:min(94vw,1240px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:2vw}
+#atlas::backdrop {background:#081321ad}
+#atlasGrid {margin-top:1em;font-size:.9em}
+#atlasGrid a {display:block;border-top:1px solid var(--grid);padding:.45em 0}
+#atlasGrid h3 {margin:.5em 0}
+#atlasGrid svg {max-width:300px;margin:auto}
+@media(max-width:540px){
+  header:has(#atlasOpen) nav {font-size:14px;gap:.35em;flex-wrap:wrap}
+  #atlas {padding:1em}
+  #atlasGrid {grid-template-columns:1fr}
+}
+
+.wonko {padding:.3em 0 .3em 1.3em;border-left:3px solid var(--teal)}
+.wonko blockquote {margin:0 0 .25em;font:italic clamp(25px,2.3vw,36px) var(--serif)}
+.wonko figcaption {color:var(--muted);font-size:.86em}

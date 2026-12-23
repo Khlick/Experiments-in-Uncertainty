@@ -74,8 +74,10 @@
 <label>Time step<select id="dt"><option  value="0.5">0.5 s</option><option  value="0.25">0.25 s</option><option selected value="0.125">0.125 s</option><option  value="0.0625">0.0625 s</option><option  value="0.03125">0.03125 s</option><option  value="0.015625">0.015625 s</option></select></label>
 <label><input type="checkbox" id="noise"> Add ripple</label></div></div>
 <div class="readout" id="meshNote"></div><div class="results" id="meshStats"></div></div>
-<div class="lesson-text"><section id="what-if"><h2>What if a finer grid makes the answer worse?</h2>
-<p>When every weight is nonnegative, the next temperature is a weighted average. It must stay between the smallest and largest contributing temperatures. That gives a simple sufficient stability condition for this explicit method.</p>
+<div class="lesson-text"><section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Why can a finer grid destabilize the temperature estimate?</h2>
+<p>Keep the time step fixed and halve the grid spacing. Which coefficient changes sign first in the plate update? When every weight is nonnegative, the next temperature is a weighted average. It must stay between the smallest and largest contributing temperatures. That gives a simple sufficient stability condition for this explicit method.</p>
 <p class="formula">
   <math display="block"><mrow><mtext mathvariant="normal">Rod</mtext><mspace width="1.0em"></mspace><mi>r</mi><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
   <math display="block"><mrow><mtext mathvariant="normal">Plate</mtext><mspace width="1.0em"></mspace><mi>r</mi><mo>≤</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math>
@@ -85,7 +87,7 @@
 <section id="evaluate"><h2>How good is our answer?</h2>
 <p>Remove the ripple. Each spatial sine contributes a factor of −(π/8)² when differentiated twice. For d spatial directions the exact center temperature is <math><mrow><mn>20</mn><mo>+</mo><mn>80</mn><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false">[</mo><mi>−</mi><mi>d</mi><mi>α</mi><mo stretchy="false">(</mo><mi>π</mi><mi>/</mi><mn>8</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi>t</mi><mo stretchy="false">]</mo></mrow></math>. The plate’s excess therefore decays twice as fast in the exponent for this particular initial shape.</p>
 <p>Compare the center error at 4 s using 8 intervals and 0.125 s, then 16 intervals and 0.03125 s. Repeat with smaller time steps on each grid to separate time error from spatial error. Agreement with this benchmark checks the solver. Testing the assumptions about insulation and contact would require measurements.</p>
-<p>So far we knew exactly when each temperature was recorded. Suppose a camera captures one reading of the original cooling part but loses its timestamp. <a href="monte-carlo.html">How does uncertainty about time affect the predicted temperature? →</a></p>
+<p>A finer grid helps when our equation describes the right physics. What if a whole force is missing? <a href="orbits.html">Follow Europa Clipper past Mars →</a></p>
 </section>
 <section id="sources"><h2>Data and references</h2>
 <p>The dimensions, thermal properties, sine profiles and ripple are constructed for this comparison. The exact reference applies only to the smooth start.</p>

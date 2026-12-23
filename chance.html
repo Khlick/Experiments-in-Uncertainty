@@ -181,10 +181,12 @@
 <p>Imagine that we plan to report whichever of two independent litters has more females. If the chance of reaching 19 in one litter is q, the chance that both fall short is (1 − q)². Our chance of reporting 19 or more is now <math><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>. We changed the reporting rule without changing the biology.</p></details>
 </section>
   <div class="lesson-text">
-    <section id="what-if"><h2>How often would chance fool us?</h2>
+    <section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>How often would equal odds produce at least 19 females in 28 pups?</h2>
     <p>Even when equal odds hold, about 44 in every 1,000 simulated litters will have 19 or more females on average. A single litter like ours can look striking even when the model is right. The 4.36% describes results generated under equal odds. It tells us nothing directly about the probability that equal odds are true.</p>
     <p>Each simulated litter gives another yes or no. Did the count reach 19? The fraction of yeses estimates the exact probability by <strong>Monte Carlo simulation</strong>. As the number of replicates grows, look for <a href="#convergence">convergence</a> again.</p>
-    <p><strong>What if either sex mattered?</strong> A count of 9 females is just as far below 14 as 19 is above it. Under equal odds, symmetry gives <math><mi>P</mi><mo>(</mo><mi>X</mi><mo>≤</mo><mn>9</mn><mtext>or</mtext><mi>X</mi><mo>≥</mo><mn>19</mn><mo>)</mo><mo>≈</mo><mn>8.72</mn><mo>%</mo></math>. The same litter answers two different questions.</p>
+    <p><strong>How does the probability change if we count equally large deviations in either direction?</strong> A count of 9 females is just as far below 14 as 19 is above it. Under equal odds, symmetry gives <math><mi>P</mi><mo>(</mo><mi>X</mi><mo>≤</mo><mn>9</mn><mtext>or</mtext><mi>X</mi><mo>≥</mo><mn>19</mn><mo>)</mo><mo>≈</mo><mn>8.72</mn><mo>%</mo></math>. The same litter answers two different questions.</p>
     <h3>How large is the difference?</h3>
     <p>We observed five more females than expected, or <math><mn>19</mn><mo>/</mo><mn>28</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>≈</mo><mn>17.9</mn></math> percentage points above the model. On the right the bootstrap count follows Binomial(28, 19/28). Its expected count is 19. The width shows how much the estimate varies when the observed mix supplies the probabilities.</p>
     <p>Open <strong>Inference settings</strong> and choose <strong>Difference from 14</strong>. This subtracts 14 from each replicate without generating new data. The center moves from 19 to +5 and the spread stays the same. Using that distribution to ask how surprising 19 is under equal odds would answer the wrong question.</p></section>

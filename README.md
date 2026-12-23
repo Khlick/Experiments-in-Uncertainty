@@ -31,6 +31,12 @@ Open [the local textbook](http://127.0.0.1:8137/). No build step is required.
 
 Each chapter includes sources for its data and mathematical methods.
 
+## Updating Europa Clipper
+
+[Refresh Europa Clipper](.github/workflows/update-clipper.yml) runs daily at 05:37 UTC and can also be started from GitHub Actions on `main`. After downloading the data and passing the orbit tests, it commits only a changed snapshot and requests a Pages build. The repository token needs write access to contents and Pages. A failed download or test leaves the published snapshot in place.
+
+For a local update, run `python tools/update_clipper.py` from the project root with Python 3.10 or newer. The script queries NASA/JPL Horizons for the tracking cutoff and five sets of heliocentric states. It replaces `src/data/clipper.json` only after checking coverage and spacing. Run `node --test tests/orbits.test.mjs` and review the changed snapshot before publishing. The static site plays to the latest six-hour sample at or before the reader’s current time, reserving 90 days for scenarios. If updates stop, playback stops advancing once fewer than 90 days of forecast data would remain.
+
 ## Attribution and reuse
 
 © 2026-2027 Khris Griffis, [Experiments in Uncertainty](https://khrisgriffis.com/Experiments-in-Uncertainty/).

@@ -23,7 +23,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>What happened between measurements?</h1>
 <section class="predict"><h2>What would you expect?</h2><p>A robot rolls away from a wall and comes back. Its sensor logs the distance to the wall once a second. The largest reading comes at three seconds. Did the robot turn around exactly then? Before revealing its path, estimate its position at 3.5 seconds.</p></section>
-<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
+<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">Node placement</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
 <p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
 <p>Play moves the check time along the fitted curve in quarter-second steps. Restart returns to the start of the trip. Reset record restores the original readings.</p>
 <div class="lab" id="explore" data-page="position">
@@ -50,8 +50,10 @@
 </p>
 <p>Here d₀ and d₁ are the slopes of consecutive segments. The last coefficient is a divided difference. Repeating the construction gives the same polynomial as the Lagrange formula. Our generating path is cubic, so four or more exact readings recover it in exact arithmetic. Add noise and that advantage can disappear.</p>
 <p>A <strong>natural cubic spline</strong> joins local cubics with matching slopes and second derivatives, imposing zero second derivative at the two ends. <strong>PCHIP</strong> matches slopes and preserves monotonicity within each interval. If neighboring slopes change sign, it sets the shared slope to zero. This protects against overshoot but can hide a real peak between readings.</p></section>
-<section id="what-if"><h2>What if more readings make the fit worse?</h2>
-<p>Switch to a separate test curve, <math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mo>(</mo><mn>1</mn><mo>+</mo><mn>25</mn><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mo>)</mo></math>. Increase the polynomial degree from 6 to 16. Watch the edges before trying nodes clustered near the ends. The robot record stays unchanged.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Where does a higher-degree interpolant lose accuracy?</h2>
+<p>Switch to a separate test curve, <math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mo>(</mo><mn>1</mn><mo>+</mo><mn>25</mn><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mo>)</mo></math>. Increase the polynomial degree from 6 to 16. Compare the errors near the endpoints and the center. At the same degree, repeat with nodes clustered near the endpoints. The robot record stays unchanged.</p>
 <details class="reasoning"><summary>Do exact readings determine the motion between seconds?</summary>
 <p>Add a small displacement proportional to sin(πt), with t measured in seconds. It vanishes at every integer second. The original and modified motions agree at every reading and differ between them. To distinguish the paths we need faster sampling or a physical restriction on the motion.</p></details>
 </section></div>

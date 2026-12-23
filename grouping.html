@@ -54,8 +54,10 @@
 <details class="reasoning"><summary>What changes when we pool the benches?</summary>
 <p>At each input, the pooled average weights each bench by its share of the observations there. If that share changes with the input, the pooled slope reflects both the response within benches and the changing mix. Try predicting the response for a fixed bench before choosing a line.</p></details>
 </section>
-<section id="what-if"><h2>What if the bench determines the input?</h2>
-<p>Suppose each technician selects a different voltage range and each bench has a different zero offset. Bench influences both the input distribution and the recorded response. It can confound a pooled comparison. If the ranges do not overlap, comparing benches at a common voltage requires extrapolation or a new measurement.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Can differences between benches explain the pooled association?</h2>
+<p>Suppose each technician selects a different voltage range and each bench has a different zero offset. Compare the pooled slope with the slopes within benches. The bench is associated with the input range and also affects the recorded response. It can confound a pooled comparison. If the ranges do not overlap, comparing benches at a common voltage requires extrapolation or a new measurement.</p>
 <p>Grouping is a scientific decision. A background variable that influences both measurements can warrant adjustment. A variable caused by the input might instead be part of the mechanism we want to study. A reversal alone cannot tell us which comparison answers the causal question.</p></section>
 <section id="evaluate"><h2>How could we check the explanation?</h2>
 <p>Run both benches at the same set of voltages, randomize the order and check each zero against a common reference. For a similar puzzle, ask whether the neighborhoods in <a href="snow.html">Snow’s investigation</a> differed in occupancy as well as water supply.</p>

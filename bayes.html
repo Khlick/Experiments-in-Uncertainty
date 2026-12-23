@@ -23,7 +23,7 @@
 <main>
   <small><a id="trail" href="./#chapters">Chapters</a></small>
   <h1>What does a positive test tell us?</h1>
-  <div class="lesson-links"><a href="#problem">Screening problem</a><a href="#theorem">Bayes’ theorem</a><a href="#explore">Antigen and PCR</a><a href="#math">Calculating PPV</a><a href="#fallacy">Prosecutor’s fallacy</a><a href="#updating">Likelihood and posterior</a><a href="#predictive">Predictive checks</a><a href="#darwin">Darwin’s maize</a><a href="#what-if">What if…?</a><a href="#monty">Monty Hall</a><a href="#evaluate">Evaluate</a></div>
+  <div class="lesson-links"><a href="#problem">Screening problem</a><a href="#theorem">Bayes’ theorem</a><a href="#explore">Antigen and PCR</a><a href="#math">Calculating PPV</a><a href="#fallacy">Prosecutor’s fallacy</a><a href="#updating">Likelihood and posterior</a><a href="#predictive">Predictive checks</a><a href="#darwin">Darwin’s maize</a><a href="#what-if">Dependence</a><a href="#monty">Monty Hall</a><a href="#evaluate">Evaluate</a></div>
   <section class="predict" id="problem"><h2>What would you expect?</h2>
     <p>A campus screens everyone for COVID-19. In a typical week, about one person in every thousand screened has a current SARS-CoV-2 infection. The rapid antigen test detects 80% of infections and returns a negative result for 99% of uninfected people.</p>
     <p>Someone chosen at random from this week’s screening tests positive. <strong>What is the chance they have the infection?</strong></p>
@@ -237,9 +237,11 @@
     <p>Imagine repeating the maize experiment with another 15 pairs. A <strong>frequentist</strong> treats the underlying chance p as fixed. A 95% confidence procedure is judged by how often its intervals contain that fixed value across repeated experiments under the model. For discrete outcomes the actual coverage can depend on p.</p>
     <p>A <strong>Bayesian</strong> describes uncertainty about p with a probability distribution. Given these 13 wins, the model and the chosen prior, the posterior above assigns 95% of its probability to the central credible interval. Change the prior and watch that interval move even though the observations stay the same.</p>
     <p>Both approaches depend on what counts as an independent pair. Compare the <a href="uncertainty.html#coverage">repeated-sampling coverage experiment</a> with the <a href="#maize">maize posterior</a>.</p>
-    <section id="what-if"><h2>What if the pairs share more than a pot?</h2>
-      <p>The plants competed for space, and the selfed seeds came from one parent. Outcomes within a pot could move together. Treating every pair as independent could make the credible interval too narrow. Try the more concentrated Beta(20, 20) prior. How much does the conclusion depend on the prior? Changing that prior cannot resolve dependence. How would you replicate this study across pots and parents?</p>
-      <h3>What if someone chooses which outcome you see?</h3>
+    <section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Can we treat pairs from the same pot as independent?</h2>
+      <p>The plants competed for space, and the selfed seeds came from one parent. Two plants in the same pot share growing conditions. Which sources of variation would remain if we repeated the experiment with new pots but the same parent? Treating every pair as independent could make the credible interval too narrow. Try the more concentrated Beta(20, 20) prior. How much does the conclusion depend on the prior? Changing that prior cannot resolve dependence. How would you replicate this study across pots and parents?</p>
+      <h3>How does the host’s selection rule affect the odds?</h3>
       <p>A prize is placed uniformly behind one of three doors. Pick a door. The host knows where the prize is and opens an unchosen empty door, choosing randomly when both are empty. You can stay or switch. Are the two remaining doors equally likely now?</p>
     </section>
   </div>

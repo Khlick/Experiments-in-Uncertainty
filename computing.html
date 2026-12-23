@@ -70,8 +70,10 @@ for i from first + 1 through last
 <details class="reasoning"><summary>Can 61 timestamps describe one minute?</summary>
 <p>Write the first four timestamps as 0, 1, 2 and 3 seconds. Four readings span three intervals. With both endpoints present, 61 readings spaced one second apart span 60 seconds. Check the spacing as well as the row count before concluding that a record is complete.</p></details>
 </section>
-    <section id="what-if"><h2>What if the wrong loop gets the right answer?</h2>
-      <p>Select rows 1 through 61 and finish. The reference loop gives 28,876.22 J. Stop one row early and the last 271.65 J disappear. Now read the left endpoint twice. Why does this mistake survive a check of the final total?</p>
+    <section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Can an incorrect integration rule reproduce the correct total?</h2>
+      <p>Select rows 1 through 61 and finish. The reference loop gives 28,876.22 J. Stop one row early and the last 271.65 J disappear. Now read the left endpoint twice. Compare the endpoint powers. Which property of this record makes the total insensitive to the error?</p>
       <details><summary>Find a test that exposes the error</summary>
         <p>With equal spacing Δt, subtract the trapezoid sum from the left-endpoint sum. The interior terms cancel, leaving <math><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></math>. Here the first and last speeds match. Set the last row to 31 and finish again. The rising half of the record exposes the error because the endpoint powers now differ.</p>
         <p>Try a two-row slice to check one iteration by hand. Then test a constant speed. A test can confirm one property of a program while missing another. The reference checks the specified trapezoid algorithm, not whether straight segments describe the true wind.</p>

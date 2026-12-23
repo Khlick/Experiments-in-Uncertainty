@@ -26,7 +26,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>What if the clock is uncertain?</h1>
 <section class="predict"><h2>What would you expect?</h2>
-<p>A camera captures one temperature reading during the first minute of cooling. Its timestamp is missing. If every instant was equally likely, would you predict the temperature halfway through the minute? Would you average the first and last temperatures?</p></section>
+<p>On a flight path, an uncertain time means an uncertain position. Return to the cooling experiment with the same problem. A camera captures one temperature reading during the first minute of cooling. Its timestamp is missing. If every instant was equally likely, would you predict the temperature halfway through the minute? Would you average the first and last temperatures?</p></section>
 <div class="lesson-links"><a href="#math">Average temperature</a><a href="#explore">Random readings</a><a href="#what-if">Rare events</a><a href="#rare">Importance sampling</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="math"><h2>A random time becomes a random temperature</h2>
 <p>Use the <a href="cooling.html">cooling model</a> <math><mi>T</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>80</mn><mi>exp</mi><mo>(</mo><mo>−</mo><mi>t</mi><mo>/</mo><mn>10</mn><mo>)</mo></math>. At 30 seconds the temperature is about 24 °C. The first few seconds are much hotter. They pull the mean above the temperature at the midpoint.</p>
@@ -54,8 +54,10 @@
 <div class="lesson-text"><h2>Which uncertainty are we measuring?</h2>
 <p>The spread of the readings describes our uncertainty about the missing measurement. The <strong>Monte Carlo standard error</strong> describes how much the estimated mean would vary across independent runs. For independent readings with finite variance we estimate it by <math><mi>s</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>, where s is their sample standard deviation.</p>
 <p>Compare 100 readings with 10,000. Increasing the sample size one hundredfold typically shrinks the standard error by a factor of ten. It cannot recover the lost timestamp. The smooth one-dimensional integral favors quadrature. Random sampling becomes especially useful when many uncertain inputs would require a huge grid.</p>
-<section id="what-if"><h2>What if we care about overheating?</h2>
-<p>Suppose the camera flags readings above 90 °C. Solve T(t) &gt; 90 and the alarm window is just the first <math><mn>10</mn><mi>ln</mi><mo>(</mo><mn>80</mn><mo>/</mo><mn>70</mn><mo>)</mo><mo>≈</mo><mn>1.335</mn></math> seconds. A uniform timestamp lands there with probability about 2.23%. A short run might see no alarms at all.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>How precisely can we estimate the probability of overheating?</h2>
+<p>Suppose the camera flags readings above 90 °C. With the same number of simulated readings, which sampling plan gives less variation in the estimated alarm probability across repetitions? Solve T(t) &gt; 90 and the alarm window is just the first <math><mn>10</mn><mi>ln</mi><mo>(</mo><mn>80</mn><mo>/</mo><mn>70</mn><mo>)</mo><mo>≈</mo><mn>1.335</mn></math> seconds. A uniform timestamp lands there with probability about 2.23%. A short run might see no alarms at all.</p>
 <p>We can deliberately sample the first six seconds more often. This is <strong>importance sampling</strong>. If we change the sampling probabilities, we also have to change what each alarm contributes.</p>
 <p>Data · Same simulated part. With probability q, sample uniformly in the first six seconds. Otherwise sample uniformly in the remaining 54. Begin at <math><mi>q</mi><mo>=</mo><mn>10</mn><mo>%</mo></math>, then try 80%. Moving the slider starts a fresh run.</p></section></div>
 <div class="lab" id="rare" data-experiment>

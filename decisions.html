@@ -44,8 +44,10 @@
 </p>
 <p>Under equal means, z follows a standard normal distribution. The two-sided p-value is the area beyond <math><mo>±</mo><mo>|</mo><mi>z</mi><mo>|</mo></math>. The interval uses the normal critical value z* for the chosen confidence level. Independent settings let you change that level without changing the test. For a 5% two-sided test, the matching interval is 95%.</p>
 <p>Failure to reject equality can mean the interval is too wide to decide. To argue that changes are small, set the practical limits before seeing the data and check both endpoints. The shaded range is an engineering judgment. The display does not perform a formal equivalence test.</p></section>
-<section id="what-if"><h2>What if we try every pair?</h2>
-<p>Return to the <a href="comparisons.html#groups">sandwich experiment</a>. An omnibus ANOVA tests whether all group means are equal. A follow-up question asks which fillings differ. Three groups give three pairs. Ten give 45. How often would at least one pair look different purely by chance?</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>How often will at least one pair appear to differ by chance?</h2>
+<p>Return to the <a href="comparisons.html#groups">sandwich experiment</a>. An omnibus ANOVA tests whether all group means are equal. A follow-up question asks which fillings differ. Three groups give three pairs. Ten give 45. Hold the significance level per test fixed. Predict how the probability of at least one false rejection changes as you add groups.</p>
 <p>Data · Simulated experiments under the complete null. Each group mean is independently normal with mean zero and standard error one in standardized units. Each two-sided z test uses <math><mo>(</mo><msub><mtext>mean</mtext><mrow><mi>i</mi></mrow></msub><mo>−</mo><msub><mtext>mean</mtext><mrow><mi>j</mi></mrow></msub><mo>)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></math>. Pairs sharing a group are dependent.</p></section></div>
 <div class="lab" id="family"><div class="bar"><button id="familyOne" class="primary">One draw</button><button id="familyPlay">Play</button><label>Speed <input type="range" min=".25" max="4" step=".25" value="1" id="familySpeed"><output>1×</output></label><button id="familyMany">+500</button><button id="familyReset">Reset</button><button class="expand"></button></div>
 <div class="split"><figure><svg id="familyPlot" viewBox="0 0 420 310" role="img" aria-label="Lower triangle of pairwise tests in the most recent experiment"></svg>

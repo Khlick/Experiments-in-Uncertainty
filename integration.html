@@ -23,7 +23,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>How far did it travel?</h1>
 <section class="predict"><h2>What would you expect?</h2><p>The robot returns to the wall after six seconds. Its final position is the same as its starting position. Should the odometer read zero? Finish the sum once with signed velocity, then switch to speed.</p></section>
-<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
+<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">Panel boundaries</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
 <p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
 <div class="lab" id="explore" data-page="distance">
 <div class="bar"><button class="primary" id="play">Play</button><button id="prev">Previous</button><button id="next">Next</button><button id="finish">Finish</button><label>Speed <input type="range" min=".25" max="4" step=".25" id="rate" value="1"><output id="rateOut">1×</output></label><button id="reset">Reset record</button><button class="expand"></button></div>
@@ -51,8 +51,10 @@
 <details class="reasoning"><summary>Can the robot travel while its integrated velocity is zero?</summary>
 <p>Suppose it moves two meters away and two meters back. The signed areas cancel. Integrating speed gives four meters. If a step straddles the turn, taking the absolute value after summing can erase part of the trip. Locate the reversal before combining the areas.</p></details>
 </section>
-<section id="what-if"><h2>What if a panel crosses the turnaround?</h2>
-<p>Switch to speed. Taking the absolute value creates a corner at 10/3 seconds. A polynomial spanning that corner need not give the right area. Try 7, 19 and 31 readings with Simpson’s ⅓ rule. With 19 readings the turn falls exactly on a panel boundary. What happens when it moves inside a panel again?</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Does Simpson’s rule resolve a reversal in direction?</h2>
+<p>Switch to speed. Taking the absolute value creates a corner at 10/3 seconds. A polynomial spanning that corner need not give the right area. Try 7, 19 and 31 readings with Simpson’s ⅓ rule. With 19 readings the turn falls exactly on a panel boundary. Compare the absolute errors at 19 and 31 readings. Does the finer grid compensate for moving the turn inside a panel?</p>
 <p>On smooth functions with bounded derivatives, composite midpoint and trapezoid errors scale as O(h²), while both Simpson rules give O(h⁴) for sufficiently smooth rates. Those guarantees need care at a corner. A fitted polynomial can even dip below zero between positive samples.</p></section>
 <section id="evaluate"><h2>Did we measure the right thing?</h2>
 <p>The model reaches 320/27 m and returns. Its distance is 640/27 m, about 23.70 m. Compare with that benchmark after finishing the sum. Use absolute error because a relative error for zero displacement would divide by zero.</p>

@@ -26,7 +26,7 @@
     <p>Here the computer generates each measurement independently. Record the deviation from a target time in seconds. A value of −1 means the part finished one second early. The default split-normal model has a wider tail on the late side. It approximates deviations near the target and has no physical lower bound. It illustrates a process whose true distribution we know.</p>
   </section>
   <div class="lesson-links">
-    <a href="#lab">Explore</a><a href="#math">The mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a>
+    <a href="#lab">Explore</a><a href="#math">The mathematics</a><a href="#what-if">Normal approximation</a><a href="#evaluate">How good is our answer?</a>
   </div>
   <h2 id="explore">Explore</h2>
   <p class="lead">Draw repeated samples from a skewed population and plot their averages.</p>
@@ -119,21 +119,22 @@
 <p>For independent readings with common variance σ², the sum of n readings has variance nσ². Dividing the sum by n divides its variance by n². The standard error of the mean is therefore <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math>. Quadruple n and watch the width on the original scale. Standardizing removes that visible change of scale.</p></details>
 </section>
     <section id="what-if">
-      <h2>What if…?</h2>
-      <h3>What if we don’t know σ?</h3>
+      <small>What would change your mind?</small>
+      <h2>When does a normal approximation describe the sample statistic?</h2>
+      <h3>Estimating the population standard deviation</h3>
       <p>Choose Normal, Mean and a batch size of 5. Turn on the reference curve. Compare Standardized (Z) with Studentized (t) on the same batches. The first divides by the true standard error. The second estimates it from each batch.</p>
       <p class="formula">
   <math display="block"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>s</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math>
 </p>
       <p>Occasionally five observations land very close together. A small s can turn a modest difference from μ into a large t value. This extra variability gives the <strong>Student’s t distribution</strong> heavier tails than a standard normal. For independent normal measurements it has n − 1 degrees of freedom. Once you know the mean and four deviations from it, their sum determines the fifth.</p>
       <p>Increase the batch size. As the estimate of σ becomes more stable, the t reference approaches the standard normal. Now switch to a skewed population. Does the same reference still fit as well?</p>
-      <h3>What if the machine warms up?</h3>
+      <h3>Dependence between successive measurements</h3>
       <p>Neighboring cycle times may rise and fall together. Positive correlations add covariance terms to the variance of the sum. The formula <math><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></math> can then understate the spread of the averages. Repeating the independent simulation more often cannot repair that assumption.</p>
       <h3>Which limit are we waiting for?</h3>
       <p>Keep the batch size fixed and add more batches. The histogram settles toward the sampling distribution for that particular size. This is <strong>Monte Carlo convergence</strong>. A skewed sampling distribution can become clearer as you simulate more batches.</p>
       <p>Now increase the number of readings in each batch. The law of large numbers concerns the average approaching μ. The CLT concerns the standardized average approaching a bell curve in distribution. A fourth question arises when software approximates an integral. Does refining the grid bring the computed area closer to the mathematical area? That is a question of <a href="integration.html">numerical convergence</a>.</p>
       <p>What if the population has no mean? In the <a href="uncertainty.html#audit">Cauchy experiment</a> even averaging a hundred independent readings leaves the same heavy tails as a single reading.</p>
-      <h3>What if we care about the range?</h3>
+      <h3>Does standardization make the range approximately normal?</h3>
       <p>Select Uniform, Range and Standardized (Z). Use <math><mi>n</mi><mo>=</mo><mn>100</mn></math> and run several batches. The range depends only on the extremes. It cannot exceed 1, and a single unusually short range creates a long left tail. Standardizing changes the center and scale but preserves that asymmetry. The theorem for averages makes no promise about the range.</p>
     </section>
     <section id="evaluate">

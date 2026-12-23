@@ -17,6 +17,7 @@ for (const part of parts) {
 
 // Keep previously shared links to relocated experiments usable.
 const moved = {
+  'photon.html': {power:'darkness.html#power',rodPSD:'darkness.html#rodPSD',rodLab:'darkness.html#rodLab'},
   'relationships.html': {information:'nonlinear.html#information'},
   'chance.html': {monty:'bayes.html#monty',bayes:'bayes.html#screening'},
   'comparisons.html': Object.fromEntries(['boot','jack','intervals','coverage','math'].map(

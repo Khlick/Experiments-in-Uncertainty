@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What color is darkness? · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral">
+<small><a id="trail" href="./#chapters">Chapters</a> / Research in Practice</small>
+<h1>What color is darkness?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>On the Mt. Fuji plot we asked whether a peak stood out above the noise. A retinal rod faces a related problem. Even in darkness its current fluctuates. If a photon changes that current for a fraction of a second, which fluctuations could hide the response?</p></section>
+<div class="lesson-links"><a href="#explore">Recording controls</a><a href="#power">Noise power</a><a href="#molecules">Molecular comparisons</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section id="explore"><h2>What can we switch off?</h2>
+<p>A photon activates rhodopsin in a rod’s outer segment. The cascade below lowers the concentration of cyclic GMP. Some ion channels close, reducing the inward current. Here an upward deflection represents that reduction.</p>
+<svg viewBox="0 0 560 128" role="img" aria-label="Light activates rhodopsin, transducin and PDE6, lowering cGMP and closing channels">
+<rect x="6" y="6" width="548" height="116" rx="12" stroke="var(--grid)" fill="var(--panel)"/>
+<g font-size="17" text-anchor="middle" fill="currentColor"><text x="280" y="37">Light → Rhodopsin → Transducin → PDE6</text>
+<path d="M95 51H465" stroke="var(--teal)" stroke-width="2"/><text x="280" y="81">Less cGMP → Fewer open channels</text><text x="280" y="106">↓ Inward current</text></g></svg>
+<p>Even without light, current flows through open channels. Fluctuations in this current are called <strong>dark noise</strong>. The small, ongoing fluctuations form the <strong>continuous</strong> component. Spontaneous PDE6 activity can vary the available cyclic GMP and thereby the number of open channels. A rare spontaneous activation can also produce a discrete event resembling a photon response. Under saturating light the light-sensitive current is largely suppressed. The remaining fluctuations help estimate the recording background. Predict which features will survive before switching conditions.</p></section></div>
+<p class="source">Data · Simulated current deviations, first four seconds at 64 Hz. Dark current combines independent Gaussian background (SD 0.16 pA) and correlated fluctuations (SD 0.25 pA, lag-one correlation 0.9). The control retains only a separate background. Optional illustrative pulses peak 0.25 s after onset at 1 s or 2 s. No animal recordings are displayed.</p>
+<div class="lab" id="rodLab"><div class="bar"><h3>Which fluctuations survive the control?</h3><button id="newRod">New record</button><button class="expand"></button></div>
+<div class="bar"><label>Condition <select id="rodLight"><option value="dark">Darkness</option><option value="light">Saturating light</option><option value="flash">Dim flash</option></select></label>
+<label>Flash size (pA) <input type="range" id="rodScale" min="0" max="2" step="0.1" value="1"><output for="rodScale"></output></label>
+<label>Spontaneous event <select id="spontaneous"><option value="no">Absent</option><option value="yes">At 1 s</option></select></label></div>
+<div class="pairCharts"><figure><svg id="rodTrace" role="img" aria-label="Teal shows the selected condition. A dashed line marks the flash time when present." viewBox="0 0 520 275"></svg><figcaption>Teal shows the selected condition. A dashed line marks the flash time when present.</figcaption></figure>
+<figure><svg id="rodControl" role="img" aria-label="Orange shows a separate saturating-light measurement. Compare the vertical scales and time courses." viewBox="0 0 520 275"></svg><figcaption>Orange shows a separate saturating-light measurement. Compare the vertical scales and time courses.</figcaption></figure></div><div class="results" id="rodLabStats" role="status" aria-atomic="true"></div></div>
+
+<div class="lesson-text"><section id="power"><h2>What color is the noise?</h2>
+<p>Keep the light recording fixed. Turn down all four bands of the rod’s continuous fluctuations. The dark trace still contains recording noise. Why don’t the two traces cancel? They are different realizations. Compare their average power at each frequency instead.</p>
+<p>Use the equalizer to bring back only the slow fluctuations, then only the fast ones. A gain of two doubles a component’s current amplitude and quadruples its power. Watch how the time trace changes and locate the same change in the spectrum.</p>
+</section></div>
+<p class="source">Data · Simulated 32 s at 64 Hz. Independent white recording backgrounds have SD 0.16 pA. The rod component starts as Gaussian autoregressive noise (SD 0.32 pA, lag-one correlation 0.88). Fourier filtering retains four bands up to 10 Hz. No discrete events are included.</p>
+<div class="lab" id="rodPSD">
+<div class="bar"><h3>Mix the dark noise</h3><button id="muteRod">Background only</button><button id="flatRod">Reset gains</button><button id="repeatPSD">New pair</button><button class="expand"></button></div>
+<div class="bar" id="gains"></div>
+<div class="pairCharts">
+<figure><h3>Current deviations</h3><svg id="eqTrace" viewBox="0 0 540 275" role="img" aria-label="Dark and saturating currents over four seconds"></svg><figcaption>First four seconds · Teal includes rod noise. Orange shows saturating light.</figcaption></figure>
+<figure><h3>Welch spectra</h3><svg id="rodSpectra" viewBox="0 0 540 275" role="img" aria-label="Dark and control power spectra"></svg><figcaption>All 32 seconds · Four-second Hann windows with 50% overlap.</figcaption></figure>
+</div>
+<div class="bar"><label>Measure <select id="powerBand"><option value="0">0–10 Hz</option><option value="1">0–1 Hz</option><option value="2">1–3 Hz</option><option value="3">3–5 Hz</option><option value="4">5–10 Hz</option></select></label>
+<label><input type="checkbox" checked id="clipPower"> Clip negative values at zero</label></div>
+<div class="pairCharts"><figure><h3>Dark minus light</h3><svg id="difference" viewBox="0 0 540 275" role="img" aria-label="Difference spectrum with selected frequency band shaded"></svg><figcaption>Shading marks the integration range. Switch off clipping to inspect the signed estimate.</figcaption></figure>
+<figure><h3>Power in the selected band</h3><div class="results" id="rodPSDStats" role="status"></div><figcaption>Band power is the area under each spectrum, in pA². Clipping affects the picture only. Counting only positive differences would bias the estimate upward.</figcaption></figure></div></div>
+<div class="lesson-text"><section><h3>What did subtraction remove?</h3>
+<p>If the recording background has the same spectrum in both conditions and is uncorrelated with the rod signal, its expected contribution cancels. Windowing spreads power across nearby frequencies. A short record can give negative differences even when the underlying cellular power is positive.</p>
+<p class="formula"><math display="block"><mrow><msub><mover><mi>S</mi><mo>^</mo></mover><mtext>rod</mtext></msub><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo><msub><mover><mi>S</mi><mo>^</mo></mover><mtext>dark</mtext></msub><mo>(</mo><mi>f</mi><mo>)</mo><mo>−</mo><msub><mover><mi>S</mi><mo>^</mo></mover><mtext>light</mtext></msub><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math></p>
+<details><summary>Comparing cells · Why use one scale for both traces?</summary>
+<p>Outer segments can differ in length and in the number of channels carrying current. The magnitude of the difference between mean currents in darkness and saturating light gives the light-sensitive dark current. Two cells can have different fluctuation amplitudes simply because their currents differ. Subtracting a mean removes an offset but leaves variance unchanged.</p>
+<p>For a comparison of relative spectral shape, center each trace on its own mean. Compute one reference variance from the pair. Here we give equal weight to the two conditions.</p>
+<p class="formula"><math display="block"><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msubsup><mi>s</mi><mtext>dark</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mtext>light</mtext><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac></mrow></math></p>
+<p>Multiply both centered traces by the same reference SD divided by this cell’s positive s. For example, taking a paired SD of 0.4 pA to a reference of 0.2 pA halves each trace and quarters each spectrum, including their difference. The ratio of the two powers stays intact. Standardizing each condition separately would force both variances to match.</p>
+<p>This simplified normalization stabilizes the overall scale by construction. It can hide genuine differences in total power. It does not guarantee equal sampling variances or correct every effect of cell size. For fluctuations as a fraction of dark current, divide both traces by the same reliable, nonzero dark current instead. The equalizer uses unscaled pA throughout.</p></details></section>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2 id="molecules">Which protein changes the distribution of noise power?</h2>
+<p>Light activates transducin, which activates PDE6. But does spontaneous activity follow that same route in darkness? In two mouse comparisons, researchers reduced the expression of one protein at a time. If spontaneous transducin activity drives most continuous fluctuations, predict how reducing its concentration should affect total power. Would that prediction also require the same proportional change in every frequency band?</p></section></div>
+<p class="source">Data · Mouse rod recordings from Bocchero and Pahlberg (2023), Table 2. Each bar is a published group mean. Counts vary by band. Compare each reduced group with its own control.</p>
+<div class="lab" id="molecularLab"><div class="bar"><h3>Change one protein</h3><button class="expand"></button></div>
+<div class="bar"><label>Reduced expression <select id="protein"><option>Transducin</option><option>PDE6</option></select></label>
+<label>Frequency <select id="measuredBand"><option>0.1–10 Hz</option><option>0.1–1 Hz</option><option>5–10 Hz</option></select></label></div>
+<div class="pairCharts"><figure><svg id="molPath" viewBox="0 0 520 220" role="img" aria-label="Selected step of the phototransduction cascade"></svg><figcaption id="mechanism"></figcaption></figure>
+<figure><svg id="molBars" viewBox="0 0 520 220" role="img" aria-label="Published mean band powers and standard errors"></svg><figcaption>Mean ± SEM in pA². Horizontal scale changes with selection. A whisker can extend below zero.</figcaption></figure></div></div>
+<div class="lesson-text"><section id="evaluate"><h2>What would you check next?</h2>
+<p>Reducing transducin produced no statistically significant change in total continuous power in this comparison. With less PDE6, power rose in the slow band and fell in the fast band. That pattern implicates PDE6 activity in shaping the background. A group mean cannot tell us whether a particular rod absorbed a photon.</p>
+<p>Now imagine a response that rises and decays over a fraction of a second. Which part of the noise spectrum will make that waveform hardest to recognize?</p><a href="photon.html">How does a rod distinguish a photon from darkness? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Christopher Gilbert Griffis (2022), <a href="https://escholarship.org/uc/item/4tt400wt" target="_blank" rel="noopener noreferrer">Mechanisms of Detection Sensitivity and Adaptation in the Rod Visual Pathway</a>, UCLA dissertation. Rod recordings, molecular perturbations and dim-flash response analysis. The simulations use illustrative parameters.</p>
+<p>Bocchero and Pahlberg (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10687842/" target="_blank" rel="noopener noreferrer">Origin of Discrete and Continuous Dark Noise in Rod Photoreceptors</a>, Table 2. Means, standard errors and sample counts for the two matched genotype comparisons, as printed. Figure 5 describes the recordings. Use the table’s band-specific counts here.</p>
+<p>P. D. Welch (1967). <a href="https://doi.org/10.1109/TAU.1967.1161901" target="_blank" rel="noopener noreferrer">The use of fast Fourier transform for the estimation of power spectra</a>.</p>
+</section><a data-back href="./#chapters">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/darkness.js"></script></body></html>

@@ -26,7 +26,7 @@
     <p>Imagine receiving two tables, each with 142 pairs of coordinates. The means, standard deviations and correlations are nearly identical. Would you expect the scatterplots to look alike?</p>
   </section>
   <div class="lesson-links">
-    <a href="#explore">Explore</a><a href="#geyser">Old Faithful</a><a href="#math">Descriptive statistics</a><a href="#balance">Balance beam</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a><a href="#displays">Comparing groups</a>
+    <a href="#explore">Explore</a><a href="#geyser">Old Faithful</a><a href="#math">Descriptive statistics</a><a href="#balance">Balance beam</a><a href="#what-if">Display choices</a><a href="#evaluate">How good is our answer?</a><a href="#displays">Comparing groups</a>
   </div>
   <p id="loading" role="status">Loading the observations…</p>
   <section id="explore">
@@ -268,15 +268,16 @@
       <p>In this <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/kernplot.htm" target="_blank" rel="noopener noreferrer">kernel density estimate</a>, h is the standard deviation of each bell in minutes. Narrow bells preserve fine detail, including the effects of recording times in whole minutes. Broad bells spread each observation farther and can merge distinct groups.</p>
     </section>
     <section id="what-if">
-      <h2>What if…?</h2>
-      <h3>What if the peaks depend on our choices?</h3>
+      <small>What would change your mind?</small>
+      <h2>Which features of the waiting times survive a change of display?</h2>
+      <h3>Sensitivity to smoothing</h3>
       <p>Try these views of exactly the same waits. Look for a valley between short and long waits before you count the smaller peaks.</p>
       <div class="presets">
         <button data-band="0.5">Fine · 0.5 min</button>
         <button data-band="3">Moderate · 3 min</button>
         <button data-band="16">Broad · 16 min</button>
       </div>
-      <h3>What if we repeated the observation period?</h3>
+      <h3>What information disappears when we group the waits?</h3>
       <p>A histogram loses the order of the eruptions. If long waits tend to follow short ones, could you see that in any of these three views? What would you put on the horizontal axis to check? We return to this question in <a href="./#time-series">Spectral analysis of time series</a>.</p>
     </section>
     <section id="evaluate">

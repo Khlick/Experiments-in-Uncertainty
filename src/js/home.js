@@ -2,40 +2,12 @@ import {parts,formerChapters} from './contents.js';
 import {dot, line, path, grid, label, orange, teal} from './plot.js';
 import {normal} from './sampling.js';
 
-const bell = document.querySelector('#bell');
-function drawBell() {
-  const counts = Array(41).fill(0);
-  let within = 0, outside = 0;
-  for (let i = 0; i < 400; i++) {
-    const z = normal();
-    if (Math.abs(z) <= 1) within++;
-    const bin = Math.round(5 * z) + 20;
-    if (counts[bin] !== undefined) counts[bin]++;
-    else outside++;
-  }
-  document.querySelector('#bellCount').textContent =
-    within+' of 400 between −1 and 1 before binning. We expect about 273 on average.'+
-    (outside ? ' Outside the displayed bins: '+outside+'.' : '');
-  const gap = Math.min(8.6, 270 / Math.max(...counts));
-  let chart = line(12,300,608,300);
-  for (let i = -4; i <= 4; i++) {
-    const x = 310 + 70*i;
-    chart += line(x,300,x,306) + label(x,324,i);
-  }
-  counts.forEach((count,i) => {
-    for (let j = 0; j < count; j++) chart += dot(30+i*14,295-j*gap,gap*.39);
-  });
-  chart += path(grid(-4,4,200).map(z => [310+70*z,300-80/Math.sqrt(2*Math.PI)*gap*Math.exp(-z*z/2)]));
-  bell.innerHTML = chart;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    bell.querySelectorAll('circle').forEach(circle => circle.animate(
-      [{transform:'translateY(-34px)',opacity:0},{transform:'none',opacity:1}],
-      {duration:300, delay:Math.random()*220,fill:'backwards'}));
-  }
-}
-drawBell();
-document.querySelector('#sample').onclick = drawBell;
+import './ensemble.js';
 
+const anatomy = document.querySelector('#anatomy');
+document.querySelector('#explain').onclick = () => { anatomy.open = true; };
+const atlas = document.querySelector('#atlas');
+document.querySelector('#atlasOpen').onclick = () => atlas.showModal();
 
 function axes(symbol) {
   let drawing = line(36,8,36,154) + line(36,154,348,154) + label(12,80,symbol,'middle','axis');
@@ -64,11 +36,29 @@ const illustrations = {
     + dot(245,107.6,4,orange) + dot(290,67.1,4,orange)
 };
 
+// Observations, a fitted relationship and alternative trajectories.
+const observations=[1,2,3,5,4,3,2,2,1].map((n,i)=>
+  Array.from({length:n},(_,j)=>dot(16+i*12,48-j*9,3.5)).join('')).join('');
+const regression=line(8,47,124,9,orange)+[1,-5,7,-6,3,-9,2,7,-5,5,0].map(
+  (d,i)=>dot(11+11*i,46-3.6*i+d,3)).join('');
+const paths=[-2,-1,0,1,2].map(k=>path(grid(0,1,28).map(t=>
+  [8+115*t,43-28*t+(9*k+10)*t*t]),k?teal:orange)).join('');
+const icons=[observations,regression,paths+dot(8,43,4,orange)];
+document.querySelectorAll('.method h3').forEach((heading,i) => {
+  heading.insertAdjacentHTML('beforebegin',
+    '<svg viewBox="0 0 132 56" aria-hidden="true">'+icons[i]+'</svg>');
+});
+
 const tiles = document.querySelector('.tiles');
 const contents = document.querySelector('#contents');
 let chapterNumber=0;
 for (const part of parts) {
   const chart = illustrations[part.id] || axes('p') + density(0,1,teal);
+  const entries = part.chapters.flatMap(c => c.lessons)
+    .map(l => '<a href="'+l.href+'#explore">'+l.title+'</a>' +
+      (l.href === 'photon.html' ? '<a href="photon.html#resonance">Stochastic resonance</a>' : '')).join('');
+  document.querySelector('#atlasGrid').insertAdjacentHTML('beforeend',
+    '<div><svg aria-hidden="true" viewBox="0 0 360 190">'+chart+'</svg><h3>'+part.title+'</h3>'+entries+'</div>');
   tiles.insertAdjacentHTML('beforeend', `
     <a href="#${part.id}">
       <svg viewBox="0 0 360 190" aria-hidden="true">${chart}</svg>
@@ -100,6 +90,7 @@ for (const part of parts) {
 }
 function followBookmark() {
   const id = location.hash.slice(1);
+  if (id === anatomy.id) anatomy.open = true;
   if (id) document.getElementById(formerChapters[id] || id)?.scrollIntoView();
 }
 followBookmark();

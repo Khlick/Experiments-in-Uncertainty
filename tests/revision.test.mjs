@@ -48,6 +48,7 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     'fourier.html#autocorrelation',
     'welch.html#math',
     'fuji.html#math',
+    'darkness.html#power',
     'photon.html#decide',
     'spatial.html#math',
     'image-bootstrap.html#shiftImage',
@@ -64,6 +65,7 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     'optimization.html#convex',
     'cooling.html#math',
     'diffusion.html#math',
+    'orbits.html#math',
     'monte-carlo.html#math',
     'mcmc.html#starts',
   ];
@@ -114,5 +116,14 @@ test('Displayed equations are native MathML, including the live histogram exampl
     for(const [svg] of html.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/g)){
       assert.doesNotMatch(svg,/<math\b/,href);
     }
+  }
+});
+
+test('Each lesson preserves the challenge anchor and asks a specific question',()=>{
+  const files=parts.flatMap(p=>p.chapters.flatMap(c=>c.lessons.map(l=>l.href)));
+  for(const file of [...files,'lesson-template.html']){
+    const html=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    assert.equal(html.match(/id="what-if"/g)?.length,1,file);
+    assert.match(html,/<section id="what-if">\s*<small>What would change your mind\?<\/small>\s*<h2[^>]*>[^<]{15,}\?<\/h2>/,file);
   }
 });

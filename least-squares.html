@@ -119,8 +119,10 @@
 <details class="reasoning"><summary>Can a small residual hide a large force error?</summary>
 <p>If a gauge barely moves when the force changes, a large force error can produce a tiny displacement error. Compare what the model predicts for two plausible loads with the resolution of the gauge. A close fit alone cannot tell us which load produced the readings.</p></details>
 </section>
-<section id="what-if"><h2>What if we change the zero of the load scale?</h2>
-<p>Add the same constant C to every load in the calculation. A change of origin should move the intercept and leave the slope alone. Increase C by powers of ten. Which calculation loses the slope first?</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Why can shifting the load origin change the computed slope?</h2>
+<p>Add the same constant C to every load in the calculation. In exact arithmetic, a change of origin alters the intercept but preserves the slope when the fitted line includes an intercept. Increase C by powers of ten. Which calculation loses the slope first?</p>
 </section></div>
 <p class="source">Illustrative calibration · Six loads from 1 to 6 N. Displacement is 0.52 m/N times load plus fixed offsets (0.08, −0.10, 0.16, −0.08, 0.02, 0.04) m. Added points are yours.</p>
 <div class="lab" id="calibration"><div class="bar"><button id="clearData">Clear data</button><button id="undo">Undo point</button><button id="reset">Reset data</button><label><input id="residuals" type="checkbox" checked> Show residuals</label><button class="expand"></button></div>

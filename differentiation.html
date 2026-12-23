@@ -23,7 +23,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>How fast was it moving?</h1>
 <section class="predict"><h2>What would you expect?</h2><p>At three seconds the robot is near its furthest point. Compare the readings just before and after that instant. Would the two intervals give you the same direction of travel? Choose the fourth reading on the original record and switch methods.</p></section>
-<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">What if…?</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
+<div class="lesson-links"><a href="#explore">Experiment</a><a href="#math">Mathematics</a><a href="#what-if">Measurement error</a><a href="#evaluate">Evaluate</a><a href="#sources">References</a></div>
 <p class="source">Simulated robot · Seven position readings by default over six seconds. Edits follow you between lessons in this tab. Reset restores the original record.</p>
 <div class="lab" id="explore" data-page="velocity">
 <div class="bar"><button class="primary" id="play">Play</button><button id="prev">Previous</button><button id="next">Next</button><button id="finish">Finish</button><label>Speed <input type="range" min=".25" max="4" step=".25" id="rate" value="1"><output id="rateOut">1×</output></label><button id="reset">Reset record</button><button class="expand"></button></div>
@@ -44,8 +44,10 @@
 <h3>Why use both sides?</h3>
 <p>Expand a smooth position function about t. The forward slope begins with <math><mrow><mi>v</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>h</mi><msup><mi>s</mi><mo>″</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></math>. The backward slope begins with <math><mrow><mi>v</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>h</mi><msup><mi>s</mi><mo>″</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></math>. The leading errors cancel in the average. In the range where truncation dominates, halving h typically halves the one-sided error and quarters the centered error.</p>
 <details><summary>Unequal times and endpoints</summary><p>Let a be the time since the previous reading and b the time until the next. Weight the backward slope by b/(a+b) and the forward slope by a/(a+b). This is the slope of the quadratic through the three readings at the middle time. At either end the experiment uses the available one-sided slope.</p></details></section>
-<section id="what-if"><h2>What if we could sample almost continuously?</h2>
-<p>Imagine taking two nearly identical position readings. Their difference shrinks with h. A small measurement error can now dominate that difference. Even without sensor noise the computer stores only finitely many digits.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>How does a shorter sampling interval affect velocity error?</h2>
+<p>Imagine taking two nearly identical position readings. For smooth motion, the true displacement approaches zero as the interval shrinks. A small measurement error can now dominate that difference. Even without sensor noise the computer stores only finitely many digits.</p>
 <details class="reasoning"><summary>What happens to a fixed reading error when we halve the step?</summary>
 <p>If errors in the two positions are bounded by ε, their difference can be wrong by 2ε. Dividing by the elapsed time Δt gives a worst-case speed error of 2ε/Δt. Halving the interval doubles this bound. Errors shared by both readings can cancel.</p></details>
 </section></div>

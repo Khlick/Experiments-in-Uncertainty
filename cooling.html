@@ -71,8 +71,10 @@
   <math display="block"><mrow><msub><mi>T</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>T</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow></math>
 </p>
 <p>For a smooth solution over a fixed time interval, halving a sufficiently small step typically divides the accumulated error by about 2, 4 or 16 for Euler, midpoint or RK4 respectively. These are first-, second- and fourth-order methods. Check at 20 s using steps of 4, 2 and 1 s.</p>
-<section id="what-if"><h2>What if the solution oscillates?</h2>
-<p>Try Euler at 15, 20 and 25 s. Subtract 20 from both sides of the update and call the excess θ. Each full step multiplies it by the same factor.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>When does Euler’s method predict oscillations during cooling?</h2>
+<p>Compare Euler steps of 15, 20 and 25 s. Predict whether successive deviations from room temperature will shrink, remain constant in magnitude or grow. Subtract 20 from both sides of the update and call the excess θ. Each full step multiplies it by the same factor.</p>
 <p class="formula">
   <math display="block"><mrow><msub><mi>θ</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mi>/</mi><mn>10</mn><mo stretchy="false">)</mo><msub><mi>θ</mi><mi>n</mi></msub></mrow></math>
 </p>

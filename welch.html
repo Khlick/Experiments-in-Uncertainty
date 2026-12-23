@@ -60,8 +60,10 @@
 <details class="reasoning"><summary>Would twice as many frequency labels separate two rhythms?</summary>
 <p>Adding zeros after a measured segment gives us more points along the same spectral curve. Two close rhythms still have only the original observation time in which to drift apart in phase. A longer measured segment can reveal that drift, at the cost of fewer segments to average.</p></details>
 </section>
-<section id="what-if"><h2>What if a peak falls halfway between bins?</h2>
-<p>Set a four-day window and the middle tone to 3.125 cycles/day. The bins are 0.25 cycles/day apart. Compare the two nearest samples with and without tapering. Correcting the window gain cannot move the peak onto a bin. With eight days the tone fits exactly, but there is only one segment to average.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>How does a frequency between bins affect the measured peak?</h2>
+<p>Set a four-day window and the middle tone to 3.125 cycles/day. The bins are 0.25 cycles/day apart. Compare the amplitudes at the two nearest frequency bins with and without tapering. Which window concentrates more power near the tone, and which suppresses distant leakage? Correcting the window gain cannot move the peak onto a bin. With eight days the tone fits exactly, but there is only one segment to average.</p>
 <p>When comparing different segment lengths, a taller PSD peak can simply be narrower. Compare integrated power over a common band. Zero-padding would sample the spectral curve more densely without observing additional cycles.</p></section>
 <section id="smoothing"><h2>Could smoothing erase a rhythm?</h2>
 <p>A trailing average replaces each reading with the mean of the latest M samples, including itself. A whole day of equally spaced readings covers every phase of the daily wave. What will remain at <math><mi>M</mi><mo>=</mo><mn>64</mn></math>?</p></section></div>

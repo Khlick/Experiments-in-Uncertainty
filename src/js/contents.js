@@ -92,6 +92,7 @@ export const parts = [
           {title: 'Fourier analysis',href:'fourier.html'},
           {title: 'Windowing and power',href:'welch.html'},
           {title: 'Spectral bootstrapping',href:'fuji.html'},
+          {title:'The color of darkness',href:'darkness.html'},
           {title:'Detecting a single photon',href:'photon.html'}
         ]
       },
@@ -152,10 +153,11 @@ export const parts = [
       },
       {
         id:'ode', title:'Numerical differential equations',
-        question: 'Which time steps and grid sizes give a trustworthy cooling prediction?',
+        question: 'How can we tell whether a prediction fails because of the time step or the physics?',
         lessons:[
           {title: 'Time stepping',href:'cooling.html'},
-          {title: 'Heat diffusion',href:'diffusion.html'}
+          {title: 'Heat diffusion',href:'diffusion.html'},
+          {title: 'Orbital trajectories',href:'orbits.html'}
         ]
       },
       {

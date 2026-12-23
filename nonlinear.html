@@ -243,7 +243,9 @@
     <div class="panel"><label for="rate">Rate k <output id="rateOut"></output><input type="range" min=".05" max="1.5" step=".01" value=".2" id="rate"></label><button id="minimize">Find best grid fit</button><p id="sseOut"></p></div></div>
   </div>
   <div class="lesson-text">
-    <section id="what-if"><h2>What if we saw only the first few inputs?</h2><p>For small kx, the response is approximately Akx. Many combinations of amplitude and rate have almost the same product. Where would you collect another observation to distinguish them?</p></section>
+    <section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Can low-input measurements identify both model parameters?</h2><p>For small kx, the response is approximately Akx. Imagine doubling the amplitude and halving the rate. The initial slope stays the same, but the predicted plateau changes. Where would you collect another observation to distinguish them?</p></section>
     <section id="evaluate"><h2>How good is our answer?</h2><p>Report the sample size, resolution or k, units and comparison with shuffled data. For prediction, check residuals and test the chosen curve on fresh observations. Would the same model make physical sense outside the measured range?</p>
       <p>Several curves can follow the same sensor readings. A more flexible curve may even follow the noise. How could we tell which features will show up again?</p>
       <a href="prediction.html">Does the best fit make the best prediction? →</a>

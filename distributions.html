@@ -27,7 +27,7 @@
     <p>A mill cuts metal rod from a continuous production line. Suppose an inspector usually finds two surface defects per ten metres. A customer needs a ten-metre length with no defects. Would you promise one clean piece in every five?</p>
     <p>In <a href="chance.html#venn">Understanding chance</a> we asked which outcomes belong to an event. Here two inspectors describe the same event with different numbers. One counts defects. The other measures how far the rod runs before the first one appears.</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Inspect a rod</a><a href="#math">Counts and distances</a><a href="#life">Roller lifetime</a><a href="#measure">Check a tolerance</a><a href="#what-if">What if…?</a><a href="#evaluate">How good is our answer?</a></div>
+  <div class="lesson-links"><a href="#explore">Inspect a rod</a><a href="#math">Counts and distances</a><a href="#life">Roller lifetime</a><a href="#measure">Check a tolerance</a><a href="#what-if">Scale and model</a><a href="#evaluate">How good is our answer?</a></div>
   <h2 id="explore">Two ways to find a clean cut</h2>
   <p class="lead">Choose <strong>One inspection</strong> and follow the two dots. The first records how many defects lie in the cut. The second records the distance to the first defect, even when it lies beyond the cut. Can the first dot land at zero while the second lands inside the cut?</p>
   <p class="source">Data · Each simulated inspection starts on a fresh 20 m stretch of rod. We assume a constant defect rate and independent counts on disjoint lengths, a homogeneous Poisson process.</p>
@@ -165,14 +165,15 @@
   </div>
   <div class="lesson-text">
     <section id="what-if">
-      <h2>What if…?</h2>
-      <h3>What if we change units?</h3>
+      <small>What would change your mind?</small>
+      <h2>Which probabilities survive a change of scale or model?</h2>
+      <h3>Standardizing the same measurements</h3>
       <p>Select the normal model and set the upper limit to +10 µm. A <strong>z-score</strong> measures the distance from the mean in standard deviations. Here <math><mi>μ</mi><mo>=</mo><mn>0</mn></math> and <math><mi>σ</mi><mo>=</mo><mn>10</mn></math> µm.</p>
       <p class="formula">
   <math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></math>
 </p>
       <p>Switch to z-scores. The limit moves to +1. The density changes height because its units changed. The shaded probability stays at <math><mi>Φ</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>≈</mo><mn>84.13</mn><mo>%</mo></math>, where Φ is the standard normal CDF. Standardize the uniform model too. What happens to its shape?</p>
-      <h3>What if the model is wrong?</h3>
+      <h3>Checking the assumed distribution against observations</h3>
       <p>The pass rate at limit x is F(x). The oversize probability is <math><mi>S</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>, the same right-tail calculation we used for lifetime. Which side represents a bad outcome here?</p>
       <p>Generate uniform rods and keep the normal comparison curve. Add several hundred measurements. Each jump in the <strong>empirical CDF</strong> represents the fraction of observations at that value. The height at x is the count at or below x divided by the sample size. Change only the comparison model to keep every measurement fixed.</p>
     </section>

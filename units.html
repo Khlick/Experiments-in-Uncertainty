@@ -49,8 +49,10 @@
 <div class="lesson-text"><p><strong>Individual cells.</strong> Draw am cells from one pool. This breaks the grouping. The resulting standard error can be much too small when animal offsets matter.</p>
 <p><strong>Whole animals.</strong> Draw a animals with replacement, keeping all their cells. With equal group sizes this is the same as drawing the animal means. With only three animals there are very few distinct averages to draw.</p>
 <p><strong>Animals, then cells.</strong> Draw animals and independently redraw m cells within each selected copy. This hierarchical bootstrap mimics two sampling stages. Animal means already contain cell noise, so adding another level of resampling can overstate variability. Choose the method to match the study design.</p>
-<section id="what-if"><h2>What if every animal had the same underlying mean?</h2>
-<p>Set animal SD to zero. Compare each bootstrap standard error (SE) with the model SE, the square root of the variance above. Try several new studies. Grouping then buys little for estimating this mean, although treatment assignment still took place at the animal level. Now restore the offsets and compare 3 animals × 100 cells with 10 animals × 30 cells. The reading budget stays fixed.</p></section>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>When does measuring more cells improve precision?</h2>
+<p>Set animal SD to zero. Compare each bootstrap standard error (SE) with the model SE, the square root of the variance above. Try several new studies. With no shared animal effect in this model, two cells from the same animal have no extra covariance. Treatment assignment still took place at the animal level. Now restore the offsets and compare 3 animals × 100 cells with 10 animals × 30 cells. Both designs use 300 readings. Which allocation reduces the contribution of animal-to-animal variation to the variance of the mean?</p></section>
 <section id="budgetLab"><h2>Where would you spend the next credit?</h2>
 <p>Both designs above require 300 readings. But if each animal costs 50 credits and each reading costs one, the first design costs 450 credits and the second costs 800. What is the most precise estimate we can afford with 450?</p>
 <p>Choose the number of animals. The planner fills each group with as many cells as the budget permits. Start with three animals, then try seven. Expect fewer readings. Do you also expect a less precise mean?</p>

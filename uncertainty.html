@@ -24,7 +24,7 @@
   <section class="predict"><h2>What would you expect?</h2>
     <p>With the UCLA payroll we could check an estimate against the complete file. Now we have only one batch of measurements. A timer reports a mean cycle time of 20.00 seconds. If every cycle took about five seconds more or less than average, which digits would you trust? What if the clock itself runs slow?</p>
   </section>
-  <div class="lesson-links"><a href="#explore">Z and t</a><a href="#bootstrap">Bootstrap</a><a href="#smoothing">Smoothing</a><a href="#jack">Jackknife</a><a href="#intervals">Intervals</a><a href="#what-if">What if…?</a><a href="#coverage">Coverage</a><a href="#evaluate">Reading coverage</a><a href="#audit">Check the bootstrap</a></div>
+  <div class="lesson-links"><a href="#explore">Z and t</a><a href="#bootstrap">Bootstrap</a><a href="#smoothing">Smoothing</a><a href="#jack">Jackknife</a><a href="#intervals">Intervals</a><a href="#what-if">Interval agreement</a><a href="#coverage">Coverage</a><a href="#evaluate">Reading coverage</a><a href="#audit">Check the bootstrap</a></div>
   <div class="lesson-text">
     <section id="explore"><h2>Which quantity are we measuring?</h2>
       <p>Our <strong>measurand</strong> is the mean cycle time under specified operating conditions. Measurement uncertainty describes the dispersion of values reasonably attributable to that quantity given our information. The scatter of individual cycles and uncertainty about their mean answer different questions.</p>
@@ -176,9 +176,12 @@
     </div>
   </div>
   <div class="lesson-text">
+    <section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Does agreement between intervals establish coverage?</h2>
+      <p>Compare interval endpoints for the mean of machine A, then for the mean of the skewed version of C. Add another 10,000 resamples to each analysis. Which differences persist? More resamples reduce Monte Carlo error. To assess coverage we need repeated samples from a population with a known target.</p>
+    </section>
     <section>
-      <h3 id="what-if">What if the intervals agree?</h3>
-      <p>Start with A’s mean. Then try the skewed version of C and add another 10,000 resamples. Which differences persist? Agreement measures neither coverage nor the quality of the sampling design.</p>
       <h2>What does 95% confidence promise?</h2>
       <p>Imagine repeating a study from scratch. Draw n independent measurements from a known population, calculate one statistic and build a fresh interval. Before pressing Play, predict how often the interval will cross the dashed line. Will every group of 20 samples contain exactly one miss?</p>
       <p>Here the measurements are unitless. Choose a normal population with mean 50 and standard deviation 10, a uniform population from 20 to 80, or a skewed beta distribution scaled to 5 through 95. The right-skewed shape uses parameters (2, 5) and the left uses (5, 2). The orange curve is the normal model for repeated estimates. We scale each curve to its own peak to compare their widths.</p>

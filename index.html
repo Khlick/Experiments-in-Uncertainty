@@ -12,7 +12,7 @@
   <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
   <nav>
     <a href="./#chapters">Chapters</a>
-    <a href="seeing-data.html#explore">Experiment</a>
+    <button id="atlasOpen" aria-haspopup="dialog">Interactive Atlas</button>
     <a href="./#about">About</a>
     <button id="theme"></button>
   </nav>
@@ -23,36 +23,63 @@
       <small>Interactive mathematics</small>
       <h1>How do we make<br>sense of an<br><em>uncertain</em> world?</h1>
       <p>An interactive textbook on probability, statistics, and numerical methods for experimenters.</p>
-      <a class="primary" href="seeing-data.html">Start reading &nbsp; →</a>
+      <a class="primary" href="#chapters">Browse chapters ↓</a>
     </div>
-    <div class="demo">
-      <svg id="bell" viewBox="0 0 620 337" role="img" aria-label="Dot histogram of simulated standard normal observations against a normal curve"></svg>
-      <p class="source">Data · 400 simulated standard normal values. The curve shows the model. If we repeat the experiment, how many dots will fall within one standard deviation of zero?</p>
-      <p id="bellCount" class="source" role="status"></p>
-      <button id="sample">⟳ &nbsp; Draw another sample</button>
-    </div>
+    <figure class="demo">
+      <figcaption>Through randomness, we discover structure.</figcaption>
+      <canvas id="ensemble" width="1240" height="606" role="img" aria-label="Simulated measurements settle around a wave. Repeated fits to resampled points extend into possible futures. The first predicted crest becomes a dot plot, a histogram and a smooth density. The dots scatter and the cycle repeats."></canvas>
+      <div class="motion"><button id="pause">Pause</button><button id="inject">Add noise</button><output id="noiseLevel"></output></div>
+      <p class="source">Data · Simulated wave with Gaussian noise</p>
+      <a href="#anatomy" id="explain">Explore the mathematics →</a>
+    </figure>
   </section>
-  <section class="stories" id="chapters">
-    <div class="row"><h2>Explore the book</h2><a href="#contents">All chapters ↓</a></div>
+  <section class="stories" id="overview">
+    <div class="row"><h2>Explore the book</h2><a href="#chapters">All chapters ↓</a></div>
     <div class="tiles"></div>
   </section>
-  <section id="contents" aria-label="Table of contents"></section>
   <section id="about">
     <small>Mathematics for experimenters</small>
     <h2>About this book</h2>
-    <p>How much can we trust an answer? In the lab, two measurements rarely agree exactly. At a computer, even a familiar equation can give a surprising result when we round a number or change a step size.</p>
-    <p>Make a prediction, try the experiment, then use the mathematics to explain what you saw. Each lesson asks <em>What if…?</em> to explore where an assumption matters.</p>
-    <p>This is a growing textbook. Start with <a href="seeing-data.html">Seeing data</a> or explore <a href="clt.html">the central limit theorem</a>. Chapters marked “Planned” will open as their lessons are ready.</p>
-    <section id="author" aria-labelledby="author-title">
+    <figure class="wonko"><blockquote>“See first, think later, then test. But always see first.”</blockquote>
+      <figcaption>Wonko the Sane in Douglas Adams’s <cite>So Long, and Thanks for All the Fish</cite> (1984)</figcaption>
+    </figure>
+    <p>A careful experiment can surprise us. Two machines with the same average cycle time miss very different numbers of deadlines. A positive test can leave a diagnosis in doubt. An equation that predicts a spacecraft’s position beautifully for weeks can miss the turn it takes at Mars.</p>
+    <p>How much of a surprise can we explain by chance? We can repeat an analysis thousands of times on a computer, drawing new samples from our observations or simulating a world in which our assumptions hold. Comparing those answers with the evidence helps us decide what to measure next.</p>
+    <div class="method">
+      <div><h3>Observe</h3><p>Look at individual measurements. Where do they cluster? What might an average hide?</p></div>
+      <div><h3>Model</h3><p>Choose a mathematical description. Which features of the experiment does it preserve?</p></div>
+      <div><h3>Experiment</h3><p>Change one assumption, repeat the calculation and see which conclusions hold up.</p></div>
+    </div>
+    <h3><em>What would change your mind?</em></h3>
+    <p>Before you move a slider, make a prediction. Decide what result would make you reconsider it. Would you choose the same machine after <a href="uncertainty.html#bootstrap">resampling its cycle times</a>? Would smaller time steps fix a <a href="orbits.html">missed encounter with Mars</a>? Could a little noise help you <a href="photon.html#resonance">detect a weak signal</a>?</p>
+    <details id="anatomy">
+      <summary>The anatomy of uncertainty · Inside the opening experiment</summary>
+      <p>Imagine a sensor measuring a vibration. We know its frequency and phase. How large is the vibration? The opening animation simulates 60 independent readings at evenly spaced times over two cycles. The underlying amplitude is one in arbitrary units. Each reading has independent Gaussian error with mean zero and the displayed standard deviation (SD).</p>
+      <p>At each time, multiply the reading by the height of a unit sine wave. Sum those products and divide by the sum of the squared wave heights. This <a href="relationships.html#projection">least squares</a> fit gives the orange wave.</p>
+      <p>Now draw 60 time–reading pairs with replacement. The orange line and dots show each resample in turn, with larger dots for repeated selections. Fit again. Each fine curve represents one of 200 <a href="relationships.html#resample">pairs bootstrap</a> fits.</p>
+      <p>Each fit continues for one and a half more cycles at the same frequency. To model future disturbances we add a wandering baseline, starting at zero and accumulating 48 independent Gaussian steps. Each step has SD one eighth of the displayed noise SD. This links measurement noise and future drift by choice. The fan combines uncertainty in the fit with this extra assumption about the future.</p>
+      <p>The purple rectangle selects the time of the underlying wave’s first future crest. We take one value from each path at that same instant. Searching each noisy path for its own maximum would favor upward fluctuations.</p>
+      <p>The 200 values rotate into a stacked dot plot. The horizontal scale zooms to the predictions. Histogram bins give way to a <a href="seeing-data.html">kernel density estimate</a> made by placing a small Gaussian curve over each original value and averaging. Once the dots start bouncing, they’re an illustration of heating and release. The predictions themselves stay fixed.</p>
+      <p>Try <strong>Add noise</strong> at the same point in the loop. It perturbs the readings and refits the same resamples. After the highest setting it returns to the original readings. The bootstrap explores sensitivity to the observed pairs, allowing times to repeat or disappear. For a fixed measurement schedule, resampling independent, equally variable residuals can better preserve the design. Neither approach supplies evidence about a missing systematic error.</p>
+    </details>
+  </section>
+  <section id="chapters"><h2>Chapters</h2>
+    <div id="contents" aria-label="Table of contents"></div>
+  </section>
+  <section id="author" aria-labelledby="author-title">
       <small>About the author</small>
       <h2 id="author-title">Khris Griffis, Ph.D.</h2>
       <p>Khris Griffis is a scientist, educator, and engineer. His research at UCLA began with an interest in neural connectivity, initially exploring spinal cord injury and repair before turning to vision neuroscience, with an emphasis on retinal physiology. He earned his doctorate in Molecular, Cellular, and Integrative Physiology, investigating how the rod visual pathway detects dim light and adapts to changing illumination. Throughout his academic career, he developed a passion for teaching and a deep appreciation for the power of mathematics and data to advance scientific understanding.</p>
       <p>This book draws on his experience as both a researcher and an educator. During his doctoral and postdoctoral research, he applied statistics and numerical methods to experimental design, quantitative analysis, and the interpretation of complex biological systems. He co-authored an undergraduate course in experimental design and data analysis at UCLA and, as a lecturer at UCLA and Cal State LA, developed interactive teaching materials that encouraged students to explore mathematical concepts, challenge assumptions, and investigate their consequences firsthand.</p>
       <p>Dr. Griffis now works in cybersecurity engineering and embedded hardware security research, extending the principles of scientific inquiry, experimental rigor, and quantitative reasoning to complex engineering problems.</p>
       <p>At the heart of his approach to research and education is a fundamental question that guides this book: <em>How do we distinguish what we believe to be true from what the evidence allows us to know?</em></p>
-    </section>
   </section>
 </main>
+<dialog id="atlas" aria-labelledby="atlasTitle">
+  <form method="dialog" class="row"><h2 id="atlasTitle">Interactive Atlas</h2><button>Close</button></form>
+  <p>Jump to an experiment in each lesson.</p>
+  <div id="atlasGrid"></div>
+</dialog>
 <script type="module" src="src/js/home.js"></script>
 </body>
 </html>

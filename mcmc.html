@@ -59,8 +59,10 @@
 <p class="formula">
   <math display="block"><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true">(</mo><mn>1</mn><mo>,</mo><mfrac><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mi>q</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac><mo stretchy="true">)</mo></mrow></mrow></math>
 </p>
-<section id="what-if"><h2>What if almost every proposal succeeds?</h2>
-<p>Start at 0.4 with a jump radius of 0.005 and add 1,000 moves. The chain can accept nearly every proposal and still travel slowly. Repeat with a radius of 1. Many proposals now miss the interval or land at low density. Try 0.15. Compare the trace, histogram and mean across fresh runs.</p>
+<section id="what-if">
+      <small>What would change your mind?</small>
+      <h2>Can a chain accept most proposals and still explore too little?</h2>
+<p>Start at 0.4 with a jump radius of 0.005 and add 1,000 moves. The chain can accept nearly every proposal and still travel slowly. Repeat with a radius of 1. Many proposals now miss the interval or land at low density. Try 0.15. Keep the number of moves fixed and compare the traces, lag correlations and variation in the estimated mean across independent runs.</p>
 <p>The <strong>autocorrelation plot</strong> measures how closely retained values resemble others k steps later. At lag zero, a varying series correlates perfectly with itself. High positive bars over many lags suggest that each new value adds little independent information about the mean.</p>
 <p>For a stationary, sufficiently well-behaved chain, the <strong>effective sample size</strong> for the mean is approximately <math><mrow><mi>n</mi><mi>/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>∑</mo><msub><mi>ρ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math>, summing correlations over positive lags. The displayed bars stop at 30. Simply cutting off the sum there could miss longer dependence.</p>
 <h2>Estimate uncertainty with batches</h2>
