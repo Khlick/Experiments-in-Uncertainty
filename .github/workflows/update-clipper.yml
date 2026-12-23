@@ -1,0 +1,45 @@
+name: Refresh Europa Clipper
+
+on:
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: clipper-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download and validate the five Horizons series
+        run: |
+          python3 tools/update_clipper.py
+          node --test tests/orbits.test.mjs
+      - name: Publish only a changed snapshot
+        id: snapshot
+        run: |
+          git add -- src/data/clipper.json
+          if git diff --cached --quiet; then
+            echo "Snapshot is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Europa Clipper ephemeris for $(date -u +%F)" -- src/data/clipper.json
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # A push using GITHUB_TOKEN does not start a branch-based Pages build.
+      - name: Request the GitHub Pages build
+        if: steps.snapshot.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
