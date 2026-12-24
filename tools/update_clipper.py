@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 DEST = Path(__file__).resolve().parents[1] / 'src/data/clipper.json'
@@ -17,10 +17,14 @@ TARGETS = {'clipper': -159, 'earth': 399, 'moon': 301, 'mars': 499, 'jupiter': 5
 
 def fetch(**params):
     url = API + '?' + urlencode(dict(format='text', **params))
+    request = Request(url, headers={'User-Agent': 'Experiments-in-Uncertainty/1.0 (+https://github.com/Khlick/Experiments-in-Uncertainty/issues)'})
     for attempt in range(3):
         try:
-            with urlopen(url, timeout=100) as response:
-                return response.read().decode()
+            with urlopen(request, timeout=100) as response:
+                text = response.read().decode()
+                if not text.startswith('API VERSION: 1.2\n'):
+                    raise ValueError('Review the Horizons API version before updating.')
+                return text
         except OSError:
             if attempt == 2:
                 raise

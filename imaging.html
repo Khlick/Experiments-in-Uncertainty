@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computational imaging · Experiments in Uncertainty</title>
+  <link rel="stylesheet" href="src/css/book.css">
+  <script src="src/js/book.js"></script>
+  <link rel="stylesheet" href="src/css/chance.css">
+  <link rel="stylesheet" href="src/css/motion.css">
+  <link rel="stylesheet" href="src/css/drawings.css">
+  <link rel="stylesheet" href="src/css/spectral.css">
+  <link rel="stylesheet" href="src/css/spatial.css">
+  <link rel="stylesheet" href="src/css/reef.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+  <nav>
+    <a href="./#chapters">Chapters</a>
+    <a href="#explore">Experiment</a>
+    <a href="./#about">About</a>
+    <button id="theme"></button>
+  </nav>
+</header>
+<main class="motion spectral spatial">
+  <small><a id="trail" href="./#chapters">Chapters</a></small>
+<h1>How many exposures does it take to see clearly?</h1>
+<section class="predict"><h2>What would you expect?</h2><p>In the <a href="image-bootstrap.html">reef survey</a>, sampling more locations improved our estimate of cover. Now keep the camera perfectly still. Can measuring the same patch of reef again reveal detail hidden by sensor noise?</p></section>
+<div class="lesson-text"><section id="explore"><h2>Build a photograph from repeated measurements</h2>
+<p>Begin with one dim exposure. Find a boundary between two colonies or between coral and rock. Capture more frames. Does the boundary become clearer in the average? Look at the uncertainty map. Which regions still vary most in absolute intensity?</p>
+<p>Each capture adds a new independent measurement. The bootstrap then draws whole frames with replacement from those already captured, rebuilding the average 100 times. The spread of the 100 estimates at each pixel determines its color in the uncertainty map.</p></section></div>
+<p class="source">Data · Real Red Sea photographs from Sauder et al., Coralscapes (2025). All exposures are simulated from a fixed grayscale reference. The originals are processed photographs, so this experiment cannot recover the actual underwater light levels or the camera’s original noise.</p>
+<div class="lab reef" id="exposures">
+<fieldset id="reefControls" disabled><div class="bar"><button id="capture">Capture one</button><button id="playFrames">Play</button><button id="addFrames">Add 10</button><button id="restartFrames">Restart</button><button class="expand"></button></div></fieldset>
+<div class="bar"><label>Red Sea frame <select id="reefScene"></select></label><span id="reefStatus" role="status"></span></div>
+<div class="bar"><label>Expected electrons at white <input id="light" type="range" min="4" max="100" step="4" value="16"><output id="lightOut" for="light"></output></label><label>Read noise SD (electrons) <input id="readNoise" type="range" min="0" max="5" step=".5" value="1"><output id="readOut" for="readNoise"></output></label></div>
+<div class="reefGrid">
+<figure><h3>Latest exposure</h3><canvas id="latestFrame" width="160" height="80" aria-label="Latest exposure"></canvas><figcaption>A new measurement of the same scene.</figcaption></figure>
+<figure><h3>Average of all exposures</h3><canvas id="stack" width="160" height="80" aria-label="Average of all exposures"></canvas><figcaption>The running mean gives every exposure equal weight.</figcaption></figure>
+<figure><h3>Uncertainty in the average</h3><canvas id="seMap" width="160" height="80" aria-label="Uncertainty in the average"></canvas><figcaption>Bootstrap SE · dark blue = 0, gold = 0.25 or higher. Two or more frames required.</figcaption></figure>
+<figure><h3>Reference scene</h3><canvas id="reference" width="160" height="80" aria-label="Reference scene"></canvas><figcaption>The fixed grayscale intensity used to simulate each exposure.</figcaption></figure>
+</div><div class="results" id="frameStats" role="status"></div></div>
+<div class="lesson-text"><section id="math"><h2>Where does the noise come from?</h2>
+<p>Let I be a pixel’s reference intensity between zero and one. For an exposure level L, the detected count K follows a Poisson distribution with mean LI. Electronics add an independent Gaussian error R with mean zero and standard deviation s in electrons. Divide by the exposure level to put the reading back on the reference scale.</p>
+<p class="formula"><math display="block"><mrow><mi>X</mi><mo>=</mo><mfrac><mrow><mi>K</mi><mo>+</mo><mi>R</mi></mrow><mi>L</mi></mfrac><mo>,</mo><mspace width=".8em"/><mi>SE</mi><mo>(</mo><mover><mi>X</mi><mo>¯</mo></mover><mo>)</mo><mo>=</mo><msqrt><mfrac><mrow><mi>L</mi><mi>I</mi><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup></mrow><mrow><mi>n</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac></msqrt></mrow></math></p>
+<p>At fixed exposure, four times as many independent frames halve the model standard error. Brighter areas can have greater absolute noise but a smaller error relative to the signal. Moving either slider starts a new series.</p>
+<p>The root mean square error (RMSE) compares the current average with the reference over all pixels. The other two numbers summarize pixelwise standard errors by taking the square root of their mean square. All three use linear intensity units. With very few exposures the bootstrap can underestimate uncertainty. It only sees the variation among frames on hand.</p></section>
+<section id="what-if"><small>What would change your mind?</small><h2>Can resampling replace another exposure?</h2>
+<p>Imagine copying a single noisy frame 64 times. Every resampled average would match the original frame and its estimated spread would be zero. Would the error relative to the reference vanish? Compare that prediction with 64 independent captures.</p>
+<p>Now hold the total expected light fixed. Compare four frames at 64 electrons with 16 frames at 16 electrons. Set read noise to zero, then repeat at 4 electrons. Which part of the error accumulates each time the sensor is read?</p></section>
+<section id="evaluate"><h2>What would invalidate the average?</h2>
+<p>Motion, changing illumination or a drifting sensor can make successive readings describe different scenes. Averaging misaligned frames can blur real detail. Before resampling, check whether the frames are aligned and whether their errors are independent.</p>
+<p>Here we held location fixed and repeated a measurement in time. Back on the Soho map, each death has both a location and a date. Do nearby events also occur close together in time?</p><a href="clustering.html">Did nearby events happen together? →</a></section>
+<section id="sources"><h2>Data and references</h2><p>Jonathan Sauder et al. (2025), <a href="https://zenodo.org/records/15061505" target="_blank" rel="noopener noreferrer">The Coralscapes Dataset</a>, <a href="https://infoscience.epfl.ch/entities/publication/4291124d-e38b-41c8-85b2-6825fd03dff7" target="_blank" rel="noopener noreferrer">study and annotation methods</a>. Original PNG files from the <a href="https://huggingface.co/datasets/catontheroof/coralscapes/tree/f7a3887584814b810b9628d93b13218df2c5b719" target="_blank" rel="noopener noreferrer">validation split</a>, zero-based rows 43, 154 and 5 respectively. The menu shows site, sequence and frame identifiers. Distributed under the <a href="LICENSE">Apache License 2.0</a>.</p>
+<p>The browser reduces each frame to 160 × 80, applies the inverse sRGB transfer function and combines linear red, green and blue with weights 0.2126, 0.7152 and 0.0722. Only the displayed grayscale values are clipped and encoded for viewing. The simulated sensor assumes independent errors across pixels and exposures, no saturation and perfect alignment.</p>
+<p>Foi et al. (2008), <a href="https://pubmed.ncbi.nlm.nih.gov/18784024/" target="_blank" rel="noopener noreferrer">Practical Poissonian-Gaussian noise modeling and fitting for single-image raw-data</a>. Hasinoff et al. (2016), <a href="https://research.google/pubs/burst-photography-for-high-dynamic-range-and-low-light-imaging-on-mobile-cameras/" target="_blank" rel="noopener noreferrer">Burst photography for high dynamic range and low-light imaging on mobile cameras</a>. These motivate the noise model and frame averaging. Our simple simulator omits the alignment and filtering stages of a camera pipeline.</p>
+<p>B. Efron (1979), <a href="https://doi.org/10.1214/aos/1176344552" target="_blank" rel="noopener noreferrer">Bootstrap Methods: Another Look at the Jackknife</a>. Here the sampling unit is an entire exposure.</p>
+</section><a data-back href="./#chapters">← Back to the chapter</a></div></main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/imaging.js"></script></body></html>

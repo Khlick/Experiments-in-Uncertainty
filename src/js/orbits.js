@@ -1,4 +1,6 @@
 import './expand.js';
+import {loadTrajectory} from './clipper-data.js';
+import {endpoint} from './clipper-endpoint.js';
 import {line as rule,path,label} from './plot.js';
 import {au,integrate,scenarios,position,length,difference} from './orbit-model.js';
 const el=id=>document.getElementById(id);
@@ -6,7 +8,8 @@ const canvas=el('orbit'), ctx=canvas.getContext('2d');
 const date=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
 const km=v=>Math.round(v).toLocaleString('en-US')+' km';
 
-function setup(data){
+function setup({data,source}){
+  el('orbitDownload').href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
   const start=Date.parse(data.start),step=data.step*1000;
   const index=t=>Math.floor((t-start)/step);
   const at=i=>start+i*step;
@@ -15,13 +18,15 @@ function setup(data){
   const initial=index(Date.parse('2025-02-01T17:00Z'));
   const slider=el('epoch');
   slider.max=end;
-  el('coverage').textContent='Retrieved '+data.retrieved+' · Tracking through '+data.tracking+
+  el('coverage').textContent=source+' · Retrieved '+data.retrieved+' · Tracking through '+data.tracking+
     '. Playback ends '+date(at(end))+'.'+(index(Date.now())>end?' Snapshot needs refreshing.':'');
   let yaw,pitch,zoom,dx,dy,drag,frame,clock,cursor,paths;
   const zero=[0,0,0];
   const reference={inner:1.92*au,all:6.2*au,earth:580000,clipper:.32*au};
   const names={earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',clipper:'Clipper'};
+  let pivot, markers;
   function reset(){
+    pivot=null;
     yaw=-.32;pitch=.52;zoom=1;dx=dy=0;
     draw();
   }
@@ -36,11 +41,16 @@ function setup(data){
     const style=getComputedStyle(canvas), color=k=>style.getPropertyValue('--'+k);
     const teal=color('teal'),purple=color('crest'),orange=color('orange');
     const i=Number(slider.value), view=el('view').value;
-    const earth=view==='earth', center=view==='clipper'?data.clipper[i]:zero;
+    const earth=view==='earth';
+    const target=pivot || (earth?'earth':view==='clipper'?'clipper':'sun');
+    const center=target==='sun'?zero:data[target][i];
+    markers=[];
+    el('pivot').value=target;
+    for(const option of el('pivot').options)option.disabled=earth && !['earth','clipper'].includes(option.value);
     const unit=zoom*Math.min(w,h)/2/reference[view];
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     function project(r,j=i){
-      const c=earth?data.earth[j]:center;
+      const c=earth ? data.earth[j].map((v,k)=>v+center[k]-data.earth[i][k]) : center;
       const x=r[0]-c[0],y=r[1]-c[1],z=r[2]-c[2];
       return [w/2+dx+unit*(x*cy-y*sy),h/2+dy-unit*((x*sy+y*cy)*cp+z*sp)];
     }
@@ -57,6 +67,7 @@ function setup(data){
     function marker(r,name,fill,size,offset=-10){
       const [u,v]=project(r);
       if(u<0||u>w||v<0||v>h)return;
+      if(name!=='Sun only')markers.push({u,v,key:name.toLowerCase()});
       ctx.fillStyle=fill;ctx.beginPath();ctx.arc(u,v,size,0,Math.PI*2);ctx.fill();
       ctx.fillStyle=ink;ctx.textAlign=u>w-80?'right':'left';
       ctx.fillText(name,u+(u>w-80?-8:8),v+offset);
@@ -158,6 +169,16 @@ function setup(data){
     if(pan){dx+=a;dy+=b;}else{yaw+=a*.008;pitch+=b*.008;}
     draw();
   }
+  function focusBody(key){
+    pivot=key;dx=dy=0;draw();
+  }
+  el('pivot').onchange=e=>focusBody(e.target.value);
+  canvas.ondblclick=e=>{
+    const box=canvas.getBoundingClientRect();
+    const hits=markers.map(m=>({...m,d:Math.hypot(m.u-e.clientX+box.left,m.v-e.clientY+box.top)}));
+    const hit=hits.sort((a,b)=>a.d-b.d)[0];
+    if(hit && hit.d<=12 && hit.key!=='moon')focusBody(hit.key);
+  };
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;};
   canvas.onlostpointercapture=()=>drag=null;
   canvas.onpointermove=e=>{
@@ -176,6 +197,6 @@ function setup(data){
   new MutationObserver(()=>{paths=null;draw();}).observe(document.documentElement,{attributeFilter:['data-theme']});
   jump(end,'inner');
 }
-fetch(new URL('../data/clipper.json',import.meta.url)).then(r=>r.json()).then(setup).catch(e=>{
+loadTrajectory(endpoint).then(setup).catch(e=>{
   el('state').textContent='Trajectory unavailable. Reload to retry.';console.error(e);
 });

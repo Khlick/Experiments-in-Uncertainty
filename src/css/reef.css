@@ -1,0 +1,20 @@
+.reef fieldset {padding:0;margin:0;border:0;min-width:0}
+.reef label:not([hidden]) {display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
+.reef select {max-width:100%}
+.reefGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--panel)}
+.reefGrid figure {padding:1em;min-width:0;max-width:none}
+.reefGrid canvas {width:100%;display:block;background:var(--grid)}
+.reefGrid h3 {font-size:1.2em;margin-bottom:.45em}
+.reefGrid figcaption,#patches {font-size:.85em;margin-top:.6em}
+#patches:not([hidden]) {display:flex;gap:.8em;text-align:center}
+#patches div {width:22%}
+#patches canvas {max-width:96px;margin:auto}
+.reef .results {flex-wrap:wrap;gap:1em}
+#budgetLab label {display:inline-block;margin:.4em}
+#budgetLab select {padding:.3em}
+@media(max-width:780px){.reefGrid {grid-template-columns:1fr}.reefGrid figure {padding:.7em}}
+#budgetBars div {display:grid;align-items:center;grid-template-columns:6em 1fr 4em;gap:.5em}
+#fieldImages {grid-template-columns:1fr}
+#fieldImages figure+figure {display:none}
+.lab:has(#copies:checked) #fieldImages {grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab:has(#copies:checked) #fieldImages figure+figure {display:block}

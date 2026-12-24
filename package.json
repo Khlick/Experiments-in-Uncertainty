@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "clipper:login": "wrangler login",
+    "clipper:deploy": "node tools/deploy-clipper.mjs",
     "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
   }
 }

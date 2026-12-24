@@ -33,7 +33,25 @@ Each chapter includes sources for its data and mathematical methods.
 
 ## Updating Europa Clipper
 
-[Refresh Europa Clipper](.github/workflows/update-clipper.yml) runs daily at 05:37 UTC and can also be started from GitHub Actions on `main`. After downloading the data and passing the orbit tests, it commits only a changed snapshot and requests a Pages build. The repository token needs write access to contents and Pages. A failed download or test leaves the published snapshot in place.
+The orbit page uses the checked-in JSON file until the Cloudflare cache is configured. The [GitHub refresh](.github/workflows/update-clipper.yml) stays scheduled during setup. After cutover it remains available as a manual backup under Actions.
+
+### Deploy the cache
+
+Use a Cloudflare account with a workers.dev subdomain enabled and permission to deploy Workers, Workflows and KV. From the project root with a supported Node.js LTS release, run
+
+```sh
+npm ci
+npm run clipper:login
+npm run clipper:deploy
+```
+
+Authorize Wrangler in the browser. If you have several accounts, select the intended one with the CLOUDFLARE_ACCOUNT_ID environment variable. Never commit API tokens. Wrangler provisions the TRAJECTORIES KV binding and the refresh-clipper workflow. The script triggers a first refresh and checks the public /clipper.json response, including cross-origin access, dates and all five series. Check Cloudflare Workflows for errors if verification times out. A failed setup may leave deployed resources, but the site stays on its existing configuration.
+
+Review the generated endpoint in src/js/clipper-endpoint.js, any Wrangler binding changes and the removal of the schedule in .github/workflows/update-clipper.yml. Run `npm test`, preview orbits.html and publish the site changes together. Until the changes reach main, GitHub will continue to run its existing job. Updating the Worker code in Git alone does not redeploy it.
+
+At 05:37 UTC each day the Worker starts a Workflow. It requests NASA Horizons data serially, retries failed steps with backoff and writes one complete snapshot to KV. No visitor can trigger a refresh. The public endpoint accepts GET and HEAD and permits an hour of browser caching. Check [Cloudflare's plan limits](https://developers.cloudflare.com/workflows/reference/limits/) for CPU and storage allowances. If needed, trigger a refresh with `npx wrangler workflows trigger refresh-clipper`.
+
+The lesson shows which source supplied the data. An unavailable or invalid endpoint falls back to the repository. After three days the reader compares cached and bundled dates and prefers the newer usable copy. To roll back, clear the endpoint string, restore the GitHub schedule and republish. Also remove the Cloudflare trigger when retiring the Worker.
 
 For a local update, run `python tools/update_clipper.py` from the project root with Python 3.10 or newer. The script queries NASA/JPL Horizons for the tracking cutoff and five sets of heliocentric states. It replaces `src/data/clipper.json` only after checking coverage and spacing. Run `node --test tests/orbits.test.mjs` and review the changed snapshot before publishing. The static site plays to the latest six-hour sample at or before the reader’s current time, reserving 90 days for scenarios. If updates stop, playback stops advancing once fewer than 90 days of forecast data would remain.
 

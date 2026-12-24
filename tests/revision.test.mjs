@@ -52,6 +52,7 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     'photon.html#decide',
     'spatial.html#math',
     'image-bootstrap.html#shiftImage',
+    'imaging.html#math',
     'clustering.html#shuffle',
     'calcium.html#stable',
     'computing.html#math',

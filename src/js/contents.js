@@ -101,7 +101,8 @@ export const parts = [
         question: 'How does proximity change what we can learn from a map or an image?',
         lessons:[
           {title: 'Nearest neighbors',href:'spatial.html'},
-          {title: 'Image bootstrapping',href:'image-bootstrap.html'}
+          {title: 'Spatial sampling and the block bootstrap',href:'image-bootstrap.html'},
+          {title:'Computational imaging and uncertainty',href:'imaging.html'}
         ]
       },
       {
