@@ -1,3 +1,5 @@
+#orbitLab {--pink:#b4236a}
+:root[data-theme=dark] #orbitLab {--pink:#ff8fbf}
 #orbit {display:block;width:100%;height:clamp(350px,52vh,670px);touch-action:none;cursor:grab;background:var(--panel)}
 #orbit:active {cursor:grabbing}
 #orbitLab .bar {padding:.7em 1em;gap:.6em}
@@ -7,7 +9,16 @@
 .orbitStats,#forecast {display:flex;gap:1em;flex-wrap:wrap;border-top:1px solid var(--grid);padding:.85em 1.2em;font-size:.85em}
 #state {color:var(--teal)}
 #error {color:var(--orange)}
+#forecast[hidden] {display:none}
 #forecast {color:var(--muted)}
 #orbitLab:fullscreen #orbit {flex:1;min-height:280px}
 #offsets:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.3em;align-items:center;padding:0 1.2em;font-size:.9em}
 #offsets svg {max-height:175px}
+#planner {border-top:1px solid var(--grid);padding:.85em 1.2em 1.1em}
+#planner .bar {padding:.55em 0}
+#planner p {max-width:68ch;margin:.7em 0;font-size:.92em}
+#burns {display:flex;flex-wrap:wrap;gap:.5em;margin:.4em 0 .8em}
+#burns button {font-size:.82em;padding:.35em .7em}
+#burnChart[hidden] {display:none}
+#burnChart svg {max-height:140px;margin:.4em 0}
+#burnResult {color:var(--pink);font-size:.9em}

@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - name: Download and validate the five Horizons series
+      - name: Download and validate the six Horizons series
         run: |
           python3 tools/update_clipper.py
           node --test tests/orbits.test.mjs

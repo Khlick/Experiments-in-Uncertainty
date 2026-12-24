@@ -1,6 +1,7 @@
 export const start='2024-10-14T16:14:00+00:00';
 export const step=21600;
-export const targets={clipper:-159,earth:399,moon:301,mars:499,jupiter:599};
+export const targets={clipper:-159,earth:399,moon:301,mars:499,jupiter:599,europa:502};
+export const arrival=Date.parse("2030-04-11T23:59:59Z");
 const day=86400000;
 const validDate=s=>/^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0,10)===s;
@@ -10,7 +11,7 @@ export function validate(data){
      !validDate(data.tracking) || data.tracking>data.retrieved ||
      Date.parse(data.tracking)<Date.parse(start)) throw Error('Invalid mission dates');
   const n=data.clipper.length;
-  if(n<361 || Date.parse(start)+(n-1)*step*1000<Date.parse(data.retrieved)+90*day)
+  if(n<361 || Date.parse(start)+(n-1)*step*1000<arrival+90*day)
     throw Error('Incomplete forecast');
   for(const [key,id] of Object.entries(targets)){
     const series=data[key];

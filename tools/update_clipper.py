@@ -3,7 +3,7 @@ import json
 import math
 import re
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -12,7 +12,7 @@ API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 DEST = Path(__file__).resolve().parents[1] / 'src/data/clipper.json'
 START = datetime(2024, 10, 14, 16, 14, tzinfo=timezone.utc)
 STEP = 21600
-TARGETS = {'clipper': -159, 'earth': 399, 'moon': 301, 'mars': 499, 'jupiter': 599}
+TARGETS = {'clipper': -159, 'earth': 399, 'moon': 301, 'mars': 499, 'jupiter': 599, 'europa': 502}
 
 
 def fetch(**params):
@@ -38,7 +38,7 @@ def snapshot():
     if not match:
         raise ValueError('Review changed Horizons tracking metadata before updating.')
     through = datetime.strptime(match[1], '%Y-%b-%d').date().isoformat()
-    end = now + timedelta(days=94)
+    end = datetime(2030, 7, 15, tzinfo=timezone.utc)
     result = dict(start=START.isoformat(), step=STEP, tracking=through,
                   retrieved=now.date().isoformat(), targets=TARGETS)
     for name, code in TARGETS.items():

@@ -34,7 +34,7 @@ test('Reject incomplete coverage and unexpected spacing',()=>{
   const header='Ecliptic of J2000.0 KM-S GEOMETRIC JDUT $$SOE';
   assert.throws(()=>parseVectors(header+'0,t,1,2,3,4,5,6\n$$EOE','earth','2026-01-01'),/spacing/);
 });
-test('Publish all five series together, retaining the previous value on bad input',async()=>{
+test('Publish all six series together, retaining the previous value on bad input',async()=>{
   let body;
   const kv={
     getWithMetadata:async()=>({metadata:{tracking:local.tracking,retrieved:local.retrieved}}),

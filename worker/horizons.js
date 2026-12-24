@@ -1,7 +1,7 @@
 import {start,step,targets} from '../src/js/clipper-data.js';
 
 const api='https://ssd.jpl.nasa.gov/api/horizons.api';
-const day=86400000;
+
 const contact='Experiments-in-Uncertainty/1.0 (+https://github.com/Khlick/Experiments-in-Uncertainty/issues)';
 async function horizons(params){
   const query=new URLSearchParams({format:'text',...params});
@@ -43,7 +43,7 @@ export function parseVectors(text,key,stop){
   return JSON.stringify(rows);
 }
 export async function vectors(key,date){
-  const stop=new Date(Date.parse(date)+94*day).toISOString().slice(0,10);
+  const stop='2030-07-15';
   const raw=await horizons({COMMAND:targets[key],CENTER:'500@10',EPHEM_TYPE:'VECTORS',
     VEC_TABLE:2,CSV_FORMAT:'YES',TIME_TYPE:'UT',OUT_UNITS:'KM-S',REF_PLANE:'ECLIPTIC',
     VEC_CORR:'NONE',START_TIME:"'2024-10-14 16:14'",STOP_TIME:stop,STEP_SIZE:'6h'});
@@ -56,7 +56,7 @@ export async function publish(kv,info,series){
   if(previous.value)await previous.value.cancel();
   if(previous.metadata && (previous.metadata.tracking>info.tracking || previous.metadata.retrieved>info.retrieved))
     throw Error('Refusing an older trajectory');
-  // Each validated series is already JSON. Publish all five in one KV write.
+  // Each validated series is already JSON. Publish all six in one KV write.
   const payload=JSON.stringify(info).slice(0,-1)+Object.keys(targets).map(key=>{
     if(!series[key])throw Error('Missing series: '+key);
     return ',"'+key+'":'+series[key];

@@ -4,14 +4,19 @@
 
 **How do we make sense of an uncertain world?**
 
-Explore probability, statistical inference and numerical methods through interactive experiments. Predict an outcome, change the assumptions and compare the result with the mathematics.
+An interactive textbook on probability, statistics and numerical methods for experimenters. Predict an outcome, change the assumptions and compare the result with the mathematics.
+
+The book has 42 lessons in four parts: Observation, Inference, Space and time, and Computation. Each lesson begins with a question, then an experiment you can change.
 
 ## Start exploring
 
-- [Seeing data](https://khrisgriffis.com/Experiments-in-Uncertainty/seeing-data.html) — What can an average hide?
-- [Learning from samples](https://khrisgriffis.com/Experiments-in-Uncertainty/clt.html) — Why does the bell curve keep appearing?
-- [Finding relationships](https://khrisgriffis.com/Experiments-in-Uncertainty/nonlinear.html) — Does zero correlation mean independence?
-- [Bayesian inference](https://khrisgriffis.com/Experiments-in-Uncertainty/bayes.html) — What does a positive test tell us?
+- [Seeing data](https://khrisgriffis.com/Experiments-in-Uncertainty/seeing-data.html) — What can a graph reveal that an average hides?
+- [Learning from samples](https://khrisgriffis.com/Experiments-in-Uncertainty/clt.html) — How much can one sample tell us about a population?
+- [Finding relationships](https://khrisgriffis.com/Experiments-in-Uncertainty/nonlinear.html) — When does a pattern in our data help us predict a new observation?
+- [Bayesian inference](https://khrisgriffis.com/Experiments-in-Uncertainty/bayes.html) — How much should a positive test change our estimate of risk?
+- [Orbital trajectories](https://khrisgriffis.com/Experiments-in-Uncertainty/orbits.html) — How can we tell whether a prediction fails because of the time step or the physics?
+
+The [homepage](https://khrisgriffis.com/Experiments-in-Uncertainty/#chapters) lists every chapter in reading order.
 
 ## Run locally
 
@@ -33,7 +38,9 @@ Each chapter includes sources for its data and mathematical methods.
 
 ## Updating Europa Clipper
 
-The orbit page uses the checked-in JSON file until the Cloudflare cache is configured. The [GitHub refresh](.github/workflows/update-clipper.yml) stays scheduled during setup. After cutover it remains available as a manual backup under Actions.
+The orbit page follows NASA/JPL Horizons states for Europa Clipper, Earth, the Moon, Mars, Jupiter and Europa. Playback runs from launch through the planned Jupiter arrival on April 11, 2030. Extra samples through July 14, 2030 support 90-day scenarios. The page uses the Cloudflare cache when that copy is valid, and otherwise falls back to `src/data/clipper.json`.
+
+The [GitHub refresh](.github/workflows/update-clipper.yml) stays available as a manual backup under Actions.
 
 ### Deploy the cache
 
@@ -45,7 +52,7 @@ npm run clipper:login
 npm run clipper:deploy
 ```
 
-Authorize Wrangler in the browser. If you have several accounts, select the intended one with the CLOUDFLARE_ACCOUNT_ID environment variable. Never commit API tokens. Wrangler provisions the TRAJECTORIES KV binding and the refresh-clipper workflow. The script triggers a first refresh and checks the public /clipper.json response, including cross-origin access, dates and all five series. Check Cloudflare Workflows for errors if verification times out. A failed setup may leave deployed resources, but the site stays on its existing configuration.
+Authorize Wrangler in the browser. If you have several accounts, select the intended one with the CLOUDFLARE_ACCOUNT_ID environment variable. Never commit API tokens. Wrangler provisions the TRAJECTORIES KV binding and the refresh-clipper workflow. The script triggers a first refresh and checks the public /clipper.json response, including cross-origin access, dates and all six series. Check Cloudflare Workflows for errors if verification times out. A failed setup may leave deployed resources, but the site stays on its existing configuration.
 
 Review the generated endpoint in src/js/clipper-endpoint.js, any Wrangler binding changes and the removal of the schedule in .github/workflows/update-clipper.yml. Run `npm test`, preview orbits.html and publish the site changes together. Until the changes reach main, GitHub will continue to run its existing job. Updating the Worker code in Git alone does not redeploy it.
 
@@ -53,7 +60,7 @@ At 05:37 UTC each day the Worker starts a Workflow. It requests NASA Horizons da
 
 The lesson shows which source supplied the data. An unavailable or invalid endpoint falls back to the repository. After three days the reader compares cached and bundled dates and prefers the newer usable copy. To roll back, clear the endpoint string, restore the GitHub schedule and republish. Also remove the Cloudflare trigger when retiring the Worker.
 
-For a local update, run `python tools/update_clipper.py` from the project root with Python 3.10 or newer. The script queries NASA/JPL Horizons for the tracking cutoff and five sets of heliocentric states. It replaces `src/data/clipper.json` only after checking coverage and spacing. Run `node --test tests/orbits.test.mjs` and review the changed snapshot before publishing. The static site plays to the latest six-hour sample at or before the reader’s current time, reserving 90 days for scenarios. If updates stop, playback stops advancing once fewer than 90 days of forecast data would remain.
+For a local update, run `python tools/update_clipper.py` from the project root with Python 3.10 or newer. The script queries NASA/JPL Horizons for the tracking cutoff and six sets of heliocentric states. It replaces `src/data/clipper.json` only after checking coverage and spacing. Run `node --test tests/orbits.test.mjs` and review the changed snapshot before publishing.
 
 ## Attribution and reuse
 
