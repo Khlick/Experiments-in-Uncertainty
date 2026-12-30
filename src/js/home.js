@@ -26,6 +26,10 @@ function density(center,spread,color) {
 }
 
 const illustrations = {
+  learning: line(36,8,36,154)+line(36,154,348,154)
+    +label(16,24,'1')+label(16,154,'0')+label(192,177,'x','middle','axis')
+    +path(grid(44,340,100).map(x=>[x,147-130/(1+Math.exp((192-x)/32))]),orange)
+    +[0,0,0,0,1,0,0,1,0,1,1,0,1,1,1,1].map((v,i)=>dot(48+i*19,147-130*v,4)).join(''),
   observation: cloud,
   'space-time': axes('t') + path(grid(44,340,120).map(x =>
     [x,87+32*Math.sin(x/21)+13*Math.sin(x/8)-.14*(x-192)]),teal)
@@ -55,7 +59,7 @@ let chapterNumber=0;
 for (const part of parts) {
   const chart = illustrations[part.id] || axes('p') + density(0,1,teal);
   const entries = part.chapters.flatMap(c => c.lessons)
-    .map(l => '<a href="'+l.href+'#explore">'+l.title+'</a>' +
+    .map(l => '<a href="'+l.href+'#'+(l.experiment || 'explore')+'">'+l.title+'</a>' +
       (l.href === 'photon.html' ? '<a href="photon.html#resonance">Stochastic resonance</a>' : '')).join('');
   document.querySelector('#atlasGrid').insertAdjacentHTML('beforeend',
     '<div><svg aria-hidden="true" viewBox="0 0 360 190">'+chart+'</svg><h3>'+part.title+'</h3>'+entries+'</div>');

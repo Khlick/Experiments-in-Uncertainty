@@ -22,7 +22,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
   <h1>Uncertainty in a measurement</h1>
   <section class="predict"><h2>What would you expect?</h2>
-    <p>With the UCLA payroll we could check an estimate against the complete file. Now we have only one batch of measurements. A timer reports a mean cycle time of 20.00 seconds. If every cycle took about five seconds more or less than average, which digits would you trust? What if the clock itself runs slow?</p>
+    <p>A technician has just one batch of measurements from a machine. A timer reports a mean cycle time of 20.00 seconds. If every cycle took about five seconds more or less than average, which digits would you trust? What if the clock itself runs slow?</p>
   </section>
   <div class="lesson-links"><a href="#explore">Z and t</a><a href="#bootstrap">Bootstrap</a><a href="#smoothing">Smoothing</a><a href="#jack">Jackknife</a><a href="#intervals">Intervals</a><a href="#what-if">Interval agreement</a><a href="#coverage">Coverage</a><a href="#evaluate">Reading coverage</a><a href="#audit">Check the bootstrap</a></div>
   <div class="lesson-text">
@@ -53,8 +53,8 @@
   <div class="lesson-text"><section id="bootstrap">
     <h2>What if we only have one batch?</h2>
     <p>Repeated observations give a statistical (Type A) evaluation of uncertainty. Calibration certificates and instrument specifications can supply other (Type B) evaluations. A common timing offset survives every repetition. Correct known biases and consider uncertainty in those corrections separately. Here we quantify sampling variability alone.</p>
-    <p>What is the standard error of a <em>median</em> when the process has two distinct speeds? The t formula was derived for a mean. Instead, recall the <a href="chance.html#mice">observed litter</a>. We can fit a distribution by putting mass 1/n at each record, including repeated values. This empirical distribution substitutes for the unknown population.</p>
-    <p>Return to the <a href="seeing-data.html#displays">three machines</a>. Each constructed batch of 33 cycles has mean 20 s and sample standard deviation 5 s. Machine B has a gap near the center. Predict whether its median or mean will move more.</p>
+    <p>What is the standard error of a <em>median</em> when the process has two distinct speeds? The t formula was derived for a mean. For the median, we can instead use the measured cycle times to represent the population. Give each of the n observations probability 1/n, including repeated values. This empirical distribution substitutes for the unknown population.</p>
+    <p>Compare the cycle times of three machines. (See the <a href="seeing-data.html#displays">original distributions</a>.) Each constructed batch of 33 cycles has mean 20 s and sample standard deviation 5 s. Machine B has a gap near the center. Predict whether its median or mean will move more.</p>
 <details class="reasoning"><summary>Why might every resample agree and still miss the target?</summary>
 <p>Imagine a sensor that rounds every cycle to 20 seconds. Every resampled mean is 20 seconds, so its bootstrap standard error is zero. The original readings tell us little about variation below the sensor’s resolution. Taking more resamples cannot recover it.</p></details>
 </section></div>
@@ -88,7 +88,7 @@
   <math display="block"><mrow><mi>h</mi><mo>=</mo><mi>c</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow></math>
 </p>
       <p>Here <math><msub><mi>s</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi></mrow></msub></math> is the standard deviation of the empirical distribution, with divisor n. Choosing 5% sets <math><mi>c</mi><mo>=</mo><mn>0.05</mn></math>. An empirical SD of 4 seconds gives noise with SD 0.2 seconds. Ordinary resampling sets <math><mi>h</mi><mo>=</mo><mn>0</mn></math>. Both machine plots reuse the same picks and noise draws when you switch settings. The jackknife still omits one original record at a time.</p>
-      <p>Recall the <a href="seeing-data.html#geyser">kernel density estimate</a>. Imagine placing a bell of width h at each dot and drawing from that mixture. That is exactly the distribution we sample here. Unlike jitter in a strip chart, the added noise changes the estimates themselves.</p>
+      <p>A <a href="seeing-data.html#geyser">kernel density estimate</a> spreads each observation into a small bell. Imagine placing a bell of width h at each dot and drawing from that mixture. That is exactly the distribution we sample here. Unlike jitter in a strip chart, the added noise changes the estimates themselves.</p>
       <details><summary>Does smoothing improve the interval?</summary>
         <p>Independent, zero-mean noise preserves the expected value of a draw but adds h² to its variance. It can also move the median of a skewed distribution. The displayed bias estimate then includes the effect of smoothing. A smoother histogram alone provides no evidence of better coverage.</p>
         <p>The percentages are illustrative sensitivity settings. These constructed machine times have no known rounding mechanism. A Gaussian kernel can blur a real gap or generate impossible values near a physical boundary. Keep ordinary resampling for genuinely discrete outcomes unless a model justifies changing them.</p>

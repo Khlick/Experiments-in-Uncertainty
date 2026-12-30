@@ -1,4 +1,5 @@
 import './expand.js';
+import {setupChallenge} from './arrival-target.js';
 import {arrival,loadTrajectory} from './clipper-data.js';
 import {endpoint} from './clipper-endpoint.js';
 import {line as rule,path,label} from './plot.js';
@@ -20,6 +21,7 @@ function setup({data,source}){
   const initial=index(Date.parse('2025-02-01T17:00Z'));
   const slider=el('epoch');
   slider.max=end;
+  setupChallenge(data,end);
   el('coverage').textContent=source+' · Retrieved '+data.retrieved+' · Tracking through '+data.tracking+
     '. Playback ends '+date(at(end))+'.'+(index(arrival)>end?' Snapshot needs refreshing.':'');
   let yaw,pitch,zoom,dx,dy,frame,clock,cursor,paths;

@@ -26,7 +26,7 @@
 <main class="motion spectral spatial">
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>How much of a reef is covered by coral?</h1>
-<section class="predict"><h2>What would you expect?</h2><p>On the <a href="spatial.html">Soho map</a>, changing the sampling location changed which pump was nearest. Move an underwater camera by a metre and a coral colony might fill the frame or disappear. Would counting more pixels solve that problem?</p></section>
+<section class="predict"><h2>What would you expect?</h2><p>Move an underwater camera by a metre and a coral colony might fill the frame or disappear. Would counting more pixels solve that problem?</p></section>
 <div class="lesson-links"><a href="#explore">Reef survey</a><a href="#neighbors">Neighbors</a><a href="#budgetLab">Study design</a><a href="#fieldLab">Controlled experiment</a><a href="#shiftImage">Semivariogram</a><a href="#sources">References</a></div>
 <div class="lesson-text"><section id="explore"><h2>Start with one photograph</h2>
 <p>Estimate the fraction of the photograph occupied by living coral. Reveal the annotations. Teal marks pixels in categories explicitly labeled “alive.” The fraction counts those pixels divided by all 2,097,152 pixels in the frame. Bleached, ambiguous and unlabeled regions remain in the denominator. A bleached coral can still be alive. This is a measure of the selected labels, not a diagnosis of coral health.</p>
@@ -99,7 +99,7 @@
 <section id="what-if">
       <small>What would change your mind?</small>
       <h2>How does patch size affect uncertainty in the image mean?</h2>
-<p>Extend the <a href="fuji.html">time series block bootstrap</a> in two directions. Keep the image fixed. Predict what will happen to the spread of the resampled means when a single patch covers the entire image. Choose a starting pixel uniformly at random. Copy a b × b square, wrapping at the edges. Repeat independently until (32/b)² squares tile the copy. Candidate windows overlap in the source. Each copied patch preserves local relationships inside it, while seams interrupt them.</p>
+<p>Nearby pixels often belong to the same colony. Resampling whole patches keeps neighbors together, just as <a href="fuji.html">resampling blocks of time</a> keeps consecutive readings together. Keep the image fixed. Predict what will happen to the spread of the resampled means when a single patch covers the entire image. Choose a starting pixel uniformly at random. Copy a b × b square, wrapping at the edges. Repeat independently until (32/b)² squares tile the copy. Candidate windows overlap in the source. Each copied patch preserves local relationships inside it, while seams interrupt them.</p>
 <p>Try <math><mi>b</mi><mo>=</mo><mn>1</mn></math>, 8 and 32. At 1 the two methods follow the same sampling rule. At 32 every draw merely shifts the whole image. Its mean never changes. A zero bootstrap SE here tells us we ran out of independent choices for the mean.</p></section>
 <section id="evaluate"><h2>How good is our answer?</h2>
 <p>Look for blocks wide enough to capture the dependence and small enough to leave many patches. Compare several sizes and repeat with a new image. More draws stabilize the histograms but cannot restore spatial variation missing from the original field.</p>

@@ -25,7 +25,7 @@
   <small><a id="trail" href="./#chapters">Chapters</a></small>
 <h1>What force produced these readings?</h1>
 <section class="predict"><h2>What would you expect?</h2>
-<p>Return to the <a href="linear-algebra.html#assembly">three sliding blocks</a>. The end loads are still +5 N and −3 N. The middle load is hidden. Each displacement gauge gives us a way to infer it. If three gauges suggest three different forces, which estimate would you trust?</p></section>
+<p>Three blocks connected by springs slide along a rail. We know the <a href="linear-algebra.html#assembly">force balance</a> and the two end loads, +5 N and −3 N. The middle load is hidden. Each displacement gauge gives us a way to infer it. If three gauges suggest three different forces, which estimate would you trust?</p></section>
 <div class="lesson-links"><a href="#explore">Estimate the load</a><a href="#math">Projection</a><a href="#calibration">Calibration</a><a href="#what-if">Conditioning</a><a href="#evaluate">Evaluate</a></div>
 <figure class="drawing">
 <div class="sheetTitle"><span>Displacement gauges</span><span>MECH / 04</span></div>
@@ -137,7 +137,7 @@
 </div></div><div id="slopes" class="results" aria-live="polite"></div></div>
 <div class="lesson-text">
 <h2>Keep the geometry, change the calculation</h2>
-<p>Recall how <a href="linear-algebra.html#stretch">mixing two gauges</a> made one input direction hard to recover. With a large offset, the second column is nearly a constant multiple of the first. To recover the spread in loads, the normal equations effectively subtract large, nearly equal quantities. Recall <a href="precision.html#what-if">cancellation</a>. For a full-column-rank matrix, forming BᵀB squares the two-norm condition number.</p>
+<p>If two columns carry nearly the same information, many combinations of coefficients give nearly the same prediction. With a large offset, the second column is nearly a constant multiple of the first. To recover the spread in loads, the normal equations effectively subtract large, nearly equal quantities. This <a href="precision.html#what-if">cancellation</a> can leave very few reliable digits in the difference. For a full-column-rank matrix, forming BᵀB squares the two-norm condition number.</p>
 <p class="formula">
   <math display="block"><mrow><msub><mi>κ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>κ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>B</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>
 </p>

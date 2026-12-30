@@ -29,7 +29,7 @@
 <p>Before answering, consider what happens when someone takes a measurement neither engineer has seen.</p></section>
 <div class="lesson-links"><a href="#explore">Fit and test</a><a href="#math">Cross-validation</a><a href="#surprise">Prediction in bits</a><a href="#what-if">Prediction intervals</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="explore"><h2>Choose a curve before seeing the answers</h2>
-<p>The <a href="nonlinear.html#curve">saturating sensor</a> raised a question about shape. Here you can compare five calibration models using exactly the same readings. Start with the line, then try the ninth-degree polynomial. Which reduces the training error? Use the five-fold scores to choose a model, then reveal the test readings once.</p>
+<p>The sensor’s response rises with voltage and gradually levels off. Compare five calibration models using exactly the same readings. Start with the line, then try the ninth-degree polynomial. Which reduces the training error? Use the five-fold scores to choose a model, then reveal the test readings once.</p>
 <p>Data · Simulated sensor responses in millivolts. Each study uses 25 training and 100 independent test readings at the centers of equally spaced intervals from 0 to 10 V. The response saturates and independent normal measurement error has the selected known standard deviation. Noise changes generate a fresh study.</p></section></div>
 <div class="lab" id="experimentPanel"><div class="bar"><button id="newData">New study</button><label data-inference="level">Confidence <select id="level"><option>90</option><option selected>95</option><option>99</option></select></label><button class="expand"></button></div>
 <div class="split"><figure><svg id="fitPlot" viewBox="0 0 490 310" role="img" aria-label="Fitted calibration with training and optional test data and pointwise intervals"></svg>
@@ -47,7 +47,7 @@
 </section>
 <section id="surprise"><h2>What does a missed prediction cost in bits?</h2>
 <p>Turn on <strong>Show generating curve</strong> and move the input. Look for a place where the fitted curve misses the true mean by one noise standard deviation. What happens to the extra surprise when that gap doubles?</p>
-<p>In the <a href="nonlinear.html#geometry">independence experiment</a>, we measured the cost of ignoring dependence. Here we compare two normal distributions for a fresh reading at the same voltage. Both use the known noise SD σ. One centers on the true mean μ and the other on the fitted value m, held fixed after training.</p>
+<p>A curve can miss the mean response even when we know the size of the measurement noise. To quantify that error, compare two normal distributions for a fresh reading at the same voltage. Both use the known noise SD σ. One centers on the true mean μ and the other on the fitted value m, held fixed after training.</p>
 <p class="formula">
   <math display="block"><mrow><mi>D</mi><mo stretchy="false">(</mo><mtext mathvariant="normal">true</mtext><mo>∥</mo><mtext mathvariant="normal">fitted</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>μ</mi><mo>−</mo><mi>m</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn></mrow></mfrac></mrow></math>
 </p>

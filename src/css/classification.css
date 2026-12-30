@@ -1,0 +1,34 @@
+.lesson-text button.inlineLab {
+  display:inline; padding:0; background:none; border:none; font:inherit; color:var(--teal);
+  text-decoration:underline; text-underline-offset:.17em; cursor:pointer;
+}
+.inlineLab:hover {text-decoration-thickness:2px}
+#dispatch {font: .94rem/1.45 system-ui; overflow:auto}
+#dispatch .settings,.dispatchGrid {display:grid; grid-template-columns:repeat(4,1fr)}
+#dispatch .settings {gap:1rem; padding:1rem; background:var(--panel)}
+#dispatch .settings label {display:block; min-width:0}
+#dispatch .settings :is(input,select) {display:block; width:100%; margin:.4rem 0 0}
+#dispatch output {float:right;color:var(--teal)}
+.dispatchGrid {grid-template-columns: 1.45fr 1fr}
+.dispatchGrid>div {min-width:0; padding:1.2rem}
+.dispatchGrid h3 {margin:0 0 .4rem}
+.dispatchGrid p {font:inherit; margin:.45rem 0}
+.dispatchGrid svg {display:block; width:100%; font:15px system-ui; fill:currentColor}
+#curve {font-size:13px}
+.ranking {border-left:1px solid var(--line)}
+#queue {max-height:13rem;overflow:auto;overscroll-behavior:contain}
+#queue button {display:grid;grid-template-columns:1.35fr 1fr 1fr; width:100%;padding:.48rem;text-align:left;background:none;color:inherit;border:0;border-radius:0;border-bottom:1px solid var(--line);font:inherit;font-size:.88rem}
+#queue button:is(:hover,[aria-pressed=true]) {background:var(--panel);color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+#queue button:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+#case {min-height:3em}
+#counts,#result {font-variant-numeric:tabular-nums;color:var(--teal)}
+#dispatch button:disabled {opacity:.5;cursor:default}
+#dispatch:is(.expanded,:fullscreen) .dispatchGrid {flex-shrink:0}
+@media(max-width:800px){
+  #dispatch .settings {grid-template-columns:1fr 1fr;gap:.6rem;padding:.7rem}
+  .dispatchGrid {grid-template-columns:1fr}
+  .dispatchGrid>div {padding:.7rem}
+  .ranking {border-left:none;border-top:1px solid var(--line)}
+  .dispatchGrid svg {font-size:18px}
+  #dispatch .settings select {font-size:.78rem;padding:.35rem}
+}

@@ -1,0 +1,33 @@
+#recordLab {--a:#65e5ff;--b:#ffbd68}
+.fieldLayout {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(190px,1fr);align-items:center;background:var(--panel)}
+.cellFilm {position:relative;aspect-ratio:1;width:min(100%,52vh,512px);margin:auto;background:#020604}
+.cellFilm video,.spectral #recordLab .cellFilm svg {position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.cellFilm video {filter:brightness(1.6)}
+#cellRegions polygon {fill:#d9fff809;stroke:#dcfffa60;stroke-width:.8;cursor:pointer}
+#cellRegions.quiet polygon {fill:transparent;stroke:transparent}
+#cellRegions polygon:hover {stroke:white;stroke-width:2}
+#cellRegions polygon.chosen {stroke:currentColor;stroke-width:2;fill:currentColor;fill-opacity:.17}
+#cellRegions text {font:700 16px system-ui;paint-order:stroke;stroke:#101319;stroke-width:4;pointer-events:none;text-anchor:middle}
+.fieldKeys {padding:1em;display:grid;gap:.85em;font-size:.9em}
+.fieldKeys label,.fieldCard {display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+.fieldCard {justify-content:space-between;background:#101924;color:#fff;padding:.7em;border-radius:.45em;border-left:4px solid var(--a)}
+.fieldCard+.fieldCard {border-color:var(--b)}
+#recordLab .fieldCard select {background:#25374a;color:#fff;color-scheme:dark;width:5.5em}
+#recordLab .fieldCard label {display:flex;align-items:center;gap:.5em}
+.fieldCard strong {color:var(--a);font-variant-numeric:tabular-nums}
+.fieldCard+.fieldCard strong {color:var(--b)}
+#filmClock {font-weight:600;font-variant-numeric:tabular-nums}
+#filmFrame {flex:1;min-width:90px}
+.peakButtons {grid-column:1/-1;display:flex;gap:.6em}
+.peakButtons button {flex:1}
+.lesson-text button.filmLink {display:inline;padding:0;margin:0;border:0;background:transparent;color:var(--teal);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.17em;cursor:pointer}
+.lesson-text button.filmLink:hover {color:var(--ink)}
+.lesson-text button.filmLink:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+#fieldPlot {width:100%;height:clamp(180px,25vh,260px);display:block;background:#101924}
+#recordLab:fullscreen {overflow:auto}
+@media(max-width:660px){
+ .fieldLayout {grid-template-columns:1fr}
+ .fieldKeys {grid-template-columns:1fr 1fr;gap:.5em;padding:.6em;font-size:.8em}
+ .fieldKeys p {grid-column:1/-1;margin:0}
+ .fieldCard {padding:.45em}
+}

@@ -1,0 +1,12 @@
+.gBody svg {font:16px system-ui}
+#experiment .bar #reset {margin-left:0;font:inherit;padding:.55em .85em}
+.gBody p,#note {font-variant-numeric:tabular-nums}
+#roster [data-device] {cursor:pointer}
+#totals table {width:100%;border-collapse:collapse;font-size:.9em;margin-top:1em}
+#totals :is(td,th) {border-bottom:1px solid var(--line);text-align:right;padding:.45em .2em}
+#totals tr>:first-child {text-align:left}
+#note {margin:1em 0;padding:1em;background:var(--panel);border-left:3px solid var(--teal)}
+#reason {display:block;color:inherit;background:var(--panel);font:inherit;width:100%;padding:.7em;border:1px solid var(--line)}
+#experiment .bar label,.gBody label {max-width:100%}
+.lab select {max-width:100%}
+@media(max-width:500px){.gBody svg {font-size:18px}#totals table {font-size:.8em}}

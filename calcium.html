@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="src/css/motion.css">
   <link rel="stylesheet" href="src/css/drawings.css">
   <link rel="stylesheet" href="src/css/spectral.css">
+  <link rel="stylesheet" href="src/css/recording.css">
 </head>
 <body>
 <header>
   <a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
   <nav>
     <a href="./#chapters">Chapters</a>
-    <a href="#explore">Experiment</a>
+    <a href="#recording">Experiment</a>
     <a href="./#about">About</a>
     <button id="theme"></button>
   </nav>
@@ -24,10 +25,35 @@
 <main class="motion spectral">
 <small><a id="trail" href="./#chapters">Chapters</a> / Research in Practice</small>
 <h1>When do two cells behave alike?</h1>
-<section class="predict"><h2>What would you expect?</h2><p>In Soho we compared dates at nearby locations. Now each location has a whole time series. If two cells respond to the same stimulus at different times, do they belong together?</p></section>
-<div class="lesson-links"><a href="#explore">Fluorescence</a><a href="#groupCells">Similarity</a><a href="#stable">Stability</a><a href="#sources">References</a></div>
+<section class="predict"><h2>What would you expect?</h2><p>A microscope records a field of cells over time. Each cell has its own pattern of calcium activity. If two cells respond to the same stimulus at different times, do they belong together?</p></section>
+<div class="lesson-links"><a href="#recording">Watch the cells</a><a href="#explore">Fluorescence</a><a href="#groupCells">Similarity</a><a href="#stable">Stability</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section id="recording"><h2>Do the cells brighten together?</h2>
+<p>Press <strong>Play</strong> and watch the two highlighted cells. At time zero the experimenter added endothelin-1 (ET-1) to a culture of human pulmonary artery smooth muscle cells. A fluorescent indicator changes brightness as calcium levels change inside each cell. Both cells brighten. What happens after that first rise?</p>
+<p>Each outline encloses a region of interest (ROI). At each frame, subtract the background from the region’s mean fluorescence to get <i>F</i>. Use the average over the first 32 frames as the baseline <math><msub><mi>F</mi><mn>0</mn></msub></math>. A relative change of 1 means that the fluorescence doubled. It does not mean the calcium concentration doubled.</p></section></div>
+<p class="source">Data · Jones Group, field G3, July 27, 2017. All 128 recorded cell regions, sampled every two seconds. Playback is accelerated. Select an outline or use the cell menus. Some outlines capture only part of a cell or include nearby signal. <a href="#g3-study">Study and recording details</a></p>
+<div class="lab" id="recordLab">
+<div class="bar"><button class="primary" id="filmPlay" disabled>Play</button><button id="filmRestart">Restart</button>
+<button id="filmStim">ET-1 · 0 s</button>
+<label>Playback <select id="filmSpeed"><option value=".25">8×</option><option value=".5">16×</option><option value="1" selected>32×</option><option value="2">64×</option></select></label>
+<label><input type="checkbox" checked id="filmOutlines"> All outlines</label><label><input type="checkbox" checked id="filmTraces"> All traces</label><button class="expand"></button></div>
+<div class="fieldLayout"><div class="cellFilm">
+<video id="fieldMovie" muted playsinline preload="auto" aria-label="Fluorescence microscopy of field G3"></video>
+<svg id="cellRegions" viewBox="0 0 512 512" aria-hidden="true"></svg></div>
+<div class="fieldKeys">
+<div id="filmClock">Loading recording…</div>
+<label>Change on click <select id="filmPick"><option value="0">Cell A</option><option value="1">Cell B</option></select></label>
+<div class="fieldCard"><label>A · Cell <select id="filmA"></select></label><strong id="readingA"></strong></div>
+<div class="fieldCard"><label>B · Cell <select id="filmB"></select></label><strong id="readingB"></strong></div>
+<div class="peakButtons"><button id="peakA">Peak A</button><button id="peakB">Peak B</button></div>
+<p>Pause or jump to either peak. The dashed line marks ET-1 addition. Both traces use the same scale.</p></div></div>
+<div class="bar"><label for="filmFrame">Frame</label><input id="filmFrame" type="range" min="96" max="415" value="96"><span id="frameNumber">96</span></div>
+<canvas id="fieldPlot" role="img" aria-label="Relative fluorescence versus seconds from ET-1 addition for two selected regions, with optional traces for all 128 regions"></canvas>
+<div class="readout" id="filmSummary" role="status"></div></div>
+<div class="lesson-text"><p><button class="filmLink" id="filmContrast" aria-controls="recordLab" disabled>Compare the full traces</button> of the opening pair. One signal oscillates, repeatedly rising and falling. The other stays elevated after the first rise. If we kept only the largest response from each cell, could we tell those patterns apart?</p>
+<p>Now <button class="filmLink" id="filmTogether" aria-controls="recordLab" disabled>find a shared peak</button> in two oscillating traces. Look back at the spacing between earlier peaks. Press <strong>Play</strong> to see whether the next peaks coincide. Should we group cells by how often they brighten, by when they brighten, or by both?</p>
+<p>In this recording we can see the fluctuations, but we do not know exactly what produced each one. In the next experiment we can control the pattern and test how well we recognize it.</p></div>
 <div class="lesson-text"><section id="explore"><h2>What counts as a repeating response?</h2>
-<p>The study that motivates this example concerns human pulmonary artery smooth muscle cells (hPASMCs). Fluorescence provides an indirect measure of intracellular calcium. Write F₀ for the mean of the first few baseline readings. Plot <math><mrow><mo stretchy="false">(</mo><mi>F</mi><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mi>/</mi><msub><mi>F</mi><mn>0</mn></msub></mrow></math> to compare changes relative to that baseline. This ratio has no units.</p>
+<p>For each simulated cell, write F₀ for its mean fluorescence during the selected baseline frames. Plot <math><mrow><mo stretchy="false">(</mo><mi>F</mi><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mi>/</mi><msub><mi>F</mi><mn>0</mn></msub></mrow></math> to compare changes relative to that baseline. This ratio has no units.</p>
 <p>Move through the frames. Brighter buttons indicate greater relative fluorescence in a schematic field. Select a cell. Predict a transient, sustained or oscillatory response before revealing the generating rule. Does your answer change if you exclude the initial spike?</p></section></div>
 <p class="source">Data · Twelve simulated cells, 256 frames at two-second intervals from 64 seconds before stimulation. Frame 32 is time zero. Each has a baseline of 100–122 arbitrary units, linear drift of 0.012 units/frame and independent uniform noise <math><mo>±</mo><mn>3</mn></math> units. A decaying pulse with 20 s time constant may be accompanied by a plateau or a 64 s oscillation. Positions are illustrative.</p>
 <div class="lab" id="cellLab"><div class="bar"><h3>Which cell keeps oscillating?</h3><button id="revealType">Reveal type</button><button class="expand"></button></div>
@@ -70,8 +96,11 @@
 <div class="lesson-text"><p>Divide the number of replicates grouped together by the number containing both cells. Cluster numbers can change across trees, so compare membership directly. Stability depends on the chosen perturbation. It cannot establish a biological cell type.</p>
 <p>Imagine assigning IL-1β by dish and tracking calcium after endothelin-1 stimulation. Each density and treatment combination here has only one dish. Cells sharing a dish do not replicate the intervention. We would need independent dishes and donor identifiers to assess treatment variation and generalize beyond the preparations.</p></div>
 <div class="lesson-text"><section id="evaluate"><h2>What would you check next?</h2><p>Before automating classification, check the sampling grid. A trace with 256 readings contains only 255 intervals between its first and last timestamps. The same distinction matters when converting wind speeds to energy.</p><a href="computing.html">How much energy passed the rotor? →</a></section>
-<section id="sources"><h2>Data and references</h2><p>D. S. Tabari, K. G. Griffis, E. H. Kim et al. (2018), <a href="https://academic.oup.com/ajrccm/article/197/Supplement_1/A7230/8593290" target="_blank" rel="noopener noreferrer">Calcium Oscillations in Human Pulmonary Artery Smooth Muscle Cells: Developing a Hierarchical Clustering Method for Analysis and the Effects of IL-1b</a>, AJRCCM 197, A7230. The abstract motivates the question. All data, labels and group assignments here are simulated.</p>
+<section id="sources"><h2>Data and references</h2>
+<p id="g3-study">Kim, E. H., Griffis, K. G., Sheppard, M., Alamro, S., Tabari, D., Garfinkel, A., &amp; Jones, H. D. (2018). <a href="https://faseb.onlinelibrary.wiley.com/doi/full/10.1096/fasebj.2018.32.1_supplement.628.1" target="_blank" rel="noopener noreferrer">Calcium Oscillations in Human Pulmonary Artery Smooth Muscle Cells: Developing a Hierarchical Clustering Method for Analysis and the Effects of IL‐1b</a> [Experimental Biology meeting abstract]. <i>The FASEB Journal, 32</i>(S1), 628.1. <a href="https://doi.org/10.1096/fasebj.2018.32.1_supplement.628.1" target="_blank" rel="noopener noreferrer">doi:10.1096/fasebj.2018.32.1_supplement.628.1</a>.</p>
+<p>Jones Group calcium imaging archive, July 27, 2017. Field G3, frames 96–415 of 800 from G3.avi, paired with G3.xlsx. Sheet1 records ET-1 addition at frame 128 (254 s). We subtracted background region 129 from each of regions 1–128 and used frames 96–127 for each baseline. Outlines come from XY1–XY128 scaled to 512 × 512 pixels. The compressed movie uses a fixed 1.6× display brightness. The traces use workbook values. One field cannot establish a treatment effect. The twelve-cell experiment and its group assignments are simulated.</p>
 <p>Langfelder, Zhang and Horvath (2008), <a href="https://pubmed.ncbi.nlm.nih.gov/18024473/" target="_blank" rel="noopener noreferrer">Defining clusters from a hierarchical cluster tree: the Dynamic Tree Cut package for R</a>. The preprocessing description refers to the author’s archived analysis. The simulated cells do not reproduce the poster data.</p>
 <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html" target="_blank" rel="noopener noreferrer">SciPy, hierarchical linkage</a> · <a href="https://cran.r-project.org/web/packages/infotheo/refman/infotheo.html" target="_blank" rel="noopener noreferrer">infotheo, discretization and entropy estimates</a> · <a href="https://www.cs.utexas.edu/~ml/biodm/papers/MLJ-biodm2.pdf" target="_blank" rel="noopener noreferrer">Monti et al. (2003), Consensus Clustering</a>.</p></section><a data-back href="./#chapters">← Back to the chapter</a></div></main>
 <script type="module" src="src/js/lesson.js"></script>
-<script type="module" src="src/js/calcium.js"></script></body></html>
+<script type="module" src="src/js/calcium.js"></script>
+<script type="module" src="src/js/recording.js"></script></body></html>

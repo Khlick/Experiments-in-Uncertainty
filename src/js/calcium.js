@@ -68,13 +68,18 @@ function showTree(){
   el('cellMatrix').innerHTML=heat+label(360,100,Math.min(stage,66)+' / 66 pairs')+
     label(360,135,stage<=66?'Cells '+(a+1)+' and '+(b+1):groups.length+' groups');
   el('cellTree').innerHTML=branches+label(235,265,'Merge dissimilarity → log(1 + d)');
-  const data=metric(),i=stage<=66?a:0,j=stage<=66?b:1;
+  const merged=stage>66?groups.at(-1):null;
+  const data=metric(),i=merged?merged.left.members[0]:a,j=merged?merged.right.members[0]:b;
   chart('pairCells','Frame in window','Relative fluorescence',[0,data[0].length],[-.7,1],(x,y,s)=>s(data[i])+s(data[j],orange));
-  el('pairLabel').textContent='Cells '+(i+1)+' and '+(j+1)+' · '+(stage?'d = '+fmt(matrix[i][j]):'Ready')+'. Last merge height '+fmt(h)+'.';
-  const membership=groups.map(g=>g.members.map(i=>i+1).join(', ')).join(' / ');
-  el('groupLabStats').textContent=stage<66
-    ? stage+' of 66 distances calculated'
-    : groups.length+' groups · Cell IDs by group · '+membership;
+  const members=g=>g.members.map(k=>k+1).join(', ');
+  const pair='Cells '+(i+1)+' and '+(j+1);
+  el('pairLabel').textContent=pair+(stage?' · Pair distance '+fmt(matrix[i][j]):' · Ready')+
+    (merged?'. One example from each incoming group. The linkage rule sets the merge height.':'');
+  const progress=merged
+    ? 'Merge '+(stage-66)+' joins ['+members(merged.left)+'] and ['+members(merged.right)+'] at height '+fmt(h)+'. '
+    : stage+' of 66 distances calculated. '+(stage?pair+' · '+fmt(matrix[i][j])+'. ':'');
+  el('groupLabStats').textContent=progress+(stage>=66
+    ? groups.length+' groups · Cell IDs by group · '+groups.map(members).join(' / '):'');
   el('mergeStep').value=stage;
   el('mergeOut').value=stage;
 }

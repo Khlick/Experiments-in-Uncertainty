@@ -6,7 +6,7 @@
 
 An interactive textbook on probability, statistics and numerical methods for experimenters. Predict an outcome, change the assumptions and compare the result with the mathematics.
 
-The book has 42 lessons in four parts: Observation, Inference, Space and time, and Computation. Each lesson begins with a question, then an experiment you can change.
+The book has 47 lessons across five parts — Observation, Inference, Space and time, Computation, and Learning from Data. Each lesson begins with a question, then an experiment you can change.
 
 ## Start exploring
 
@@ -15,6 +15,7 @@ The book has 42 lessons in four parts: Observation, Inference, Space and time, a
 - [Finding relationships](https://khrisgriffis.com/Experiments-in-Uncertainty/nonlinear.html) — When does a pattern in our data help us predict a new observation?
 - [Bayesian inference](https://khrisgriffis.com/Experiments-in-Uncertainty/bayes.html) — How much should a positive test change our estimate of risk?
 - [Orbital trajectories](https://khrisgriffis.com/Experiments-in-Uncertainty/orbits.html) — How can we tell whether a prediction fails because of the time step or the physics?
+- [Learning from Data](https://khrisgriffis.com/Experiments-in-Uncertainty/#learning) — When should yesterday’s evidence change tomorrow’s decision?
 
 The [homepage](https://khrisgriffis.com/Experiments-in-Uncertainty/#chapters) lists every chapter in reading order.
 

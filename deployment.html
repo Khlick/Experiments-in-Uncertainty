@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would you deploy this system? · Experiments in Uncertainty</title>
+<link rel="stylesheet" href="src/css/book.css">
+<script src="src/js/book.js"></script>
+<link rel="stylesheet" href="src/css/chance.css">
+<link rel="stylesheet" href="src/css/classification.css">
+<link rel="stylesheet" href="src/css/generalization.css">
+<link rel="stylesheet" href="src/css/review.css">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+<nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
+</header>
+<main>
+<small><a id="trail" href="./#deployment">Learning from Data / Decisions under drift</a></small>
+
+<h1>Would you deploy this system?</h1>
+
+<section class="predict"><h2>One unit saved. Two more incidents missed.</h2>
+<p>A security team can investigate four devices each morning. In a retrospective trial, a new ranking system saved 21 investigations over 24 mornings. It also missed two more incidents overall. If a miss costs ten investigations, is a saving of one investigation enough reason to switch?</p></section>
+<div class="lesson-links"><a href="#experiment">Review a shift</a><a href="#change">Stress the policy</a><a href="#repeat">Repeat the trial</a><a href="#memo">Decision memo</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section><h2>What can the analyst know at eight?</h2>
+<p>Each device contributes one case per morning, even if it sent many messages. The team has two activity measurements from the preceding hour. A logistic model trained on 70 days of records combines them into a score for an incident during the next eight hours. An independent register confirms incidents 24 hours later. Checking a case cannot change its simulated outcome.</p>
+<p>The existing rule reviews the largest values of the first activity index at or above 3. The learned rule reviews the highest scores at or above 10%. Both stop when the daily slots run out. Choose a morning and compare the two rows before revealing outcomes. Which devices change places?</p></section></div>
+<p>Start with the outlined device. Select any other square to check the same device under both rules. Each row represents one site. Devices stay in the same order each morning.</p>
+<p class="source">Data · Illustrative security scenario using the <a href="classification.html">simulated fleet</a>. The two sensor deviations serve as abstract activity indices and each shutdown stands for one distinct incident. These are simulated outcomes for 48 devices at three sites over days 72–95, with no operational security records.</p>
+<div class="lab" id="experiment"><div class="bar">
+<label>Policy <select id="policy"><option value="model">Learned score</option><option value="audit">Score + random check</option><option value="assist">AI with abstention</option><option value="rule">Existing rule</option></select></label>
+<label for="slots">Daily slots <output for="slots" id="slotsOut">4</output><input type="range" id="slots" min="0" max="12" value="4"></label>
+<label for="loss">Miss cost <output for="loss" id="lossOut">10</output><input type="range" id="loss" min="1" max="30" value="10"></label>
+<label>From day 84 <select id="drift"><option value="none">Usual operation</option><option value="rise">More incidents</option><option value="blind">Site A stops reporting</option></select></label>
+<button id="reset">Reset</button><button class="expand"></button></div>
+<div class="gBody"><div><label for="day">Morning <output for="day" id="dayOut">87</output> <input id="day" type="range" min="72" max="95" value="87"></label>
+<svg id="roster" viewBox="0 0 480 246" role="img" aria-label="Review decisions by site and device for both policies"></svg>
+<p>Filled squares get a review. A slash marks unavailable data. A purple outline means the AI abstained. Orange dots mark confirmed incidents once known.</p>
+<label>Inspect a record <select id="device"></select></label><p id="record"></p></div>
+<div><h3>All 24 mornings</h3><label>Available outcomes <select id="view"><option value="pending">Before reports</option><option value="reviewed">Reviewed cases only</option><option value="full">Complete next-day register</option></select></label>
+<div aria-live="polite" id="totals"></div></div></div></div>
+<div class="lesson-text"><section><h2>Who is missing from the log?</h2>
+<p><button class="inlineLab" data-example="partial">See only investigated cases</button>. We can count reviews that found nothing. A dash in the missed row means we cannot tell what happened to people or devices outside the queue. Treating every unreviewed device as safe would make any policy appear to miss nothing.</p>
+<p><button class="inlineLab" data-example="full">Open the complete register</button>. Each review costs one unit, including a review that finds an incident. Each missed incident costs another ten. At the opening settings the existing rule spends 93 units checking cases and 380 on misses. The learned rule spends 72 and 400. Raise the cost of a miss by one unit. Which policy now costs less?</p>
+<p><button class="inlineLab" data-example="audit">Reserve one slot for a random check</button>. Each morning we draw uniformly from devices left after the other slots are assigned. This gives low-ranked cases a chance to be seen. An audit can reveal blind spots, although the randomly checked cases may discover fewer incidents. Estimating the total from selective reviews would require accounting for each case’s chance of selection.</p></section>
+<section id="change"><h2>When should a system ask for help?</h2>
+<p><button class="inlineLab" data-example="assist">Let the AI defer uncertain cases</button>. This illustrative assistant uses the same fitted probabilities. It recommends review at 13% or higher and passes over scores below 7%. Between those limits, or when measurements are missing, it abstains. Analysts check recommendations first, then deferred cases in descending score order, with missing scores last. Device ID breaks ties.</p>
+<p>Every investigation consumes a human slot. Compare the number of deferrals with the number actually handled. The chosen band expresses a policy preference. It does not measure statistical uncertainty about the fitted probability.</p>
+<p><button class="inlineLab" data-example="rise">Raise the incident rate halfway through</button>. From day 84 each otherwise negative case has an additional independent 6% chance of an incident. Yesterday’s scores stay fixed. Compare the observed frequency before and after the change. How much can ranking help with events unrelated to either activity index?</p>
+<p><button class="inlineLab" data-example="blind">Interrupt reporting at site A</button>. The monitoring roster still lists the devices. Their measurements and scores disappear together. Both automated rules depend on the same feed, so their errors can coincide. A fallback that shares the broken input offers little protection. Switch to random checks without changing the outage.</p></section>
+<section><h2>Would the saving repeat?</h2>
+<p>One trial gave us a difference of one unit. To see how much that result depends on the particular incidents, repeat the entire 24-day comparison on new simulated fleets. Keep the fitted weights and policies fixed. Each pair of costs uses exactly the same devices, incidents and reporting conditions. Subtract the existing rule’s cost from the candidate’s. Negative values favor the candidate.</p></section></div>
+<p class="source">Data · Model-based simulation of 100 new fleets, 48 devices per morning for 24 mornings each. The simulator knows every outcome. Complete outcomes are required to run this comparison.</p>
+<div class="lab" id="repeat"><div class="bar"><button class="primary" id="simulate">Compare 100 fleets</button><button id="clear">Reset trials</button><button class="expand"></button></div>
+<div class="gBody"><svg id="costs" viewBox="0 0 480 310" role="img" aria-label="Distribution of paired cost differences across simulated fleets"></svg>
+<div><h3>Change in total cost</h3><p id="scenario"></p><p id="range" role="status"></p></div></div></div>
+<div class="lesson-text"><p>The central 90% range runs from the fifth to the 95th percentile of simulated costs. It describes variation across fleets under these assumptions. It cannot tell us how realistic the simulated incidents or costs are.</p>
+<details><summary>How strong was the opening result?</summary><p>With four daily slots, a miss cost of ten and no change in reporting, the learned score was cheaper in 58 of the 100 simulated fleets. The central range extended from a saving of 37.2 units to an increase of 32.0 units. A team that saw only the first one-unit saving would have little reason to expect the same result next month.</p></details>
+<section id="what-if"><small>What would change your mind?</small><h2 id="memo">What would you recommend to the security team?</h2>
+<p>Choose a recommendation. Use the figures below to defend it. Would a reduction in workload justify missing more incidents? What evidence would make you reverse your decision?</p>
+<label>Recommendation <select id="decision"><option>Continue a shadow trial</option><option>Run a limited pilot</option><option>Retain the existing rule</option></select></label>
+<article id="note" aria-live="polite"></article>
+<label for="reason">What tradeoff drives your decision?</label>
+<textarea id="reason" rows="3" placeholder="Explain what you would monitor and when you would stop."></textarea>
+<p>One possible safeguard is to pause automated prioritization if a site stops reporting, restore independent checks and verify the feed before resuming. Track missing records, incident frequency, unhandled deferrals and paired costs by site. Reconsider deployment if audited losses exceed the existing rule’s over a predeclared review period.</p>
+<p>A score can rank cases, a threshold can ration attention, and an audit can reveal errors. Which of those would you trust if the process producing the data changed tomorrow?</p></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Original simulation · <a href="src/js/fleet-model.js">Fleet and training procedure</a> and <a href="src/js/review-model.js">review and drift scenarios</a>. Costs, thresholds, outages and recommendations are illustrative.</p>
+<p>H. Lakkaraju et al. (2017), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5958915/" target="_blank" rel="noopener noreferrer">The Selective Labels Problem</a>.</p>
+<p>P. W. Koh et al. (2021), <a href="https://proceedings.mlr.press/v139/koh21a.html" target="_blank" rel="noopener noreferrer">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>.</p></section>
+<a href="./#learning">← Revisit Learning from Data</a> · <a href="./#chapters">All chapters</a></div>
+</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/deployment.js"></script></body></html>

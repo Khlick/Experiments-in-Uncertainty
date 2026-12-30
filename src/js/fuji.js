@@ -80,6 +80,7 @@ function draw(n){
 }
 function pause(){
   clearTimeout(timer);timer=null;get('play').textContent='Play';
+  get('fujiStats').setAttribute('aria-live','polite');
 }
 function reset(n=0){
   pause();
@@ -96,7 +97,12 @@ function tick(){
   draw(1);
   timer=setTimeout(tick,700/num('speed'));
 }
-get('play').onclick=()=>{if(timer) pause();else{get('play').textContent='Pause';tick();}};
+get('play').onclick=()=>{
+  if(timer){pause();paint();return;}
+  get('fujiStats').setAttribute('aria-live','off');
+  get('play').textContent='Pause';
+  tick();
+};
 get('speed').oninput=()=>get('speedOut').value=num('speed')+'×';
 function setNoise(sd){
   get('sigma').value=sd;

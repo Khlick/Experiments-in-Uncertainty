@@ -27,7 +27,7 @@
 <section class="predict"><h2>What would you expect?</h2><p>Two test benches measure the same kind of sensor. The combined records suggest that increasing the input reduces the response. Both technicians insist their readings rose as they increased the voltage. Can all three statements be true?</p></section>
 <div class="lesson-links"><a href="#explore">Pool the readings</a><a href="#benchWindow">Local averages</a><a href="#math">Covariance</a><a href="#what-if">Confounding</a><a href="#evaluate">Evaluate</a></div>
 <div class="lesson-text"><section id="explore"><h2>What changed between benches?</h2>
-<p>In the <a href="relationships.html#conditional">moving window</a> we predicted the response from the input alone. Here each pair has one extra piece of information, the bench that produced it. Start with the combined scatterplot. Predict the sign of each slope before revealing the bench labels.</p>
+<p>Each measurement records an input voltage, a sensor response and the test bench that produced the pair. What do we lose if we ignore the bench? Start with the combined scatterplot. Predict the sign of each slope before revealing the bench labels.</p>
 <p>Data · Constructed calibration readings. Each bench supplies 15 inputs spaced 0.25 V apart. Their input ranges are centered equally far to either side of 5 V. Both responses increase by 1.5 mV per volt, with a repeating small measurement offset. Bench 2 has a baseline 10 mV lower.</p></section></div>
 <div class="lab" id="benchLab"><div class="bar"><h3>One calibration or two?</h3><button class="expand"></button></div>
 <div class="split"><figure><svg id="groupPlot" viewBox="0 0 490 310" role="img" aria-label="Pooled and bench-specific linear regressions"></svg>

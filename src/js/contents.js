@@ -170,6 +170,38 @@ export const parts = [
         ]
       }
     ]
+  },
+  {
+    id:'learning',
+    title:'Learning from Data',
+    question:'When should yesterday’s evidence change tomorrow’s decision?',
+    chapters:[
+      {
+        id:'generalization', title:'Generalization',
+        question:'Which model will predict next week’s measurements?',
+        lessons:[{title:'Validation and overfitting',href:'generalization.html',experiment:'experiment'}]
+      },
+      {
+        id:'classification', title:'Classification',
+        question:'Which alarms should we investigate when we can’t check them all?',
+        lessons:[{title:'Precision and recall',href:'classification.html',experiment:'dispatch'}]
+      },
+      {
+        id:'calibration', title:'Calibration and uncertainty',
+        question:'When a model predicts a 12% risk, how often does the event happen?',
+        lessons:[{title:'Reliability diagrams',href:'calibration.html',experiment:'experiment'}]
+      },
+      {
+        id:'anomaly', title:'Anomaly detection',
+        question:'How can we tell a warning sign from a harmless change?',
+        lessons:[{title:'Anomaly detection',href:'anomaly.html',experiment:'experiment'}]
+      },
+      {
+        id:'deployment', title:'Decisions under drift',
+        question:'Would you keep using the same rule if conditions changed?',
+        lessons:[{title:'AI triage and deployment costs',href:'deployment.html',experiment:'experiment'}]
+      }
+    ]
   }
 ];
 

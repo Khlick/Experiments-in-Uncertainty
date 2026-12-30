@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which model will work next week? · Experiments in Uncertainty</title>
+<link rel="stylesheet" href="src/css/book.css">
+<script src="src/js/book.js"></script>
+<link rel="stylesheet" href="src/css/chance.css">
+<link rel="stylesheet" href="src/css/classification.css">
+<link rel="stylesheet" href="src/css/generalization.css">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+<nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
+</header>
+<main>
+<small><a id="trail" href="./#generalization">Learning from Data / Generalization</a></small>
+
+<h1>Which model will work next week?</h1>
+<section class="predict"><h2>Would you trust yesterday’s calibration?</h2>
+<p>Yesterday you measured a sensor’s response at 25 input voltages. Today you’ll repeat the sweep. Before you switch on the equipment, choose a curve to predict the new readings.</p></section>
+<div class="lesson-links"><a href="#experiment">Repeat a sweep</a><a href="#fleet">Choose a test</a><a href="#queueStart">Morning alarms</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section><h2>What should repeat?</h2>
+<p>As you increase the input voltage, the sensor’s response rises and then levels off. Even at the same voltage, the reading fluctuates a little. A curve that follows every bend in yesterday’s measurements may pick up some of that noise. Which bends would you expect to see again?</p>
+<p>Choose a straight line, a cubic or a ninth-degree polynomial. Each curve fits the same 25 readings by minimizing the sum of squared errors. The higher the degree, the more freedom the curve has to bend. Yesterday’s readings tell us how closely the curve fits. To find out how well it predicts, we need today’s measurements.</p>
+<p>Fit the teal readings first. When you reveal the orange readings, each vertical orange segment shows how far the prediction missed. Square those distances, average them and take the square root. This <strong>root mean squared error</strong> (RMSE) has the same units as the reading. Smaller is better. Can you beat the dashed line, which predicts yesterday’s mean at every voltage?</p>
+</section></div>
+<p class="source">Data · Simulated sweeps at the same 25 voltages, with independent Gaussian noise of standard deviation 1 mV. The response curve stays fixed. (The same sensor model appears in <a href="prediction.html#math">Seeing Data</a>.)</p>
+<div class="lab" id="experiment">
+<div class="bar"><label>Curve <select id="degree"><option value="1">Line</option><option value="3" selected>Cubic</option><option value="9">Degree 9</option></select></label>
+<button id="reveal" class="primary">Reveal later readings</button><button id="fresh">New pair</button><button id="repeat">Compare 100 pairs</button><button id="resetFit">Reset</button><button class="expand"></button></div>
+<div class="gBody">
+<svg id="sweep" viewBox="0 0 480 310" role="img" aria-label="Fitted response and errors at each input voltage"></svg>
+<div><h3>Prediction error</h3><p id="trial" role="status"></p><div id="repeats" role="status" hidden></div></div>
+</div></div>
+<div class="lesson-text"><section><h2>How much did flexibility buy us?</h2>
+<p><button class="inlineLab" data-control="degree" data-setting="9">Fit a ninth-degree polynomial</button> to the same readings, then <button class="inlineLab" data-control="degree" data-setting="3">return to the cubic</button>. The more flexible curve can follow smaller fluctuations. Did the improvement on yesterday’s readings carry over to today?</p>
+<p><button class="inlineLab" data-control="degree" data-setting="9" data-repeat>Repeat the whole experiment 100 times</button>. Each time, fit all three models to one new sweep and score them on a second, independent sweep. Look at the spread as well as the average. How often would one pair have led you to choose differently?</p>
+<details><summary>What happened in the opening experiment?</summary><p>On the first sweep, switching from the cubic to the ninth-degree curve reduced the error from 0.74 to 0.52 mV. On the later sweep the advantage shrank to 0.01 mV. Across the first 100 pairs, the ninth-degree curve won only 29 times. Its average later error was 1.17 mV, compared with 1.11 mV for the cubic. This is the risk of <strong>overfitting</strong>. Following more of yesterday’s noise can make tomorrow’s predictions worse.</p></details>
+<p><strong>Generalization</strong> is how well a fitted model works on new observations. Once we use the second sweep to choose a curve, it serves as validation data. For a final check of the chosen curve, we need another untouched sweep.</p></section>
+<section id="fleet"><h2>What counts as new?</h2>
+<p>At 8 a.m. each morning, a maintenance team uses the past hour’s temperature and vibration readings to estimate the chance that each instrument will shut down unexpectedly during the next eight hours. The log confirms the result the following morning, even for instruments nobody inspected.</p>
+<p>For a single sensor, we could test a fitted curve by repeating the voltage sweep. A fleet gives us two ways to encounter something new. We might have another week of readings from familiar instruments, or the first readings from a newly installed instrument. How should we set aside data to test each prediction?</p>
+<p>Instead of predicting millivolts, we predict a probability. Record a shutdown as 1 and an uneventful shift as 0. We can still square the prediction errors. Here we keep their average, the <strong>binary Brier score</strong>. Zero is perfect.</p>
+<details><summary>Check four forecasts by hand</summary>
+<p>Suppose the forecast is 0.1, 0.2, 0.7 and 0.8 on four shifts. Only the third ends in a shutdown. The last forecast accounts for most of the error.</p>
+<p class="formula"><math display="block"><mfrac><mrow><mn>0.01</mn><mo>+</mo><mn>0.04</mn><mo>+</mo><mn>0.09</mn><mo>+</mo><mn>0.64</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>0.195</mn></math></p>
+<p>These are illustrative numbers. In the fleet, compare the model with a constant forecast equal to the fraction of training shifts that ended in shutdown.</p></details>
+<p>Each row below follows one instrument across time. Teal squares teach the model. Orange squares test its predictions. A device can run hot for days, and a disturbance at one site can affect several devices together. If the team needs forecasts for next week’s shifts on its current fleet, where should the orange squares go?</p>
+</section></div>
+<p class="source credit">This comparison uses 48 instruments at three sites over days 1–95. Day 71 leaves time for the last training outcomes to arrive. We reserve the remaining twelve instruments and the final period for a separate test.</p>
+<div class="lab" id="validation">
+<div class="bar"><label>Hold out <select id="split"><option value="random">Random rows</option><option value="devices">Entire devices</option><option value="later">Later dates</option><option value="leak">Invalid · use tomorrow’s log</option></select></label><button id="resetSplit">Reset</button><button class="expand"></button></div>
+<div class="gBody"><div><h3>48 instruments · one row each</h3><canvas id="map" width="950" height="480" role="img" aria-label="Training and held-out shifts by device and date"></canvas>
+<div class="ends"><span>Day 1</span><span>Day 95</span></div></div>
+<div aria-live="polite"><h3>Mean squared probability error</h3><p id="splitResult"></p><p id="meaning"></p></div></div></div>
+<div class="lesson-text"><section><h2>Which test would you defend?</h2>
+<p><button class="inlineLab" data-control="split" data-setting="random">Scatter the held-out rows</button>. A morning’s neighbors can appear in training, including shifts that came later. This can make a forecasting task look deceptively easy. <button class="inlineLab" data-control="split" data-setting="devices">Set aside entire instruments</button> if your question is about installing another device at a familiar site.</p>
+<p>For next week, <button class="inlineLab" data-control="split" data-setting="later">hold out later dates</button>. Compare the model with the constant forecast <em>within</em> each split. Different shifts have different shutdown rates. Picking the split with the smallest error would let the result decide which question we asked.</p>
+<p>Try to <button class="inlineLab" data-control="split" data-setting="leak">use tomorrow’s shutdown log</button>. The error vanishes. This is <strong>leakage</strong>. Information unavailable at decision time slipped into the forecast. A subtler version would be a daily temperature average that includes the hours after a shutdown.</p>
+<details><summary>What changes between comparisons?</summary><p>Random selection holds each device-day out with probability one quarter. The device comparison withholds every fourth development instrument. The date comparison trains on days 1–70 and validates on days 72–95. Each valid comparison refits logistic regression using only its training rows to standardize temperature and vibration deviations and estimate the weights. The invalid example simply copies the outcome. None of these comparisons tests a new site.</p></details></section>
+<section id="what-if"><small>What would change your mind?</small><h2 id="queueStart">What can the team do with a probability?</h2>
+<p>The maintenance team trained its model on 70 days of temperature readings, vibration readings and shutdown records. On the morning of day 87, five instruments have an estimated shutdown probability of at least 10%. That’s enough to trigger an alarm. The team has time for four inspections.</p>
+<ol id="alarms"></ol>
+<p class="source credit">Day 87 · Five of 48 devices shown, ranked by estimated shutdown probability. The team can inspect four.</p>
+<p>Would you send the team to the four highest scores? How would you know whether leaving the fifth instrument out was a mistake?</p>
+<a href="classification.html">Which alarms deserve attention? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Original simulations · <a href="src/js/study-model.js">Sensor response</a>, <a href="src/js/fleet-model.js">fleet and logistic fit</a> and <a href="src/js/generalization-model.js">validation comparisons</a>. All measurements and operating rules are illustrative.</p>
+<p>D. R. Roberts et al. (2017), <a href="https://doi.org/10.1111/ecog.02881" target="_blank" rel="noopener noreferrer">Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure</a>.</p>
+<p>G. W. Brier (1950), <a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml" target="_blank" rel="noopener noreferrer">Verification of Forecasts Expressed in Terms of Probability</a>. We score the shutdown category alone. Summing both binary categories as in the original convention doubles this value.</p></section></div>
+</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/generalization.js"></script></body></html>

@@ -1,0 +1,24 @@
+.gBody {display:grid; grid-template-columns:1.45fr 1fr; gap:2rem; align-items:center; padding:1.3rem; font:1rem/1.5 system-ui}
+.gBody > * {min-width:0}
+.gBody :is(svg,canvas) {display:block; width:100%;fill:currentColor}
+.gBody h3 {margin:0 0 .7em}
+.gBody p {font:inherit}
+#splitResult,#trial {color:var(--teal);font-variant-numeric:tabular-nums}
+#repeats svg {background:var(--panel);margin:.3em 0 .6em}
+.ends {display:flex;justify-content:space-between}
+#alarms {list-style:none;padding:0;font:1rem/1.8 monospace}
+#alarms span {display:inline-block;background:var(--teal);height:.65em;margin:0 .6em}
+#alarms li:last-child {border-top:1px dashed var(--orange)}
+.binScroll {position:relative;max-height:16rem;overflow:auto;font-size:.86rem;font-variant-numeric:tabular-nums}
+.binScroll table {width:100%;text-align:right;border-collapse:collapse}
+.binScroll th {position:sticky;top:0;background:var(--panel);padding:.4em}
+.binScroll td {padding:.16em}
+.binScroll button {width:100%;padding:.3em;font:inherit}
+.binScroll tr:has([aria-pressed=true]) {background:var(--panel);color:var(--orange)}
+.binScroll button[aria-pressed=true] {border-color:var(--orange);color:var(--orange)}
+#diagram,#paired {font-size:16px}
+@media(max-width:500px){.binScroll {font-size:.77rem}.binScroll th {padding:.3em .1em}}
+@media(max-width:800px){
+  .gBody {grid-template-columns:1fr;gap:.7rem;padding:.7rem}
+  #validation select {max-width:100%}
+}

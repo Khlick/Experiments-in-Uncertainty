@@ -44,7 +44,8 @@ const drawPower=bind('rodPSD',()=>{
     '<rect x="'+x(lo)+'" y="41" width="'+(x(hi)-x(lo))+'" height="172" fill="var(--teal)" opacity=".11"/>'+
     line(x(lo),y(0),x(hi),y(0),orange)+s(visible,teal,.25));
   const area=a=>fmt(integrateBand(a,.25,lo,hi))+' pA²';
-  stats('rodPSDStats',[['Dark',area(total)],['Light',area(floor)],['Signed difference',area(difference)]]);
+  stats('rodPSDStats',[['Dark',area(total)],['Light',area(floor)],['Signed difference',area(difference)],
+    ['Absolute difference by bin',area(difference.map(Math.abs))]]);
 });
 for(const [id,value] of [['muteRod',0],['flatRod',1]]) el(id).onclick=()=>{
   knobs.forEach(knob=>knob.value=value);

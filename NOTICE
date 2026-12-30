@@ -5,6 +5,11 @@ https://khrisgriffis.com/Experiments-in-Uncertainty/
 Original interactive software by Khris Griffis.
 Third-party materials retain their respective copyrights and terms.
 
+Jones Group calcium imaging archive, field G3 (July 27, 2017).
+src/data/calcium contains a video excerpt and derived fluorescence and
+region data. No separate permission for redistribution of these research
+materials is granted by the book's software or prose licenses.
+
 Coralscapes photographs and annotation masks in src/data/coralscapes/
 Jonathan Sauder et al. (2025), The Coralscapes Dataset, Apache License 2.0.
 https://zenodo.org/records/15061505

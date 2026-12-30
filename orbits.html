@@ -19,7 +19,7 @@
 <h1>Where will Europa Clipper go next?</h1>
 <section class="predict"><h2>What would you expect?</h2>
 <p>Give two navigators the same position and velocity. One calculates the Sun’s pull. The other also accounts for the planets. For weeks their predictions nearly coincide. What happens when the spacecraft passes Mars?</p></section>
-<div class="lesson-links"><a href="#explore">Flight path</a><a href="#planner">Course corrections</a><a href="#math">Integrating gravity</a><a href="#futures">Possible futures</a><a href="#sources">Data and references</a></div>
+<div class="lesson-links"><a href="#explore">Flight path</a><a href="#planner">Course corrections</a><a href="#math">Integrating gravity</a><a href="#challenge">Arrival challenge</a><a href="#futures">Possible futures</a><a href="#sources">Data and references</a></div>
 <div class="lesson-text"><section id="explore"><h2>Follow the flight from Earth</h2>
 <p>NASA launched Europa Clipper on October 14, 2024, bound for Jupiter’s moon Europa. Imagine switching off every gravitational pull except the Sun’s on February 1, 2025. The orange curve follows that experiment. Teal follows the mission trajectory from Horizons. Both start the comparison with the same position and velocity. Where do you expect them to part?</p>
 <p>During a <strong>gravity assist</strong>, a planet bends the spacecraft’s path. In an ideal flyby the incoming and outgoing speeds far from the planet are equal in the planet’s frame. But the planet itself moves. Add its orbital velocity to those two differently directed velocities and the speeds measured from the Sun can differ.</p>
@@ -74,6 +74,36 @@
 <mtr><mtd><msub><mi>v</mi><mtext>new</mtext></msub><mo>=</mo><msub><mi>v</mi><mtext>half</mtext></msub><mo>+</mo><mi>h</mi><msub><mi>a</mi><mtext>new</mtext></msub><mo>/</mo><mn>2</mn></mtd></mtr>
 </mtable></math></p>
 <p>Apply these updates to each coordinate in kilometers with step h in seconds. The final step shortens to land exactly on the selected date. Smaller steps reduce numerical error. They cannot supply the missing pull of Mars, other bodies or spacecraft maneuvers. The separation from Horizons combines all these differences.</p></section>
+</div>
+<div class="lesson-text"><section id="challenge">
+<h2>Can you get within 5,000 km on 9.5 m/s?</h2>
+<p>Suppose two small velocity errors have put Clipper off course. Your target is the planned spacecraft position at 22:14 UTC on April 11, 2030. You have two chances to correct the flight. Should you spend your entire allowance early, when a small push has longer to work?</p>
+<p>A course correction is a <a href="optimization.html#evaluate">constrained optimization problem</a>. We want to minimize the three-dimensional distance to the target at arrival. The constraint is a budget for changes in velocity, called delta-v. A push of −3 m/s costs just as much as +3 m/s.</p>
+<p class="formula"><math display="block"><mo>|</mo><mi>u</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>v</mi><mo>|</mo><mo>≤</mo><mn>9.5</mn><mspace width=".3em"/><mtext>m/s</mtext></math></p>
+<p>Choose a point in the diamond or use the sliders. The horizontal axis controls a push along the flight direction 180 days before arrival. The vertical axis controls a sideways push 120 days before arrival. Negative values reverse each direction. The boundary spends the full budget. Try trading 0.5 m/s from one push to the other.</p>
+<p class="source">Data · Constructed exercise using the Horizons path above. The initial errors are +4 m/s along flight and +2 m/s sideways outward, 240 and 239 days before arrival respectively. These errors cost you nothing. The budget and tolerance are illustrative. The same solar gravity approximation as the planner applies. Matching position alone cannot guarantee orbit capture.</p>
+</section></div>
+<div class="lab" id="targetLab">
+<div class="bar"><strong>Target the planned arrival</strong><button id="checkGrid">Check all plans</button><button id="resetTarget">Reset</button><button class="expand"></button></div>
+<div class="targetLayout">
+<div><svg id="targetMap" viewBox="0 0 350 340" role="img" aria-label="Feasible pairs of velocity changes. Select a plan here or with the sliders."></svg>
+<p id="mapKey">The ring marks your plan. Dots show the plans you tried.</p></div>
+<div class="targetControls">
+<label for="burnU">Along flight · u <output id="uVal" for="burnU"></output><input type="range" id="burnU" min="-9.5" max="9.5" step=".5" value="0"></label>
+<label for="burnV">Sideways · v <output id="vVal" for="burnV"></output><input type="range" id="burnV" min="-9.5" max="9.5" step=".5" value="0"></label>
+<meter id="fuel" aria-label="Delta-v used" max="9.5" value="0"></meter>
+<span id="allowance"></span>
+<div aria-live="polite"><strong id="targetGap"></strong><p id="targetBest"></p></div>
+<button id="restorePlan">Recall my best</button>
+<p id="gridAnswer" role="status"></p>
+</div></div>
+<div id="missHistory">
+<strong>Distance from the planned flight</strong>
+<svg viewBox="0 0 500 126" role="img" aria-label="Distance from plan over the final 240 days, with and without corrections"></svg>
+<p>Dashed orange shows the flight without corrections. Teal shows your flight. Each push changes velocity immediately. Watch how the separation changes over the days that follow.</p>
+</div></div>
+<div class="lesson-text">
+<p>After trying a few plans, choose <strong>Check all plans</strong>. This exhaustive search evaluates every feasible pair on the 0.5 m/s grid. How much would you trust the same answer if you could adjust each push in smaller increments or change its date?</p>
 <section id="what-if">
       <small>What would change your mind?</small>
       <h2 id="futures">How sensitive is the forecast to the initial velocity?</h2>

@@ -69,6 +69,11 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     'orbits.html#math',
     'monte-carlo.html#math',
     'mcmc.html#starts',
+    'generalization.html#fleet',
+    'classification.html#trade',
+    'calibration.html#loss',
+    'anomaly.html#queue',
+    'deployment.html#memo',
   ];
   if(existsSync(new URL('../CONTENT_MAP.md',import.meta.url))){
     const local=[...read('CONTENT_MAP.md').matchAll(/\]\(([^)]+\.html#[^)]+)\)/g)];
@@ -80,6 +85,17 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     const page=read(file);
     assert.ok(page.includes('id="'+id+'"'),file);
     assert.ok(page.includes('id="sources"'),file);
+  }
+});
+
+test('Published lessons expose their experiment and link to the next page',()=>{
+  const lessons=parts.flatMap(part=>part.chapters.flatMap(chapter=>chapter.lessons));
+  for(const [i,{href,experiment='explore'}] of lessons.entries()){
+    const page=readFileSync(new URL('../'+href,import.meta.url),'utf8');
+    assert.ok(page.includes('id="'+experiment+'"'),href);
+    assert.doesNotMatch(page,/noindex|· Prototype/,href);
+    const next=lessons[i+1];
+    if(next)assert.ok(page.includes('href="'+next.href+'"')||page.includes('href="'+next.href+'#'),href);
   }
 });
 

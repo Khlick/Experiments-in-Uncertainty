@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which alarms deserve attention? · Experiments in Uncertainty</title>
+<link rel="stylesheet" href="src/css/book.css">
+<script src="src/js/book.js"></script>
+<link rel="stylesheet" href="src/css/chance.css">
+<link rel="stylesheet" href="src/css/classification.css">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+<nav><a href="./#chapters">Chapters</a><a href="#dispatch">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
+</header>
+<main>
+<small><a id="trail" href="./#classification">Learning from Data / Classification</a></small>
+<h1>Which alarms deserve attention?</h1>
+<section class="predict"><h2>Five alarms. Four inspections.</h2>
+<p>It’s 8 a.m. Five instruments are at risk of shutting down during the next shift. Each has triggered an alarm, and your team can inspect only four. What would persuade you to call in another technician?</p></section>
+<div class="lesson-links"><a href="#dispatch">Morning queue</a><a href="#count">Counting mistakes</a><a href="#trade">Precision and recall</a><a href="#scores">Building a score</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section>
+<h2>Where would you draw the line?</h2>
+<p>Each dot represents one instrument on one morning. A model uses temperature and vibration readings from the previous hour to estimate the probability of an unplanned shutdown during the next eight hours. This estimate is the instrument’s <strong>score</strong>.</p>
+<p>We can check a forecast by comparing each score with what happened during the shift. But even an accurate forecast leaves a choice. How high should the risk be before we send a technician, and who gets a visit when too many alarms sound?</p>
+<p>A score at or above the threshold raises a flag. The team inspects flagged instruments in descending score order until it runs out of slots. That last decision gives us two classes, <strong>inspect</strong> and <strong>skip</strong>. An instrument can raise a flag and still be skipped.</p>
+<p>Pick a threshold before you reveal the results. Select a row to follow that instrument. Which is the first one you would leave out? In this simulation we learn every outcome the next morning, even for instruments we skipped. Inspection does not alter the simulated shutdowns.</p>
+</section></div>
+<p class="source">Data · Simulated instrument fleet. The model learned from 48 devices at three sites over 70 days. We chose day 87 from a separate 24-day period to illustrate a full queue. (The same fleet appears in <a href="generalization.html#queueStart">Generalization</a>.)</p>
+<div class="lab" id="dispatch">
+<div class="bar"><button id="reveal" class="primary">Reveal outcomes</button><button id="again" disabled>Replay sorting</button><button id="restart">Reset</button><button class="expand"></button></div>
+<div class="settings">
+<label>Score source<select id="method"><option value="logistic">Logistic regression</option><option value="temperature">Temperature rule</option><option value="tree">Two-level tree</option></select></label>
+<label>Period<select id="period"><option value="all">All 24 mornings</option></select></label>
+<label for="threshold">Flag at <output id="thresholdValue" for="threshold"></output><input type="range" min="0" max="100" value="10" id="threshold"></label>
+<label for="slots">Daily slots <output id="slotValue" for="slots"></output><input type="range" min="0" max="48" value="4" id="slots"></label>
+</div>
+<div class="dispatchGrid">
+<div class="decisions">
+<h3>From score to decision</h3>
+<div id="counts"></div>
+<svg id="sorting" viewBox="0 0 500 155" role="img" aria-label="Device scores and decision outcomes"></svg>
+<p id="legend">Filled dots enter the queue. Outlined dots are skipped. The dashed line marks the threshold. After the reveal, orange dots mark shutdowns and rings follow your selection.</p>
+<p id="result" role="status"></p>
+</div>
+<div class="ranking">
+<h3>Inspection queue</h3>
+<p id="rankHelp">Device · day, score and decision. Use ↑ or ↓ to follow the ranking. Ties go to the lower device ID.</p>
+<div id="queue" role="group" aria-label="Ranked instruments"></div>
+<p id="case" aria-live="polite"></p>
+<div id="curvePanel" hidden>
+<h3>Precision and recall</h3>
+<svg id="curve" viewBox="0 0 350 178" role="img" aria-label="Precision versus recall at fixed daily capacity"></svg>
+<p id="curveKey"></p>
+</div>
+</div>
+</div>
+</div>
+<div class="lesson-text">
+<section id="count"><h2>Which mistake did we make?</h2>
+<p><button class="inlineLab" data-example="morning">Follow the fifth alarm</button> on the opening morning. It cleared the threshold, but there was no slot left. It shut down. A higher threshold could make that fifth flag disappear. Would it change the outcome?</p>
+<p>The four boxes form a <strong>confusion matrix</strong>. Read across a row to see what happened after one decision. Read down a column to see how we handled the instruments with the same outcome. Here an inspection is a positive decision. A missed shutdown is a false negative, even if the model raised a flag.</p>
+<p>Try <button class="inlineLab" data-example="week">all 24 mornings at the original settings</button>. Of 61 shutdowns, 37 fell below the threshold and three cleared it but missed the queue. Those two kinds of misses call for different experiments.</p>
+</section>
+<section id="trade"><h2>Two questions about the same inspections</h2>
+<p>Imagine one batch of 1,000 instruments with ten faults. A rule flags eight of the faulty instruments and twenty healthy ones. Before imposing a limit, how many faults did the rule find? How many flags were worth following?</p>
+<p class="source">Data · Constructed counts for a single batch. Here we score the flags themselves.</p>
+<p class="formula"><math display="block"><mtext>Recall</mtext><mo>=</mo><mfrac><mn>8</mn><mn>10</mn></mfrac><mo>=</mo><mn>80</mn><mo>%</mo></math></p>
+<p class="formula"><math display="block"><mtext>Precision</mtext><mo>=</mo><mfrac><mn>8</mn><mrow><mn>8</mn><mo>+</mo><mn>20</mn></mrow></mfrac><mo>≈</mo><mn>28.6</mn><mo>%</mo></math></p>
+<p>With twenty slots, we might inspect all eight faulty instruments or none of them. The counts alone cannot tell us where the faults rank. Precision also depends on <a href="bayes.html#math">how common faults are</a>. Even a small fraction of a large healthy population can fill the queue.</p>
+<p>Return to the fleet. Here precision is the fraction of <em>inspections</em> that find a shutdown, and recall is the fraction of <em>shutdowns</em> that receive an inspection. The curve traces these two quantities as the threshold falls with capacity held fixed. When the queue is full, adding more flags may leave both quantities unchanged.</p>
+<p>At the same threshold, <button class="inlineLab" data-example="open">remove the capacity limit</button>, then <button class="inlineLab" data-example="limited">restore four inspections per morning</button>. Compare the number of extra inspections with the number of additional faults found. Is the fifth slot equally useful every day?</p>
+</section>
+<section id="scores"><h2>Where did the ranking come from?</h2>
+<p>Start with a single question. Was the temperature at least 3 °C above its setpoint? Give every instrument on the same side of that split the fraction of training shifts that ended in a fault in that group. <button class="inlineLab" data-example="temperature">Rank by temperature group</button>. How many instruments now have exactly the same score?</p>
+<p>A small decision tree asks one more question within each group. Was vibration at least 1 mm/s above its reference level? <button class="inlineLab" data-example="tree">Split each group by vibration</button>. The four leaves have four training fault rates. We chose both cutoffs for this illustration. A fitted tree could search for useful splits.</p>
+<p><button class="inlineLab" data-example="logistic">Use both readings continuously</button>. Logistic regression forms a weighted sum of standardized temperature and vibration. The logistic function maps that sum to a probability estimate.</p>
+<p class="formula"><math display="block"><mi>z</mi><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>T</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>V</mi></math></p>
+<p class="formula"><math display="block"><mover class="hat" accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></math></p>
+<p>For each training shift the model assigns a probability to what actually happened. Its loss is the negative natural logarithm of that probability. Confident mistakes carry a large penalty. We use <a href="optimization.html#two">gradient descent</a> to reduce the average loss. Moving the inspection threshold afterward changes the decisions while keeping those fitted weights fixed.</p>
+<details><summary>How was the fleet simulated and scored?</summary>
+<p>The simulation follows 60 devices over 120 days. Twelve devices are reserved throughout development. A persistent device state, device effects, shared site disturbances and gradual drift influence the sensors and shutdown risk. A separate random draw determines each shutdown. The two sensor readings are noisy. All labels are available after a day.</p>
+<p>Training uses days 1–70. After a one-day gap, validation uses days 72–95. We center each input at its training mean and divide by its training standard deviation using the number of training rows as divisor. The logistic fit starts at zero and takes 400 full gradient steps of size one. All comparisons reuse the same validation records. The final period remains untouched by this lesson.</p>
+</details></section>
+<section id="what-if"><small>What would change your mind?</small><h2>Would you pay for another inspection?</h2>
+<p>Suppose each inspection costs one unit and each missed shutdown costs ten. At the opening settings, the 24 mornings cost 72 inspection units plus 400 in missed faults. Removing the limit adds 29 inspections and catches three more shutdowns. At ten units per miss, the extra inspections save just one unit overall. Would you still pay for them if a miss cost only two units? These costs are illustrative.</p></section>
+<section id="evaluate"><h2>What if the team also orders spare parts?</h2>
+<p>Two engineers can agree on the four instruments most in need of inspection and still disagree about how many will fail. To order parts, the team needs to know how often forecasts of a given risk turn into shutdowns.</p>
+<a href="calibration.html">Can we trust a risk score? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Original simulation · <a href="src/js/fleet-model.js">Fleet generator and fitting procedure</a> and <a href="src/js/classification-model.js">decision rules</a>. The operating assumptions are illustrative.</p>
+<p>D. R. Cox (1958), <a href="https://doi.org/10.1111/j.2517-6161.1958.tb00292.x" target="_blank" rel="noopener noreferrer">The Regression Analysis of Binary Sequences</a>.</p>
+<p>L. Breiman, J. H. Friedman, R. A. Olshen and C. J. Stone (1984), <a href="https://doi.org/10.1201/9781315139470" target="_blank" rel="noopener noreferrer">Classification and Regression Trees</a>.</p>
+<p>J. Davis and M. Goadrich (2006), <a href="https://doi.org/10.1145/1143844.1143874" target="_blank" rel="noopener noreferrer">The Relationship Between Precision-Recall and ROC Curves</a>.</p>
+</section><a href="./#chapters">← Back to the book</a></div>
+</main>
+<script type="module" src="src/js/lesson.js"></script>
+<script type="module" src="src/js/classification.js"></script>
+</body></html>

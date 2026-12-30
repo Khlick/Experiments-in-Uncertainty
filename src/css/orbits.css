@@ -22,3 +22,15 @@
 #burnChart[hidden] {display:none}
 #burnChart svg {max-height:140px;margin:.4em 0}
 #burnResult {color:var(--pink);font-size:.9em}
+.targetLayout {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));align-items:center;gap:1em;padding:1em}
+#targetMap {display:block;width:100%;max-height:390px;color:var(--ink);cursor:crosshair}
+.targetControls {display:grid;gap:.8em;padding:1em;background:var(--panel);border-radius:.5em}
+.targetControls label {display:block}
+.targetControls output {float:right;font-variant-numeric:tabular-nums}
+.targetControls input,.targetControls meter {display:block;width:100%;margin:.45em 0 0;accent-color:var(--teal)}
+#targetLab p,#allowance {font-size:.87em;margin:.4em 0}
+#mapKey {text-align:center}
+#targetGap,#gridAnswer {color:var(--teal)}
+#targetLab:fullscreen {overflow:auto}
+#missHistory {border-top:1px solid var(--grid);padding:1em}
+#missHistory svg {display:block;margin:.6em auto;width:100%;max-width:760px;color:var(--ink)}

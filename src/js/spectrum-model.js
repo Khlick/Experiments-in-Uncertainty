@@ -73,10 +73,8 @@ export function welch(data,length,hann,overlap){
   return frames;
 }
 
-// Rewind a demonstration without changing its noise or sampled block starts.
-export function sequence(seed){
-  return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-}
+import {sequence} from './sequence.js';
+export {sequence};
 export function background(sd,rho,random=Math.random){
   const gaussian=()=>Math.sqrt(-2*Math.log(1-random()))*Math.cos(tau*random());
   let x=sd*gaussian();
