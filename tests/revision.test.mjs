@@ -70,6 +70,7 @@ test('The reading map resolves to real lesson sections in book order',()=>{
     'monte-carlo.html#math',
     'mcmc.html#starts',
     'generalization.html#fleet',
+    'trees.html#information',
     'classification.html#trade',
     'calibration.html#loss',
     'anomaly.html#queue',

@@ -1,7 +1,7 @@
 import {get,axes,num,listen} from './study-ui.js';
 import {teal,orange,line,label,dot,path,grid} from './plot.js';
 import {simulateFleet} from './fleet-model.js';
-import {baseline,pool} from './review-model.js';
+import {baseline,pool} from './review-model.js?v=10';
 import {shortcuts} from './review-ui.js';
 
 const fleet=simulateFleet().filter(r=>r.period==='train');
@@ -13,7 +13,7 @@ const probes={
 };
 let open=false,shown=false;
 function draw(){
-  const mode=get('base').value,joint=mode==='joint',limit=num('limit');
+  const mode=get('base').value,rotated=mode==='axes',joint=rotated||mode==='joint',limit=num('limit');
   const rows=mode==='fleet'?fleet:own;
   const {x,y,ink}=axes([-12,12],[-5,5],'Vibration deviation (mm/s)','Temperature deviation (°C)');
   const ref=baseline(rows);
@@ -32,6 +32,27 @@ function draw(){
   }
   get('cloud').innerHTML=ink+'<defs><clipPath id="plotBox"><rect x="66" y="40" width="390" height="205"/></clipPath></defs><g clip-path="url(#plotBox)">'+marks+'</g>'+
     `<circle cx="${x(t)}" cy="${y(v)}" r="8" fill="var(--paper)" stroke="${orange}" stroke-width="3"/>`+dot(x(t),y(v),3,orange);
+  get('directions').textContent='';
+  if(rotated){
+    const X=n=>240+29*n,Y=n=>153-29*n;
+    const [a,b]=ref.components(t,v);
+    let plot=label(240,19,'Mismatch (SD)')+label(240,304,'Shared movement (SD)');
+    for(let i=-4;i<=4;i+=2){
+      const color=i?'var(--grid)':'currentColor';
+      plot+=line(X(-4),Y(i),X(4),Y(i),color)+line(X(i),Y(-4),X(i),Y(4),color)
+        +label(X(i),285,i)+label(112,Y(i)+5,i,'end');
+    }
+    for(const row of rows){
+      const [u,w]=ref.components(row.temperature,row.vibration);
+      plot+=dot(X(u),Y(w),3,teal);
+    }
+    get('cloud').innerHTML=plot+
+      '<circle cx="240" cy="153" r="'+29*limit+'" stroke="'+orange+'" stroke-width="2" fill="none"/>'+
+      line(X(a),Y(b),X(a),Y(0),orange,'4 3')+line(X(a),Y(b),X(0),Y(b),orange,'4 3')+
+      dot(X(a),Y(b),8,orange)+dot(X(a),Y(b),4,'var(--paper)');
+    get('directions').textContent='Shared movement '+a.toFixed(2)+' SD · Mismatch '+b.toFixed(2)+' SD';
+  }
+  get('cloud').setAttribute('aria-label',rotated?'Shared movement and mismatch in standard deviations with a circular distance limit':'Temperature and vibration deviations with a reference boundary');
   get('alarm').textContent=distance===null?'Distance undefined':(distance>limit?'Flagged':'Within limit')+' · distance '+distance.toFixed(2);
   get('reading').textContent='Temperature +'+t+' °C · Vibration '+(v>0?'+':'')+v+' mm/s. Reference · '+rows.length+' readings, mean temperature deviation '+ref.x.toFixed(2)+' °C.';
   get('log').textContent=open?'Close operating log':'Open operating log';
@@ -52,16 +73,18 @@ function timeline(){
   get('times').textContent=shown?'Detection delay · '+result.lags.map((v,i)=>'ACE'[i]+' '+(v===null?'missed':v+' min')).join(' · '):'Checked tickets · '+(result.reports.filter(r=>r.review).map(r=>r.id).join(', ')||'none');
 }
 function setup(name){
-  if(['queue','fast','merge'].includes(name)){
+  if(['queue','fast','merge','complete'].includes(name)){
     shown=name!=='queue';
     get('copies').value=shown?4:1;
-    get('merge').checked=name==='merge';
-    get('slots').value=get('slotsOut').value=4;
+    get('merge').checked=name==='merge'||name==='complete';
+    get('slots').value=get('slotsOut').value=name==='complete'?5:4;
     timeline();
     return 'copies';
   }
   open=false;
-  get('base').value=['fleet','local'].includes(name)?name:'joint';
+  const rotated=name==='together'||name==='apart';
+  if(rotated)name=name==='apart'?'quiet':'warm';
+  get('base').value=rotated?'axes':['fleet','local'].includes(name)?name:'joint';
   get('probe').value=Object.hasOwn(probes,name)?name:'warm';
   get('limit').value=get('limitOut').value=2;
   draw();

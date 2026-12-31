@@ -1,0 +1,45 @@
+#forest .bar label,#varianceLab .bar label {display:flex;align-items:center;flex-wrap:wrap;gap:.5em;max-width:100%}
+.forestPlots,.forestStats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font:1rem/1.45 system-ui}
+.forestPlots>div {padding:1.1em}
+.forestPlots>div+div {border-left:1px solid var(--grid)}
+.forestPlots svg {width:100%;display:block;fill:currentColor;font:16px system-ui}
+.forestPlots h3,.forestPlots p {margin:.4em 0}
+.forestPlots p {font:inherit}
+#samplePlot [data-shift] {cursor:pointer}
+.voteLegend {margin:1.1em 5% 1.3em 14%;display:flex;justify-content:space-between;padding-top:.7em;position:relative;font-size:.85em}
+.voteLegend::before {content:'';position:absolute;inset:0 0 auto;height:.55em;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--paper),var(--orange))}
+.forestStats {grid-template-columns:repeat(3,1fr);gap:1em;padding:1em;background:var(--panel);text-align:center}
+.forestStats strong {display:block;font-variant-numeric:tabular-nums;color:var(--teal)}
+#caseVote {font: .95rem/1.5 system-ui}
+#varianceLab svg {font-size:16px}
+@media(max-width:800px){
+  .forestPlots {grid-template-columns:1fr}
+  .forestPlots>div+div {border-left:none;border-top:1px solid var(--grid)}
+  .forestPlots>div {padding:.6em}
+  .forestStats {grid-template-columns:1fr;text-align:left;gap:.55em;font-size:.88rem}
+  .forestStats strong {display:inline;margin-left:.6em}
+  .forestPlots svg {font-size:18px}
+}
+#scatter {touch-action:none;user-select:none}
+#experiment .bar label,#depthLab .bar label {display:flex;flex-wrap:wrap;align-items:center;gap:.55em;max-width:100%}
+#cutOut,#depthOut,#gain,#rank {font-variant-numeric:tabular-nums;color:var(--teal)}
+#scatter,#regions {font-size:17px}
+.key,.marks {color:var(--teal)}
+.key span,.marks span {color:var(--orange)}
+.key {text-align:center}
+.key span {margin-left:1em}
+#branches {display:grid;grid-template-columns:1fr 1fr;gap:.6em;font-size:.92em}
+#branches>div {background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:.6em}
+.marks {font-size:1.1em;min-height:3.2em}
+#profile,#tree,#errors {font:14px system-ui;fill:currentColor}
+#rank {font-size:.9em}
+.treeScroll {overflow:auto;padding:.4em 0}
+#tree {margin:auto;max-width:100%}
+@media(min-width:801px){
+  #depthLab .gBody {grid-template-columns:49fr 51fr}
+}
+#regions [data-row] {cursor:pointer}
+.treeFoot {border-top:1px solid var(--grid);padding:1em 1.3em;display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:center;font:1rem/1.5 system-ui}
+.treeFoot p {font:inherit}
+#errors {width:100%;max-width:510px}
+@media(max-width:800px){.treeFoot {grid-template-columns:1fr;padding:.7em}.marks {font-size:.9em}#branches {font-size:.82em}#profile,#errors {font-size:17px}}

@@ -6,7 +6,7 @@
 
 An interactive textbook on probability, statistics and numerical methods for experimenters. Predict an outcome, change the assumptions and compare the result with the mathematics.
 
-The book has 47 lessons across five parts — Observation, Inference, Space and time, Computation, and Learning from Data. Each lesson begins with a question, then an experiment you can change.
+The book has 48 lessons across five parts — Observation, Inference, Space and time, Computation, and Learning from Data. Each lesson begins with a question, then an experiment you can change.
 
 ## Start exploring
 

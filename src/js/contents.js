@@ -177,29 +177,28 @@ export const parts = [
     question:'When should yesterday’s evidence change tomorrow’s decision?',
     chapters:[
       {
-        id:'generalization', title:'Generalization',
-        question:'Which model will predict next week’s measurements?',
-        lessons:[{title:'Validation and overfitting',href:'generalization.html',experiment:'experiment'}]
+        id:'generalization', title:'Learning from examples',
+        question:'How can we tell what a model learned from its examples?',
+        lessons:[
+          {title:'Generalization',href:'generalization.html',experiment:'experiment'},
+          {title:'Decision trees and random forests',href:'trees.html',experiment:'experiment'}
+        ]
       },
       {
-        id:'classification', title:'Classification',
-        question:'Which alarms should we investigate when we can’t check them all?',
-        lessons:[{title:'Precision and recall',href:'classification.html',experiment:'dispatch'}]
+        id:'classification', title:'Making predictions',
+        question:'Is knowing which machines are most at risk enough to plan for failures?',
+        lessons:[
+          {title:'Classification',href:'classification.html',experiment:'dispatch'},
+          {title:'Calibration and uncertainty',href:'calibration.html',experiment:'experiment'}
+        ]
       },
       {
-        id:'calibration', title:'Calibration and uncertainty',
-        question:'When a model predicts a 12% risk, how often does the event happen?',
-        lessons:[{title:'Reliability diagrams',href:'calibration.html',experiment:'experiment'}]
-      },
-      {
-        id:'anomaly', title:'Anomaly detection',
-        question:'How can we tell a warning sign from a harmless change?',
-        lessons:[{title:'Anomaly detection',href:'anomaly.html',experiment:'experiment'}]
-      },
-      {
-        id:'deployment', title:'Decisions under drift',
-        question:'Would you keep using the same rule if conditions changed?',
-        lessons:[{title:'AI triage and deployment costs',href:'deployment.html',experiment:'experiment'}]
+        id:'anomaly', title:'Learning in a changing world',
+        question:'When the readings change, how do we know whether to change our decisions?',
+        lessons:[
+          {title:'Anomaly detection',href:'anomaly.html',experiment:'experiment'},
+          {title:'Decisions under drift',href:'deployment.html',experiment:'experiment'}
+        ]
       }
     ]
   }
@@ -207,6 +206,7 @@ export const parts = [
 
 // Keep bookmarks to topics that became sections within broader chapters.
 export const formerChapters = {
+  calibration:'classification', deployment:'anomaly',
   estimation: 'sampling', testing: 'comparisons', power: 'comparisons',
   variance: 'comparisons', categorical: 'comparisons', communication: 'comparisons',
   regression: 'relationships', information: 'relationships',

@@ -1,4 +1,14 @@
 import {reviewQueue} from './fleet-model.js';
+import {fleetScores} from './fleet-ensemble.js';
+
+export function costRule(rows,miss,capacity,falseOnly){
+  const threshold=1/(miss+Number(falseOnly));
+  const queue=reviewQueue(rows,{threshold,capacity});
+  const {hit,extra,miss:missed}=summarize(queue);
+  const billed=falseOnly?extra:hit+extra;
+  return {threshold,billed,inspected:hit+extra,missed,total:billed+missed*miss,
+    waiting:queue.filter(r=>r.flagged&&!r.review).length};
+}
 
 export const rank=(a,b)=>b.score-a.score||a.device.localeCompare(b.device)||a.day-b.day;
 export function summarize(rows){
@@ -61,6 +71,7 @@ export function classifiers(fleet){
   }
   let labels;
   return {rates,decide(method,settings,reveal){
+    if(method==='bag'||method==='forest')tables[method]??=fleetScores(training,tables.logistic,method);
     const queue=reviewQueue(tables[method],settings);
     if(!reveal)return queue;
     labels??=new Map(fleet.evaluate('validation').rows.map(r=>[r.id,r.fault]));

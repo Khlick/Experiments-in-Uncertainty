@@ -1,5 +1,5 @@
 import './inference-footer.js';
-import {parts} from './contents.js';
+import {parts} from './contents.js?v=8';
 
 const trail = document.querySelector('#trail');
 for (const part of parts) {

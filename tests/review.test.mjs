@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baseline,pool,history,evaluate} from '../src/js/review-model.js';
+import {baseline,pool,history,evaluate,monitor} from '../src/js/review-model.js';
 import {simulateFleet,fleetExperiment} from '../src/js/fleet-model.js';
 
 test('Distance changes with history and joint direction',()=>{
@@ -11,6 +11,10 @@ test('Distance changes with history and joint direction',()=>{
   assert.ok(local.distance(6,1.8,true)<2);
   assert.ok(local.distance(6,-1,true)>3);
   assert.ok(Math.abs(-1-local.y)<2*Math.sqrt(local.b));
+  for(const [t,v] of [[6,1.8],[6,-1],[10,1.8]]){
+    assert.ok(Math.abs(Math.hypot(...local.components(t,v))-local.distance(t,v,true))<1e-12);
+  }
+  assert.equal(local.components(6,-1)[1].toFixed(2),'3.65');
 });
 test('Constant and collinear channels have no inverse covariance',()=>{
   const flat=baseline([1,2,3].map(vibration=>({temperature:1,vibration})));
@@ -57,4 +61,33 @@ test('Site-wide loss removes scores together and preserves incidents',()=>{
   assert.equal(outage.missed+outage.hits,61);
   assert.equal(run({drift:'rise'}).missed+run({drift:'rise'}).hits,89);
   assert.equal(run({policy:'audit',drift:'blind'}).reviews>0,true);
+});
+
+test('review errors do not change the queue or leak hidden outcomes',()=>{
+  const perfect=run(),blind=run({error:1});
+  assert.equal(blind.overlooked,perfect.hits);
+  assert.equal(blind.extra,perfect.extra);
+  assert.equal(blind.cost,72+610);
+  assert.equal(blind.missed,61);
+  const pending=run({error:1},'pending');
+  assert.equal(pending.overlooked,null);
+  assert.ok(pending.decisions.every(r=>!r.overlooked));
+  const partial=run({error:1},'reviewed');
+  assert.equal(partial.overlooked,perfect.hits);
+  assert.equal(partial.missed,null);
+  const small=run({policy:'assist',slots:4,error:.25});
+  const large=run({policy:'assist',slots:10,error:.25});
+  assert.ok(large.handled>small.handled&&large.missed<=small.missed);
+  assert.equal(run({policy:'assist',slots:0}).handled,0);
+});
+
+test('drift compares only cases with both a forecast and a verified outcome',()=>{
+  const track=(settings,view)=>monitor(run(settings,view).decisions);
+  assert.ok(track({},'pending').every(b=>!b.n&&b.actual===null&&b.expected===null));
+  assert.equal(track({},'reviewed').reduce((n,b)=>n+b.n,0),72);
+  assert.deepEqual(track({drift:'blind'}).map(b=>b.n),[288,288,192,192]);
+  const original=track({}),rise=track({drift:'rise'});
+  assert.deepEqual(original.slice(0,2),rise.slice(0,2));
+  assert.deepEqual(original.map(b=>b.expected),rise.map(b=>b.expected));
+  assert.equal(Math.round(rise.reduce((n,b)=>n+b.actual*b.n,0)),89);
 });

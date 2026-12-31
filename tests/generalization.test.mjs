@@ -1,7 +1,29 @@
+import {repeatedFits,components,backgrounds} from '../src/js/generalization-model.js';
+import {response} from '../src/js/study-model.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readings,compare,evaluateSplit,brier} from '../src/js/generalization-model.js';
 import {simulateFleet,fleetExperiment} from '../src/js/fleet-model.js';
+
+test('Pointwise loss matches direct averaging with two equally likely noise values',()=>{
+  for(const degree of ['1','3','9']){
+    const fits=repeatedFits(3040,degree,25,1,100);
+    const {total}=components(fits,9.8,1);
+    const direct=fits.flatMap(f=>[-1,1].map(e=>(response(9.8)+e-f(9.8))**2));
+    assert.ok(Math.abs(total-direct.reduce((a,b)=>a+b)/direct.length)<1e-10);
+    assert.equal(components(fits.slice(0,1),5,1).variance,0);
+  }
+  const clean=components(repeatedFits(3040,'1',25,0,20),9.8,0);
+  assert.ok(clean.variance<1e-20&&clean.bias2>1&&clean.noise===0);
+});
+test('The shortcut learns only from training backgrounds',()=>{
+  for(const [a,b,correct] of [[9,9,18],[9,5,10],[9,1,2],[1,1,18],[5,8,10]]){
+    const {train,test}=backgrounds(a,b);
+    assert.equal(test.filter(r=>r.correct).length,correct);
+    assert.equal(train.filter(r=>r.grass).length,10);
+    assert.deepEqual(train,backgrounds(a,0).train);
+  }
+});
 
 const records=simulateFleet();
 test('Hand calculation and invalid tomorrow log',()=>{

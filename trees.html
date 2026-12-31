@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision trees and random forests · Experiments in Uncertainty</title>
+<link rel="stylesheet" href="src/css/book.css">
+<script src="src/js/book.js"></script>
+<link rel="stylesheet" href="src/css/chance.css">
+<link rel="stylesheet" href="src/css/classification.css">
+<link rel="stylesheet" href="src/css/generalization.css">
+<link rel="stylesheet" href="src/css/trees.css?v=8">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 100 40" aria-hidden="true"></svg>Experiments in Uncertainty</a>
+<nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
+</header>
+<main>
+<small><a id="trail" href="./#generalization">Learning from Data / Learning from examples</a></small>
+
+<h1>Which question should a decision tree ask first?</h1>
+<section class="predict"><h2>Eight shutdowns in sixteen shifts</h2>
+<p>A technician wants a short checklist for spotting likely shutdowns. Should she start with temperature or vibration? To work through the choices by hand, start with a log of sixteen shifts. Each entry gives both readings and the outcome.</p></section>
+<div class="lesson-links"><a href="#experiment">Choose a split</a><a href="#information">Information gain</a><a href="#depthLab">Grow a tree</a><a href="#forest">Build a forest</a><a href="#dependence">Shared errors</a><a href="#sources">References</a></div>
+<div class="lesson-text"><section><h2>Can one question help?</h2>
+<p>Without a reading, you know only that half the shifts ended in a shutdown. Try asking whether the temperature was less than 8.5 °C above its setpoint. Three of the eight cooler shifts ended in a shutdown. Five of the eight warmer ones did. How much did you learn?</p>
+<p>Drag the dividing line between readings. Try to separate the orange shutdowns from the teal circles marking completed shifts. Would you prefer a small group with a certain outcome or two large groups with a clear tendency?</p></section></div>
+<p class="source">Data · Sixteen constructed shifts. Each point pairs the temperature above setpoint with the vibration speed at the start of a shift. The outcomes illustrate how two splitting rules can disagree.</p>
+<div class="lab" id="experiment"><div class="bar">
+<label>Sensor <select id="feature"><option value="t">Temperature</option><option value="v">Vibration</option></select></label>
+<label for="cut">Split at <output id="cutOut" for="cut"></output><input id="cut" type="range" min="1" max="15" value="8"></label>
+<label>Measure <select id="criterion"><option value="entropy">Entropy</option><option value="gini">Gini impurity</option></select></label>
+<button id="best" class="primary">Find best split</button><button id="resetSplit">Reset</button><button class="expand"></button></div>
+<div class="gBody"><div><svg id="scatter" viewBox="0 0 480 335" role="img" aria-label="Temperature and vibration with a movable split. The split slider also moves the line."></svg>
+<p class="key">● Completed shift <span>◆ Shutdown</span></p></div>
+<div aria-live="polite"><h3 id="question"></h3><div id="branches"></div><p id="gain"></p>
+<svg id="profile" viewBox="0 0 400 106" role="img" aria-label="Reduction in impurity at each possible cut on this sensor"></svg>
+<p id="rank"></p></div></div></div>
+<div class="lesson-text"><section id="information"><h2>How much uncertainty did the question remove?</h2>
+<p><button class="inlineLab" data-example="entropy">Find the largest information gain</button>. All three shifts on the hot side ended in shutdowns. For those three records the answer settles the question. For the other thirteen, we still have five shutdowns mixed with eight completed shifts.</p>
+<p><strong>Entropy</strong> measures uncertainty about the outcome. If the fraction of shutdowns is <math><mi>p</mi></math>, a group split evenly between the outcomes has one bit of entropy. A group with just one outcome has zero.</p>
+<p class="formula"><math display="block"><mi>H</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>=</mo><mo>−</mo><mi>p</mi><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>−</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></math></p>
+<p>Pick one shift at random. It is more likely to land in the group of thirteen, so that group carries more weight. Subtract the weighted uncertainty left after the split from the original one bit.</p>
+<p class="formula"><math display="block"><mn>1</mn><mo>−</mo><mrow><mo>(</mo><mfrac><mn>13</mn><mn>16</mn></mfrac><mi>H</mi><mo>(</mo><mfrac><mn>5</mn><mn>13</mn></mfrac><mo>)</mo><mo>+</mo><mfrac><mn>3</mn><mn>16</mn></mfrac><mo>×</mo><mn>0</mn><mo>)</mo></mrow><mo>≈</mo><mn>0.219</mn><mtext> bits</mtext></math></p>
+<p>This <strong>information gain</strong> is the <a href="nonlinear.html#information">mutual information</a> between two binary variables, the answer to the sensor question and the outcome of the shift. A perfect separation here would give one bit.</p>
+<p>There’s a tie. <button class="inlineLab" data-example="tie">Split at 0.35 mm/s instead</button>. The three quietest shifts all finished normally. Swapping the outcome labels leaves entropy unchanged. The search checks temperature first, so it keeps the temperature cut when the gains match.</p>
+<details><summary>Why does a missing outcome contribute zero?</summary><p>As a probability approaches zero, its product with its logarithm tends to zero. A group containing only shutdowns has no uncertainty in this log. Three shutdowns still give us limited evidence about what will happen on the next hot shift.</p></details>
+<h2>Would a different measure pick the same sensor?</h2>
+<p>Draw two labels independently with replacement from one group. <strong>Gini impurity</strong> is the probability they disagree. Either order counts, so the probability is <math><mn>2</mn><mi>p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></math>.</p>
+<p><button class="inlineLab" data-example="gini">Find the largest drop in Gini impurity</button>. Vibration wins this time. One group has one shutdown in six shifts, the other seven in ten. Both measures reward separation, but they value a small, perfectly uniform group differently. Compare their choices, since only entropy uses bits.</p>
+</section><section><h2>What should we ask next?</h2>
+<p>Start with the temperature question. If the machine is cooler than the cutoff, we have thirteen shifts left to explain. Search again using just those shifts. A question about vibration now separates five completed shifts from a group with five shutdowns in eight.</p>
+<p>The first question is the <strong>root</strong>. Each answer leads down a branch to another question or a <strong>leaf</strong>. A leaf predicts the more frequent outcome in its group. Ties predict a completed shift. Trace one point through the tree, then let the tree ask another question.</p></section></div>
+<p class="source">Data · The same sixteen training shifts and a separate constructed set of sixteen validation shifts. The tree sees only the training shifts. The examples deliberately expose a cost of fitting every exception.</p>
+<div class="lab" id="depthLab"><div class="bar">
+<label>First question <select id="root"><option value="entropy">Best entropy split</option><option value="gini">Best Gini split</option><option value="manual">My split above</option><option value="alternative">Temperature below 4.5 °C</option></select></label>
+<label for="depth">Depth <output id="depthOut" for="depth">2</output><input id="depth" type="range" min="0" max="4" value="2"></label>
+<button id="grow">Grow one level</button><button id="validate" class="primary">Reveal validation</button><button id="resetTree">Reset</button><button class="expand"></button></div>
+<div class="gBody"><div><svg id="regions" viewBox="0 0 480 335" role="img" aria-label="Decision regions and observed outcomes. Rings mark wrong predictions."></svg>
+<label>Trace a shift <select id="case"></select></label><p id="route" aria-live="polite"></p></div>
+<div><h3 id="treeTitle"></h3><div class="treeScroll"><svg id="tree" role="img" aria-label="Decision tree with the selected path highlighted"></svg></div>
+<p>Yes goes left. Leaves show shutdowns over training shifts. The highlighted path follows the selected shift.</p></div></div>
+<div class="treeFoot"><div><h3>Wrong predictions</h3><p id="mistakes" role="status"></p><p>Rings mark mistakes. Background color shows the prediction. The symbol shows the outcome.</p></div>
+<svg id="errors" viewBox="0 0 420 162" role="img" aria-label="Training and validation mistakes by maximum depth"></svg></div></div>
+<div class="lesson-text"><section><h2>When should we stop?</h2>
+<p><button class="inlineLab" data-example="two">Check two levels on fresh shifts</button>. The tree misses three training cases and two validation cases. Would you let it keep growing?</p>
+<p><button class="inlineLab" data-example="four">Fit all sixteen training shifts</button>. Now four validation predictions are wrong. Small leaves can turn an exception into a rule. This is <strong>overfitting</strong>. One small validation set gives us a reason to investigate, not a universal depth limit.</p>
+<details><summary>How are the cuts and validation shifts chosen?</summary>
+<p>At each node the search tries midpoints between distinct adjacent readings on each sensor. A split must leave observations on both sides. Equal gains favor temperature, then the lower cutoff. The search stops at the depth limit, a pure leaf or no positive gain. A manual root may have zero gain. Subsequent questions use the selected measure, with entropy for the 4.5 °C example.</p>
+<p>Validation combines temperature deviations of 2, 6, 10 and 14 °C with vibration speeds of 0.2, 0.6, 1.0 and 1.4 mm/s. Each step up either scale adds one point from zero to three. Three or more points define a simulated shutdown. This constructed rule serves as a check on the fitted regions. It has no engineering safety interpretation.</p></details></section>
+<section id="what-if"><small>What would change your mind?</small><h2>Could a weaker first question build a better tree?</h2>
+<p><button class="inlineLab" data-example="alternative">Start at 4.5 °C and stop at depth two</button>. This first cut removes only 0.062 bits. Yet after two levels it leaves two training mistakes instead of three. A <strong>greedy search</strong> maximizes the immediate gain. It can overlook a first split that gives the next question more room to help.</p>
+<p>Even the first question depends on a handful of shifts. If the technician had recorded a slightly different set, would the machine still land on the same side of the decision boundary?</p></section>
+<section><h2>How much can one shift change a tree?</h2>
+<p>Write each of the sixteen shifts on a card. Draw a card, copy its readings and outcome, then put it back. After sixteen draws you have enough records for another tree. Some shifts will appear several times. Others will be missing.</p>
+<p><button class="inlineLab" data-forest="one">Draw the first sample</button>. Watch the copies collect below the measurements. A number beside a point counts its copies. Faded points had no say in this tree. The purple lines show the questions it learned.</p></section></div>
+<p class="source">Data · Bootstrap samples from the sixteen constructed shifts above. Both methods use the same sequence of draws. The separate validation shifts never enter a tree.</p>
+<div class="lab" id="forest">
+<div class="bar">
+<button id="oneTree" class="primary">One tree</button><button id="playTrees">Play</button>
+<label for="treeSpeed">Speed <output id="speedOut" for="treeSpeed">1×</output><input id="treeSpeed" type="range" min="0.5" max="6" step="0.5" value="1"></label>
+<button id="addTrees">Add 100</button><button id="resetForest">Reset</button><button class="expand"></button></div>
+<div class="bar">
+<label>Split search <select id="method"><option value="bag">Bagging · both sensors</option><option value="forest">Random forest · one at random</option></select></label>
+<label>Depth <select id="forestDepth"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
+<label>Draws per tree <select id="sampleSize"><option>8</option><option selected>16</option><option>32</option></select></label>
+<label><input type="checkbox" id="overlay" checked> Latest splits</label></div>
+<div class="forestPlots">
+<div><h3 id="treeNumber">Original shifts</h3>
+<svg id="samplePlot" viewBox="0 0 480 390" role="img" aria-label="Bootstrap copies, counts and successive splits"></svg>
+<p id="drawNote"></p></div>
+<div><h3 id="forestNumber">Ensemble vote</h3>
+<svg id="votePlot" viewBox="0 0 480 310" role="img" aria-label="Share of trees voting for shutdown across sensor readings"></svg>
+<div class="voteLegend"><span>0%</span><span>50%</span><span>100%</span></div>
+<p>Share voting for shutdown. The solid boundary separates the two predictions. Dashed lines trace the latest tree.</p></div></div>
+<div class="forestStats" aria-live="polite"><div>Distinct shifts per sample<strong id="distinct"></strong></div><div>Validation mistakes<strong id="holdout"></strong></div><div>Out-of-bag mistakes<strong id="oob"></strong></div></div>
+<div class="bar"><label>Follow shift <select id="follow"></select></label><span id="caseVote"></span></div>
+</div>
+<div class="lesson-text"><section><h2>Which shifts can check a prediction?</h2>
+<p>The first sample includes shift 1 twice. <button class="inlineLab" data-forest="two">Watch the second tree grow</button>. This time shift 1 stays out. We can compare its known outcome with a prediction made without it.</p>
+<p>For each shift, collect votes only from trees that left it out. This is its <strong>out-of-bag prediction</strong>. Until at least one tree qualifies, we leave that shift out of the error count. The validation set has a different job. Every tree can vote on all sixteen of those shifts.</p>
+<details><summary>Why do we usually see only ten or eleven distinct shifts?</summary>
+<p>A particular card has a 15 in 16 chance of staying in the deck on each draw without being chosen. Multiply across independent draws and subtract from one to find its chance of appearing at least once.</p>
+<p class="formula"><math display="block"><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mn>15</mn><mn>16</mn></mfrac><mo>)</mo></mrow><mn>16</mn></msup><mo>≈</mo><mn>0.644</mn></math></p>
+<p>That gives about 10.3 distinct shifts on average. With <math><mi>n</mi></math> draws from <math><mi>n</mi></math> records, the expected fraction approaches <math><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>≈</mo><mn>0.632</mn></math>. The similarly named .632 estimator combines error estimates and answers a different question.</p></details>
+<h2>What does the vote tell us?</h2>
+<p><button class="inlineLab" data-forest="bag">Combine 100 trees</button>. Each tree votes for the more common outcome in its leaf. A majority predicts a shutdown. Ties predict completion. This is <strong>bootstrap aggregating</strong>, or <strong>bagging</strong>.</p>
+<p>Look near the solid boundary. Where the color fades, the vote is close to evenly split. Strong teal means agreement on completion. Strong orange means agreement on shutdown. An 80% vote means eight trees in ten predict shutdown. To learn whether eight comparable shifts in ten actually fail, we would need to <a href="calibration.html">check calibration</a>.</p>
+<h2>Why hide a useful sensor?</h2>
+<p>Suppose almost every tree starts with the same temperature question. If that question is misleading, a hundred trees could make the same mistake. <button class="inlineLab" data-forest="random">Replay the same samples as a random forest</button>. At each node, a fresh coin flip makes either temperature or vibration available. The tree still searches for the best cutoff on that sensor.</p>
+<p>Compare the validation mistakes. Both methods miss four shifts in the opening 100-tree comparison. Different boundaries can give the same error count. Try a shallower tree and switch methods again. More variety helps only if the individual trees retain useful information.</p>
+<details><summary>How are the votes calculated?</summary><p>Both searches use entropy. A node stops when it reaches the depth limit, contains one outcome or has no improving split among the available readings. Changing the settings rebuilds the completed trees from the same random streams. The color map counts votes on the rectangles formed by all possible cutoffs. The dashed splits can separate leaves that predict the same class.</p></details>
+</section><section id="dependence"><h2>How much can averaging buy us?</h2>
+<p>Imagine repeating the entire study at one fixed sensor reading. Each tree’s numerical prediction varies from study to study. Averaging cancels some of that variation. The part the trees share persists.</p>
+<p class="formula"><math display="block"><mi>Var</mi><mo>(</mo><mover><mi>T</mi><mo>¯</mo></mover><mo>)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>[</mo><mi>ρ</mi><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>B</mi></mfrac><mo>]</mo></math></p>
+<p>Here the <math><mi>B</mi></math> predictions each have variance <math><msup><mi>σ</mi><mn>2</mn></msup></math> and every pair has correlation <math><mi>ρ</mi></math>. Try perfect agreement. How much does the hundredth tree add?</p></section></div>
+<div class="lab" id="varianceLab"><div class="bar"><label for="rho">Correlation <output id="rhoOut" for="rho"></output><input id="rho" type="range" min="0" max="1" step=".05" value=".5"></label><button id="resetRho">Reset</button><button class="expand"></button></div>
+<div class="gBody"><svg id="floorPlot" viewBox="0 0 480 310" role="img" aria-label="Variance remaining as predictions are averaged"></svg><div><h3>After 100 trees</h3><p id="varianceNote" role="status"></p><p>The dashed line is the limiting fraction. This theoretical example assumes a correlation. It does not estimate one from the sixteen shifts.</p></div></div></div>
+<div class="lesson-text"><section><h2>Would you trust the result next week?</h2>
+<p>Leaving a shift out may still leave yesterday’s readings from the same machine in the sample. Nearby shifts can share a fault or a site disturbance. To evaluate a forecast for next week, <a href="generalization.html#fleet">hold back later dates</a> before growing any trees.</p>
+<p>The trees gave each shift a vote for shutdown or completion. A maintenance team with only four inspection slots needs a finer distinction. If five machines raise alarms, which one can wait? On a larger fleet we can rank machines by estimated risk, try several ways to calculate that risk, and check what happened to the machines we skipped.</p>
+<a href="classification.html">Which alarms deserve attention? →</a></section>
+<section id="sources"><h2>Data and references</h2>
+<p>Original teaching examples · <a href="src/js/tree-model.js">Measurements, validation rule and tree calculations</a>. The numerical cutoffs illustrate recursive partitioning.</p>
+<p>Original simulation · <a href="src/js/forest-model.js">Bootstrap sampling and voting</a>.</p>
+<p>B. Efron (1979), <a href="https://doi.org/10.1214/aos/1176344552" target="_blank" rel="noopener noreferrer">Bootstrap methods</a> and <a href="https://doi.org/10.1080/01621459.1983.10477973" target="_blank" rel="noopener noreferrer">estimating prediction error</a> (1983).</p>
+<p>L. Breiman (1996), <a href="https://doi.org/10.1023/A:1018054314350" target="_blank" rel="noopener noreferrer">Bagging predictors</a>, <a href="https://www.stat.berkeley.edu/~breiman/OOBestimation.pdf" target="_blank" rel="noopener noreferrer">Out-of-bag estimation</a> and <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf" target="_blank" rel="noopener noreferrer">Random forests</a> (2001).</p>
+<p>T. K. Ho (1998), <a href="https://doi.org/10.1109/34.709601" target="_blank" rel="noopener noreferrer">The random subspace method for constructing decision forests</a>.</p>
+<p>C. E. Shannon (1948), <a href="https://doi.org/10.1002/j.1538-7305.1948.tb00917.x" target="_blank" rel="noopener noreferrer">A mathematical theory of communication</a>.</p>
+<p>J. R. Quinlan (1986), <a href="https://doi.org/10.1007/BF00116251" target="_blank" rel="noopener noreferrer">Induction of decision trees</a>.</p>
+<p>L. Breiman, J. H. Friedman, R. A. Olshen and C. J. Stone (1984), <a href="https://doi.org/10.1201/9781315139470" target="_blank" rel="noopener noreferrer">Classification and Regression Trees</a>. See also Penn State’s <a href="https://online.stat.psu.edu/stat857/node/52/" target="_blank" rel="noopener noreferrer">impurity function</a>.</p></section><a data-back href="./#generalization">← Back to the chapter</a></div>
+</main><script type="module" src="src/js/lesson.js?v=8"></script><script type="module" src="src/js/trees.js?v=8"></script><script type="module" src="src/js/forest.js?v=8"></script></body></html>

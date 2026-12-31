@@ -12,7 +12,13 @@ export function baseline(rows){
     const u=t-x,w=v-y;
     return Math.sqrt((b*u*u-2*c*u*w+a*w*w)/(a*b-c*c));
   }
-  return {x,y,a,b,c,distance};
+  // Eigenvectors of the correlation matrix are the sum and difference axes.
+  function components(t,v){
+    if(a*b-c*c<=1e-10*a*b)return null;
+    const u=(t-x)/Math.sqrt(a),w=(v-y)/Math.sqrt(b),r=c/Math.sqrt(a*b);
+    return [(u+w)/Math.sqrt(2*(1+r)),(u-w)/Math.sqrt(2*(1-r))];
+  }
+  return {x,y,a,b,c,distance,components};
 }
 
 // An observable ticket identifies repeated reports, never the hidden label.
@@ -47,13 +53,14 @@ export function pool(copies,limit,merge,reveal){
 // One case per device-day. Draw audits and additional events separately.
 export function history(seed,model){
   const audit=sequence(seed+100000),extra=sequence(seed+200000);
+  const reader=sequence(seed+300000);
   return simulateFleet({seed}).filter(r=>r.period==='validation').map(r=>({
     day:r.day,device:r.device,site:r.site,score:scoreFleet(model,r),
-    signal:r.temperature,fault:r.fault,lot:audit(),shock:extra()
+    signal:r.temperature,fault:r.fault,lot:audit(),shock:extra(),reader:reader()
   }));
 }
 
-export function evaluate(rows,{policy,slots,drift,missCost},view='full'){
+export function evaluate(rows,{policy,slots,drift,missCost,error=0},view='full'){
   const days=new Map();
   for(const r of rows){
     const changed=r.day>=84;
@@ -61,12 +68,12 @@ export function evaluate(rows,{policy,slots,drift,missCost},view='full'){
     const extra=changed&&drift==='rise'&&r.shock<.06;
     const score=blind?null:r.score;
     const abstain=policy==='assist'&&(blind||(score>=.07&&score<.13));
-    const item={device:r.device,day:r.day,score,abstain,lot:r.lot,
+    const item={device:r.device,day:r.day,score,abstain,lot:r.lot,reader:r.reader,
       signal:blind?null:r.signal,truth:Boolean(r.fault||extra)};
     if(!days.has(r.day))days.set(r.day,[]);
     days.get(r.day).push(item);
   }
-  let reviews=0,hits=0,missed=0,unknown=0,abstentions=0,handled=0;
+  let reviews=0,hits=0,missed=0,unknown=0,abstentions=0,handled=0,overlooked=0;
   const decisions=[];
   for(const batch of days.values()){
     const rule=policy==='rule';
@@ -83,13 +90,28 @@ export function evaluate(rows,{policy,slots,drift,missCost},view='full'){
       const known=view==='full'||(view==='reviewed'&&review);
       if(review)reviews++;
       if(r.abstain){abstentions++;if(review)handled++;}
+      const overlookedHere=known&&review&&r.truth&&r.reader<error;
+      if(overlookedHere)overlooked++;
       if(!known)unknown++;
-      else if(r.truth){if(review)hits++;else missed++;}
+      else if(r.truth){if(review&&!overlookedHere)hits++;else missed++;}
       decisions.push({device:r.device,day:r.day,review,score:r.score,signal:r.signal,
-        abstain:r.abstain,fault:known?r.truth:null});
+        abstain:r.abstain,overlooked:overlookedHere,fault:known?r.truth:null});
     }
   }
   return {decisions,reviews,unknown,abstentions,handled,hits:view==='pending'?null:hits,
-    extra:view==='pending'?null:reviews-hits,missed:unknown?null:missed,
+    overlooked:view==='pending'?null:overlooked,
+    extra:view==='pending'?null:reviews-hits-overlooked,missed:unknown?null:missed,
     cost:unknown?null:reviews+missed*missCost};
+}
+
+// Match each observed rate to forecasts for exactly the same device-days.
+export function monitor(decisions){
+  return [72,78,84,90].map(start=>{
+    const rows=decisions.filter(r=>r.day>=start&&r.day<start+6);
+    const scored=rows.filter(r=>r.score!==null);
+    const known=scored.filter(r=>r.fault!==null);
+    return {start,scored:scored.length,missing:rows.length-scored.length,n:known.length,
+      expected:known.length?known.reduce((sum,r)=>sum+r.score,0)/known.length:null,
+      actual:known.length?known.filter(r=>r.fault).length/known.length:null};
+  });
 }

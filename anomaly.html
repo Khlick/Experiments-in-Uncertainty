@@ -17,7 +17,7 @@
 <nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
 </header>
 <main>
-<small><a id="trail" href="./#anomaly">Learning from Data / Anomaly detection</a></small>
+<small><a id="trail" href="./#anomaly">Learning from Data / Learning in a changing world</a></small>
 
 <h1>Does unusual mean harmful?</h1>
 
@@ -29,23 +29,28 @@
 <p>The first rule looks only at temperature. Measure the distance from the historical mean in standard deviations, ignoring the sign. Outside the two vertical lines, the reading triggers an alarm. This is an <strong>anomaly</strong> relative to the chosen history. We still need evidence of harm.</p></section></div>
 <p class="source">Data · Simulated histories for 48 instruments over 70 mornings at three sites. The orange probe and operating log are constructed examples. (The same fleet appears in <a href="calibration.html">Calibration</a>.)</p>
 <div class="lab" id="experiment"><div class="bar">
-<label>Compare with <select id="base"><option value="fleet">Fleet temperature</option><option value="local">Own temperature</option><option value="joint">Own paired readings</option></select></label>
+<label>Compare with <select id="base"><option value="fleet">Fleet temperature</option><option value="local">Own temperature</option><option value="joint">Own paired readings</option><option value="axes">Principal directions</option></select></label>
 <label>Reading <select id="probe"><option value="warm">Warm and vibrating</option><option value="quiet">Warm and quiet</option><option value="offset">After service</option></select></label>
 <label for="limit">Distance limit <output for="limit" id="limitOut">2</output><input id="limit" type="range" min="1" max="4" step=".1" value="2"></label>
 <button id="log">Open operating log</button><button id="reset">Reset</button><button class="expand"></button></div>
 <div class="gBody"><svg id="cloud" viewBox="0 0 480 310" role="img" aria-label="Temperature and vibration deviations with a reference boundary"></svg>
-<div aria-live="polite"><h3 id="alarm"></h3><p id="reading"></p><p id="context"></p></div></div></div>
+<div aria-live="polite"><h3 id="alarm"></h3><p id="directions"></p><p id="reading"></p><p id="context"></p></div></div></div>
 <div class="lesson-text"><section><h2>What does the second sensor add?</h2>
 <p><button class="inlineLab" data-example="local">Use the machine’s own history</button>. The temperature stays at +6 °C. The reference mean moves from about +0.4 to +2.8 °C. A fleet-wide limit can keep calling attention to the same warm machine.</p>
 <p><button class="inlineLab" data-example="warm">Compare both readings together</button>. Heavy loads tend to increase both heat and vibration. The long axis of the ellipse follows that tendency. Now <button class="inlineLab" data-example="quiet">keep the heat and lower the vibration</button>. Neither reading alone is two standard deviations from its own mean. Why does their combination cross the boundary?</p>
 <p>The <strong>Mahalanobis distance</strong> measures departures along the directions in which the readings vary together. A step across the narrow part of the cloud counts more than an equally long step along its length.</p>
-<details><summary>How do we draw the ellipse?</summary>
-<p>Center the two readings and divide each by its own historical standard deviation to obtain u and v. Let r be their <a href="relationships.html#math">correlation</a>, the covariance divided by the product of those standard deviations.</p>
+<p>Try looking along the cloud instead. First express each sensor reading in standard deviations from its mean. The two <strong>principal directions</strong> now have simple interpretations. Adding the standardized readings picks up shared movement. Subtracting them picks up a mismatch. Since these sensors usually rise together, large differences are rare.</p>
+<p><button class="inlineLab" data-example="together">View the warm, vibrating reading on these axes</button>. We divide each sum and difference by its own historical standard deviation. The ellipse becomes a circle. Now <button class="inlineLab" data-example="apart">stop the motor while it’s still warm</button>. The mismatch alone reaches 3.65 standard deviations. Open the log. Would you still send a technician?</p>
+<details><summary>Why does the distance stay the same?</summary>
+<p>The standardized readings each have variance one. Their sum has variance <math><mn>2</mn><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></math> and their difference has variance <math><mn>2</mn><mo>(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo>)</mo></math>, where <math><mi>r</mi></math> is their correlation. Use the Pythagorean theorem on the rescaled axes.</p>
+<p class="formula"><math display="block"><msup><mi>D</mi><mn>2</mn></msup><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mi>u</mi><mo>+</mo><mi>v</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mrow><mo>(</mo><mi>u</mi><mo>−</mo><mi>v</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><mo>(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo>)</mo></mrow></mfrac></math></p>
+<p>Here <math><mi>u</mi></math> and <math><mi>v</mi></math> are standardized temperature and vibration. Combining the fractions gives the same distance we used to draw the ellipse.</p>
 <p class="formula"><math display="block"><msup><mi>D</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msup><mi>u</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>r</mi><mi>u</mi><mi>v</mi><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></math></p>
 <p>We use the historical mean squared deviations and mean cross-product. A constant channel or perfect linear dependence makes the joint calculation undefined. The same distance limit in one and two dimensions need not produce the same alarm rate.</p></details>
 <p><button class="inlineLab" data-example="offset">Check the first reading after service</button> and open the log. A new measurement convention can move an entire cloud. Before treating a second <a href="clustering.html">cluster</a> as a failure, check whether it follows a change of instrument or operating mode.</p></section>
 <section><h2>How many problems did the team find?</h2>
-<p>A control room pools messages from several instruments. The same open ticket can generate another message every minute. Analysts check the first four messages in arrival order. For this exercise checking takes no time, and each check consumes one slot. The incident register arrives the following day.</p>
+<p>Suppose the warm machine sends the same warning every minute until it cools. By the time the control room sees four messages, how many machines need attention?</p>
+<p>The control room pools messages from several instruments. The same open ticket can generate another message every minute. Analysts check the first four messages in arrival order. For this exercise checking takes no time, and each check consumes one slot. The incident register arrives the following day.</p>
 <p>Each row below is one ticket. Filled circles were checked. Outlines waited. Which tickets would you expect to find in the register?</p></section></div>
 <p class="source">Data · Constructed nine-minute log with five tickets. Ties go to the earlier letter. Extra messages change the logging frequency only.</p>
 <div class="lab" id="queue"><div class="bar">
@@ -57,14 +62,15 @@
 <div aria-live="polite"><h3 id="volume"></h3><p id="counts"></p><p id="times"></p></div></div></div>
 <div class="lesson-text"><section><h2>Which number would you report?</h2>
 <p><button class="inlineLab" data-example="fast">Log four messages a minute for A</button>. All four checks now concern a real event. That gives 100% precision among checked alerts, yet only one of the three confirmed events was found. The other two never reached an analyst.</p>
-<p><button class="inlineLab" data-example="merge">Keep one check per ticket</button>. Event coverage counts each confirmed event once. Detection delay runs from the orange onset mark to the first checked message. A missed event has no observed delay. Reporting only the average delay among detections can hide those misses.</p>
+<p><button class="inlineLab" data-example="complete">Give the team five slots and merge repeats</button>. All three events now reach an analyst. Which figure falls even though the team finds more problems?</p>
+<p><button class="inlineLab" data-example="merge">Return to four slots with one check per ticket</button>. Event coverage counts each confirmed event once. Detection delay runs from the orange onset mark to the first checked message. A missed event has no observed delay. Reporting only the average delay among detections can hide those misses.</p>
 <p>Here ticket IDs reliably join reports from the same event. In practice, merging two different events could conceal the second. Which records would you audit to check that assumption?</p></section>
 <section id="what-if"><small>What would change your mind?</small><h2>Did the problem get worse?</h2>
 <p>If alerts doubled overnight, compare the number of distinct tickets, the number of monitored devices and the logging settings before concluding that faults increased.</p>
-<p>A security team faces the same choice every morning. Grouping messages by device frees up time, but the team still has to choose which devices to investigate. Suppose a new ranking rule cuts the workload and misses more incidents. How much is that saved time worth?</p>
+<p>A security team groups messages into one case per device each morning. That keeps a noisy device from taking every slot. The next choice is harder. Should the team replace its current rule for picking cases if a new rule saves time but misses more incidents?</p>
 <a href="deployment.html">Would you deploy this system? →</a></section>
 <section id="sources"><h2>Data and references</h2>
 <p>Original teaching examples · <a href="src/js/fleet-model.js">Fleet simulation</a> and <a href="src/js/review-model.js">distance and ticket calculations</a>. The ticket rules are illustrative.</p>
 <p>P. C. Mahalanobis (1936), <a href="https://dspace.isical.ac.in/items/dabb573e-3ce2-4bef-add0-04efa29d0317/full" target="_blank" rel="noopener noreferrer">On the generalized distance in Statistics</a>.</p>
 <p>N. Tatbul et al. (2018), <a href="https://papers.neurips.cc/paper_files/paper/2018/hash/8f468c873a32bb0619eaeb2050ba45d1-Abstract.html" target="_blank" rel="noopener noreferrer">Precision and Recall for Time Series</a>. Their treatment of events over time motivates the distinction between counting messages and counting incidents.</p></section></div>
-</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/anomaly.js"></script></body></html>
+</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/anomaly.js?v=10"></script></body></html>

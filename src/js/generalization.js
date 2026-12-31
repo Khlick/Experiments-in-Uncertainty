@@ -1,11 +1,13 @@
+import {alignSweeps} from './learning.js?v=2';
 import {get,axes} from './study-ui.js';
 import {dot,line,path,grid,teal,orange} from './plot.js';
 import {simulateFleet,fleetExperiment,fleetCredit} from './fleet-model.js';
-import {readings,compare,evaluateSplit,average} from './generalization-model.js';
+import {readings,compare,evaluateSplit,average} from './generalization-model.js?v=2';
 
 let seed=3040,shown=false;
 const fixed=x=>x.toFixed(2);
 function draw(){
+  alignSweeps(seed);
   const data=readings(seed),degree=get('degree').value;
   const fit=compare(data,degree);
   const {x,y,ink}=axes([0,10],[-4,20],'Response (mV)','Input (V)');

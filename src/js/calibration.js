@@ -1,3 +1,6 @@
+import {shortcuts} from './review-ui.js';
+import {classifiers} from './classification-model.js?v=9';
+import {partition} from './forecast-categories.js';
 import {get,axes,num} from './study-ui.js';
 import {dot,line,label,teal,orange} from './plot.js';
 import {fleetExperiment,fleetCredit} from './fleet-model.js';
@@ -5,6 +8,7 @@ import {brier,average} from './generalization-model.js';
 import {adjust,bins,replicate} from './calibration-model.js';
 
 const fleet=fleetExperiment();
+const models=classifiers(fleet);
 const rate=average(fleet.evaluate('train').rows.map(r=>r.fault));
 const pct=p=>(100*p).toFixed(1)+'%';
 const edge=p=>+(100*p).toFixed(1);
@@ -12,7 +16,7 @@ const range=g=>edge(g.low)+'–'+edge(g.high);
 for(const credit of document.querySelectorAll('.fleet'))credit.prepend(fleetCredit+' ');
 let revealed=false,focus=.12;
 function draw(){
-  const rows=revealed?fleet.evaluate('validation').rows:fleet.tables.validation;
+  const rows=models.decide(get('sourceModel').value,{},revealed);
   const width=num('width'),factor=num('factor');
   const groups=bins(rows,width,get('shift').checked?width/2:0,factor);
   const selected=groups.find(g=>g.high>focus);
@@ -50,10 +54,12 @@ function draw(){
     get('groups').querySelector('[aria-pressed=true]').focus({preventScroll:true});
   };
 }
-for(const id of ['factor','width','shift'])get(id).onchange=draw;
+for(const id of ['sourceModel','factor','width','shift'])get(id).onchange=draw;
 get('show').onclick=()=>{revealed=true;draw();};
 function setting(name){
   revealed=name!=='reset';
+  if(!['odds','original'].includes(name))
+    get('sourceModel').value=['bag','forest'].includes(name)?name:'logistic';
   get('factor').value=name==='odds'?2:1;
   get('width').value=name==='shift'?20:5;
   get('shift').checked=name==='shift';
@@ -63,10 +69,40 @@ function setting(name){
 get('reset').onclick=()=>setting('reset');
 for(const b of document.querySelectorAll('[data-demo]'))b.onclick=()=>{
   setting(b.dataset.demo);
-  get('factor').focus({preventScroll:true});
+  get(['bag','forest'].includes(b.dataset.demo)?'sourceModel':'factor').focus({preventScroll:true});
   get('experiment').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 };
 draw();
+
+function cards(){
+  let plot='';
+  const groups=['A','B'].map((key,i)=>{
+    const p=num('line'+key)/100,faults=i?8:2,y=53+i*98;
+    get('value'+key).value=pct(p);
+    plot+=label(26,y-28,'Line '+key+' · '+faults+' shutdowns · '+(10*p).toFixed(1)+' expected','start');
+    for(let j=0;j<10;j++)plot+=dot(50+j*40,y,11,j<faults?orange:'var(--grid)');
+    const x=30+400*p;
+    plot+=line(30,y+22,430,y+22)+line(30,y+22,x,y+22,teal)+dot(x,y+22,6,teal);
+    return {p,count:10,faults};
+  });
+  get('shifts').innerHTML=plot;
+  const {categories,uncertainty,resolution,reliability,score}=partition(groups);
+  get('categoryCount').textContent=categories===1?'One forecast · 20 shifts':'Two forecasts · 10 shifts each';
+  get('terms').innerHTML='Uncertainty '+uncertainty.toFixed(4)+'<br>− Resolution '+resolution.toFixed(4)+
+    '<br>+ Reliability penalty '+reliability.toFixed(4);
+  get('binaryLoss').textContent='Brier score '+score.toFixed(4);
+}
+function setCards(name){
+  const [a,b]={same:[50,50],match:[20,80],reverse:[80,20]}[name];
+  get('lineA').value=a;
+  get('lineB').value=b;
+  cards();
+  return 'lineA';
+}
+get('lineA').oninput=get('lineB').oninput=cards;
+get('equal').onclick=()=>setCards('same');
+shortcuts(setCards,'card');
+cards();
 
 const studies=[];
 const fmt=v=>v.toFixed(4);

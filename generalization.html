@@ -16,16 +16,16 @@
 <nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
 </header>
 <main>
-<small><a id="trail" href="./#generalization">Learning from Data / Generalization</a></small>
+<small><a id="trail" href="./#generalization">Learning from Data / Learning from examples</a></small>
 
 <h1>Which model will work next week?</h1>
 <section class="predict"><h2>Would you trust yesterday’s calibration?</h2>
 <p>Yesterday you measured a sensor’s response at 25 input voltages. Today you’ll repeat the sweep. Before you switch on the equipment, choose a curve to predict the new readings.</p></section>
-<div class="lesson-links"><a href="#experiment">Repeat a sweep</a><a href="#fleet">Choose a test</a><a href="#queueStart">Morning alarms</a><a href="#sources">References</a></div>
+<div class="lesson-links"><a href="#experiment">Repeat a sweep</a><a href="#error">Bias and variance</a><a href="#shortcut">Shortcut learning</a><a href="#fleet">Validation</a><a href="#queueStart">Morning alarms</a><a href="#sources">References</a></div>
 <div class="lesson-text"><section><h2>What should repeat?</h2>
-<p>As you increase the input voltage, the sensor’s response rises and then levels off. Even at the same voltage, the reading fluctuates a little. A curve that follows every bend in yesterday’s measurements may pick up some of that noise. Which bends would you expect to see again?</p>
-<p>Choose a straight line, a cubic or a ninth-degree polynomial. Each curve fits the same 25 readings by minimizing the sum of squared errors. The higher the degree, the more freedom the curve has to bend. Yesterday’s readings tell us how closely the curve fits. To find out how well it predicts, we need today’s measurements.</p>
-<p>Fit the teal readings first. When you reveal the orange readings, each vertical orange segment shows how far the prediction missed. Square those distances, average them and take the square root. This <strong>root mean squared error</strong> (RMSE) has the same units as the reading. Smaller is better. Can you beat the dashed line, which predicts yesterday’s mean at every voltage?</p>
+<p>The response rises with voltage and then levels off. Near the top, yesterday’s readings dip and rise again. Is that bend a feature of the sensor or a fluctuation in the measurements?</p>
+<p>Each curve minimizes the sum of squared errors on yesterday’s teal points. A higher degree lets it follow more bends. Choose a curve, then reveal today’s orange readings. Can you beat the dashed line that predicts yesterday’s average at every voltage?</p>
+<p>Each orange segment measures a miss. Square those lengths, average them and take the square root. The <strong>root mean squared error</strong> (RMSE) tells us the size of a typical miss in millivolts, giving extra weight to large errors.</p>
 </section></div>
 <p class="source">Data · Simulated sweeps at the same 25 voltages, with independent Gaussian noise of standard deviation 1 mV. The response curve stays fixed. (The same sensor model appears in <a href="prediction.html#math">Seeing Data</a>.)</p>
 <div class="lab" id="experiment">
@@ -40,9 +40,48 @@
 <p><button class="inlineLab" data-control="degree" data-setting="9" data-repeat>Repeat the whole experiment 100 times</button>. Each time, fit all three models to one new sweep and score them on a second, independent sweep. Look at the spread as well as the average. How often would one pair have led you to choose differently?</p>
 <details><summary>What happened in the opening experiment?</summary><p>On the first sweep, switching from the cubic to the ninth-degree curve reduced the error from 0.74 to 0.52 mV. On the later sweep the advantage shrank to 0.01 mV. Across the first 100 pairs, the ninth-degree curve won only 29 times. Its average later error was 1.17 mV, compared with 1.11 mV for the cubic. This is the risk of <strong>overfitting</strong>. Following more of yesterday’s noise can make tomorrow’s predictions worse.</p></details>
 <p><strong>Generalization</strong> is how well a fitted model works on new observations. Once we use the second sweep to choose a curve, it serves as validation data. For a final check of the chosen curve, we need another untouched sweep.</p></section>
+</div>
+<div class="lesson-text"><section id="error"><h2>Why did the better fit lose?</h2>
+<p>Hold the input at 9.8 V. Suppose a hundred engineers each calibrate the same sensor with fresh measurements. Would their predictions agree with one another? Would they agree with the sensor’s true mean response?</p>
+<p>Here we know that response because we built the simulator. The dashed curve shows it. The thin lines are individual fits. The orange curve averages their predictions at each voltage.</p></section></div>
+<p class="source">Data · Simulated sweeps of the same sensor. Changing the curve reuses every measurement. The error breakdown applies at the selected voltage.</p>
+<div class="lab" id="decompose">
+<div class="bar">
+<label>Curve <select id="shape"><option value="1">Line</option><option value="3">Cubic</option><option value="9">Degree 9</option></select></label>
+<label for="voltage">Input <output id="voltageOut" for="voltage"></output><input id="voltage" type="range" min=".2" max="9.8" step=".1" value="9.8"></label>
+<label>Readings per sweep <select id="size"><option>25</option><option>50</option><option>100</option></select></label>
+<label for="sd">Noise SD <output id="sdOut" for="sd"></output><input id="sd" type="range" min="0" max="2" step=".25" value="1"></label>
+<label for="fits">Sweeps <output id="fitsOut" for="fits"></output><input id="fits" type="range" min="1" max="100" value="100"></label>
+<button id="resetError">Reset</button><button class="expand"></button></div>
+<div class="gBody"><svg id="curves" viewBox="0 0 480 310" role="img" aria-label="Individual predictions, average fit and true mean response"></svg>
+<div aria-live="polite"><h3 id="atInput"></h3><p id="centers"></p><div id="components"></div><p id="total"></p></div></div></div>
+<div class="lesson-text"><section><h2>Three ways to miss</h2>
+<p><button class="inlineLab" data-example="line">Fit straight lines</button>. At the high end, most lines overshoot together. The distance from the true mean to the average prediction measures the magnitude of the <strong>bias</strong>. More sweeps help us see the bend a line cannot follow.</p>
+<p><button class="inlineLab" data-example="flexible">Give each engineer a ninth-degree curve</button>. The average comes close, but the individual predictions fan out. Their spread around their own average contributes <strong>variance</strong>. What changes if you <button class="inlineLab" data-example="more">give each engineer 100 readings</button>?</p>
+<p>Even an engineer who knows the exact response curve cannot predict tomorrow’s random fluctuation. That contribution is <strong>irreducible noise</strong> for a single new reading under these conditions. <button class="inlineLab" data-example="quiet">Turn off measurement noise</button>. What error can a straight line still make?</p>
+<p class="formula"><math display="block"><mtext>MSE</mtext><mo>=</mo><msup><mtext>bias</mtext><mn>2</mn></msup><mo>+</mo><mtext>variance</mtext><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></math></p>
+<p>All three terms are in squared millivolts. The first experiment scored a whole sweep. Here we average squared error at one voltage, across possible fits and new readings.</p>
+<details><summary>Why do the three terms add?</summary>
+<p>Imagine choosing one displayed fit at random. Its prediction differs from the true mean by the average bias plus its deviation from the average fit. The deviations average to zero. A fresh measurement adds independent, zero-mean noise. When we square the error and average, the cross products vanish.</p>
+<p>We divide by the number of displayed fits because they form the entire set we choose from. With one fit the displayed variance is zero. More fits give a better picture of variation across experiments. The simulator supplies the new reading’s variance directly.</p></details></section>
+<section id="shortcut"><h2>What if every engineer learns the wrong clue?</h2>
+<p>We repeated the voltage sweep under the same conditions each time. What happens if the conditions change? Consider a rule that correctly identifies 18 of 20 new pet photos as cats or dogs. Then someone photographs a cat on the lawn. Would you trust its answer?</p>
+<p>Look for a clue that would let you classify most of the training photos without looking at the animals. Predict what happens if the photographer takes more dogs indoors.</p></section></div>
+<p class="source">Data · Constructed scenes with ten dogs and ten cats in each set. Each slider sets the share of dogs on grass and cats on tile. The icons represent labels, with no image recognition involved.</p>
+<div class="lab" id="scenes"><div class="bar">
+<label for="trainShare">Training <output id="trainShareOut" for="trainShare"></output><input id="trainShare" type="range" min="0" max="10" value="9"></label>
+<label for="testShare">New photos <output id="testShareOut" for="testShare"></output><input id="testShare" type="range" min="0" max="10" value="9"></label>
+<button id="revealRule" class="primary">Reveal the rule</button><button id="resetScenes">Reset</button><button class="expand"></button></div>
+<div class="gBody"><div><h3>Training photos</h3><svg id="petsTrain" viewBox="0 0 400 160" role="img" aria-label="Training scenes"></svg>
+<h3>New photos</h3><svg id="petsTest" viewBox="0 0 400 160" role="img" aria-label="Test scenes"></svg></div>
+<div aria-live="polite"><h3 id="accuracy"></h3><p id="rule"></p><p>Green blades represent grass. Blue squares represent tile.</p></div></div></div>
+<div class="lesson-text"><section><h2>What did the test actually test?</h2>
+<p><button class="inlineLab" data-example="balanced">Give both animals equal time outdoors</button>. The rule still works on the training photos. On the new photos it does as well as a coin toss on average. Now <button class="inlineLab" data-example="reverse">reverse the association</button>. The animals stayed the same. Only their surroundings changed.</p>
+<p>This is <strong>shortcut learning</strong>. A clue that works in the training environment can fail elsewhere. Drawing more photographs from the same collection could make us increasingly confident in a rule that fails in another home.</p>
+<p>In a study of pneumonia prediction, Zech and colleagues trained a separate network to identify the hospital system from a chest radiograph. It identified the source of 737 of 771 test images from one system. Hospitals also differed in pneumonia prevalence. Knowing the hospital could therefore help a model predict the label without recognizing signs of disease. The hospital identification result alone cannot tell us which clues drove any particular diagnosis.</p></section>
 <section id="fleet"><h2>What counts as new?</h2>
 <p>At 8 a.m. each morning, a maintenance team uses the past hour’s temperature and vibration readings to estimate the chance that each instrument will shut down unexpectedly during the next eight hours. The log confirms the result the following morning, even for instruments nobody inspected.</p>
-<p>For a single sensor, we could test a fitted curve by repeating the voltage sweep. A fleet gives us two ways to encounter something new. We might have another week of readings from familiar instruments, or the first readings from a newly installed instrument. How should we set aside data to test each prediction?</p>
+<p>Suppose one site runs hotter and also has more shutdowns. A model could use heat as a clue to location. Would testing on another machine at that same site expose the shortcut?</p>
 <p>Instead of predicting millivolts, we predict a probability. Record a shutdown as 1 and an uneventful shift as 0. We can still square the prediction errors. Here we keep their average, the <strong>binary Brier score</strong>. Zero is perfect.</p>
 <details><summary>Check four forecasts by hand</summary>
 <p>Suppose the forecast is 0.1, 0.2, 0.7 and 0.8 on four shifts. Only the third ends in a shutdown. The last forecast accounts for most of the error.</p>
@@ -59,16 +98,21 @@
 <div class="lesson-text"><section><h2>Which test would you defend?</h2>
 <p><button class="inlineLab" data-control="split" data-setting="random">Scatter the held-out rows</button>. A morning’s neighbors can appear in training, including shifts that came later. This can make a forecasting task look deceptively easy. <button class="inlineLab" data-control="split" data-setting="devices">Set aside entire instruments</button> if your question is about installing another device at a familiar site.</p>
 <p>For next week, <button class="inlineLab" data-control="split" data-setting="later">hold out later dates</button>. Compare the model with the constant forecast <em>within</em> each split. Different shifts have different shutdown rates. Picking the split with the smallest error would let the result decide which question we asked.</p>
-<p>Try to <button class="inlineLab" data-control="split" data-setting="leak">use tomorrow’s shutdown log</button>. The error vanishes. This is <strong>leakage</strong>. Information unavailable at decision time slipped into the forecast. A subtler version would be a daily temperature average that includes the hours after a shutdown.</p>
+<p>Try to <button class="inlineLab" data-control="split" data-setting="leak">use tomorrow’s shutdown log</button>. The error vanishes. This is <strong>leakage</strong>. A daily temperature average that includes the hours after a shutdown makes the same mistake more quietly. A shortcut can be available at eight and still fail at another site. A leaked measurement was never available at eight.</p>
 <details><summary>What changes between comparisons?</summary><p>Random selection holds each device-day out with probability one quarter. The device comparison withholds every fourth development instrument. The date comparison trains on days 1–70 and validates on days 72–95. Each valid comparison refits logistic regression using only its training rows to standardize temperature and vibration deviations and estimate the weights. The invalid example simply copies the outcome. None of these comparisons tests a new site.</p></details></section>
 <section id="what-if"><small>What would change your mind?</small><h2 id="queueStart">What can the team do with a probability?</h2>
 <p>The maintenance team trained its model on 70 days of temperature readings, vibration readings and shutdown records. On the morning of day 87, five instruments have an estimated shutdown probability of at least 10%. That’s enough to trigger an alarm. The team has time for four inspections.</p>
 <ol id="alarms"></ol>
 <p class="source credit">Day 87 · Five of 48 devices shown, ranked by estimated shutdown probability. The team can inspect four.</p>
-<p>Would you send the team to the four highest scores? How would you know whether leaving the fifth instrument out was a mistake?</p>
-<a href="classification.html">Which alarms deserve attention? →</a></section>
+<p>The logistic model combined both readings into one score. A technician proposes a different approach. Ask one question about a sensor, then use the answer to decide what to check next. On a small log of shifts, we can trace every decision by hand. Which reading should come first?</p>
+<a href="trees.html">Which question should a decision tree ask first? →</a></section>
 <section id="sources"><h2>Data and references</h2>
+<p>M. Stone (1974), <a href="https://doi.org/10.1111/j.2517-6161.1974.tb00994.x" target="_blank" rel="noopener noreferrer">Cross-validatory choice and assessment of statistical predictions</a>.</p>
+<p>S. Geman, E. Bienenstock and R. Doursat (1992), <a href="https://doi.org/10.1162/NECO.1992.4.1.1" target="_blank" rel="noopener noreferrer">Neural networks and the bias/variance dilemma</a>.</p>
+<p>R. Geirhos et al. (2020), <a href="https://doi.org/10.1038/s42256-020-00257-z" target="_blank" rel="noopener noreferrer">Shortcut learning in deep neural networks</a>. The animal scenes are an original illustration.</p>
+<p>J. R. Zech et al. (2018), <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683" target="_blank" rel="noopener noreferrer">Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs</a>, hospital identification results and Figure 2.</p>
+<p>S. Kaufman et al. (2012), <a href="https://doi.org/10.1145/2382577.2382579" target="_blank" rel="noopener noreferrer">Leakage in data mining</a>.</p>
 <p>Original simulations · <a href="src/js/study-model.js">Sensor response</a>, <a href="src/js/fleet-model.js">fleet and logistic fit</a> and <a href="src/js/generalization-model.js">validation comparisons</a>. All measurements and operating rules are illustrative.</p>
 <p>D. R. Roberts et al. (2017), <a href="https://doi.org/10.1111/ecog.02881" target="_blank" rel="noopener noreferrer">Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure</a>.</p>
 <p>G. W. Brier (1950), <a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml" target="_blank" rel="noopener noreferrer">Verification of Forecasts Expressed in Terms of Probability</a>. We score the shutdown category alone. Summing both binary categories as in the original convention doubles this value.</p></section></div>
-</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/generalization.js"></script></body></html>
+</main><script type="module" src="src/js/lesson.js?v=7"></script><script type="module" src="src/js/generalization.js?v=2"></script></body></html>

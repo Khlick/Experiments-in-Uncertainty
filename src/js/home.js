@@ -1,4 +1,4 @@
-import {parts,formerChapters} from './contents.js';
+import {parts,formerChapters} from './contents.js?v=8';
 import {dot, line, path, grid, label, orange, teal} from './plot.js';
 import {normal} from './sampling.js';
 

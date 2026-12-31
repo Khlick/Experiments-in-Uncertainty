@@ -26,7 +26,8 @@ test('module imports resolve in the scripts directory',()=>{
   for(const file of paths){
     if(!file.endsWith('.js')) continue;
     for(const [,name] of read(file).matchAll(/(?:from|import)\s*['"]\.\/([^'"]+)['"]/g)){
-      assert.ok(paths.has('src/js/'+name),file+' → '+name);
+      const [filename]=name.split(/[?#]/);
+      assert.ok(paths.has('src/js/'+filename),file+' → '+name);
     }
   }
 });

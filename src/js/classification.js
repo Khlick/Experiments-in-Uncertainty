@@ -1,6 +1,8 @@
-import './expand.js';
+import {axes,listen} from './study-ui.js';
+import {shortcuts} from './review-ui.js';
+import {line,dot as marker} from './plot.js';
 import {fleetExperiment} from './fleet-model.js';
-import {classifiers,rank,group,summarize,frontier} from './classification-model.js';
+import {classifiers,rank,group,summarize,frontier,costRule} from './classification-model.js?v=9';
 
 const models=classifiers(fleetExperiment());
 const $=id=>document.getElementById(id);
@@ -137,7 +139,7 @@ function preset(name){
   revealed=name!=='reset';
   const compare=['open','limited'].includes(name);
   if(!compare){
-    $('method').value=['tree','temperature'].includes(name)?name:'logistic';
+    $('method').value=['tree','temperature','bag','forest'].includes(name)?name:'logistic';
     $('threshold').value=10;
   }
   $('period').value=['morning','reset'].includes(name)?87:'all';
@@ -152,3 +154,35 @@ document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{
   $('dispatch').scrollIntoView({block:innerHeight<$('dispatch').offsetHeight?'start':'center',behavior:motion.matches?'instant':'smooth'});
 });
 preset('reset');
+
+function budget(){
+  const miss=+$('penalty').value,slots=+$('capacity').value;
+  const falseOnly=$('billing').value==='false';
+  const forecasts=models.decide($('costModel').value,{},true);
+  const result=costRule(forecasts,miss,slots,falseOnly);
+  const {threshold,billed,inspected,missed,total,waiting}=result;
+  $('price').value=miss;
+  $('places').value=slots;
+  // Show enough risk beyond the break-even point to see both decisions.
+  const end=Math.ceil(50*threshold)/25;
+  const {x,y,ink}=axes([0,end*100],[0,end*miss],'Expected cost per device','Shutdown risk (%)');
+  const cross=x(100*threshold),height=y(miss*threshold);
+  $('expenses').innerHTML=ink+
+    line(x(0),y(0),x(end*100),y(end*miss),orange)+
+    line(x(0),y(1),x(end*100),y(falseOnly?1-end:1),teal)+
+    line(cross,height,cross,y(0),'currentColor','4 4')+marker(cross,height,5,'currentColor');
+  $('cutoff').textContent='Flag at '+Number((threshold*100).toFixed(2))+'% or above';
+  $('bill').textContent=(inspected+waiting)+' flags · '+inspected+' inspected · '+waiting+' without a slot. '+
+    billed+' charged visits and '+missed+' missed shutdowns costing '+miss*missed+' units.';
+  $('paid').textContent='Total over 24 mornings · '+total+' units';
+}
+listen('costModel billing penalty capacity',budget);
+shortcuts(name=>{
+  $('billing').value=name==='false'?'false':'all';
+  $('penalty').value=10;
+  $('capacity').value=name==='open'?48:4;
+  $('costModel').value='logistic';
+  budget();
+  return 'billing';
+},'cost');
+budget();

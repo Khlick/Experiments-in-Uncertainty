@@ -16,19 +16,19 @@
 <nav><a href="./#chapters">Chapters</a><a href="#experiment">Experiment</a><a href="./#about">About</a><button id="theme"></button></nav>
 </header>
 <main>
-<small><a id="trail" href="./#calibration">Learning from Data / Calibration and uncertainty</a></small>
+<small><a id="trail" href="./#classification">Learning from Data / Making predictions</a></small>
 
 <h1>Can we trust a risk score?</h1>
 <section class="predict"><h2>How many spare parts would you order?</h2>
-<p>Two engineers agree on which instruments are most likely to shut down. One expects about five shutdowns per hundred shifts. The other expects nearly twice as many. Their inspection lists agree. Their orders for replacement parts could be very different. How would you check the numbers?</p></section>
-<div class="lesson-links"><a href="#experiment">Check the forecast</a><a href="#loss">Score a probability</a><a href="#repeatFleet">Repeat the study</a><a href="#sources">References</a></div>
+<p>Two engineers agree on which instruments are most likely to shut down. One expects about five shutdowns per hundred shifts. The other expects nearly twice as many. If each shutdown takes one replacement part, how would you decide between ordering five parts and ordering ten for the next hundred shifts?</p></section>
+<div class="lesson-links"><a href="#experiment">Check the forecast</a><a href="#loss">Score a probability</a><a href="#cards">Separate the score</a><a href="#repeatFleet">Repeat the study</a><a href="#sources">References</a></div>
 <div class="lesson-text"><section><h2>What does a forecast of 12% promise?</h2>
 <p>Every morning at eight, a maintenance team uses the past hour’s temperature and vibration to estimate the chance of an unplanned shutdown during the next eight hours. Each instrument contributes one forecast per morning. The log confirms every outcome the next day.</p>
 <p>A forecast of 12% gives us little to check on one shift. Over many comparable shifts assigned that probability, we would expect about 12 shutdowns per hundred. A model is <strong>calibrated</strong> when the long-run frequency agrees with the forecast across the range of probabilities it issues.</p>
 <p>Very few forecasts match exactly, so we group nearby scores into bins. Start with the highlighted group from 10% up to 15%. Add the probabilities to find the expected number of shutdowns. Predict a count before revealing the log.</p></section></div>
 <p class="source fleet">The model learned from 48 instruments over 70 days. We check 1,152 forecasts on the same instruments over 24 later mornings. (The same records appear in <a href="classification.html">Classification</a>.)</p>
 <div class="lab" id="experiment">
-<div class="bar"><label>Forecast <select id="factor"><option value="1">Original</option><option value="2">Double the odds</option><option value=".5">Halve the odds</option></select></label>
+<div class="bar"><label>Score source <select id="sourceModel"><option value="logistic">Logistic regression</option><option value="bag">Bagged trees</option><option value="forest">Random forest</option></select></label><label>Forecast <select id="factor"><option value="1">Original</option><option value="2">Double the odds</option><option value=".5">Halve the odds</option></select></label>
 <label>Bin width <select id="width"><option value="5">5 points</option><option value="10">10 points</option><option value="20">20 points</option></select></label>
 <label><input type="checkbox" id="shift"> Shift by half a bin</label>
 <button id="show" class="primary">Reveal outcomes</button><button id="reset">Reset</button><button class="expand"></button></div>
@@ -40,6 +40,7 @@
 <div class="lesson-text"><section><h2>Which dots deserve our attention?</h2>
 <p>Read the <strong>reliability diagram</strong> from left to right. Each dot represents a group of forecasts. A dot above the diagonal means more shutdowns occurred than forecast in that group. A dot below means fewer. The horizontal position is the average forecast in the group. Empty bins have no observed rate.</p>
 <p><button class="inlineLab" data-demo="rare">Inspect the group from 35% to 40%</button>. One shutdown in one shift puts its dot at 100%. A single outcome cannot tell us whether a forecast near 37% is reliable. <button class="inlineLab" data-demo="shift">Widen and shift the bins</button> around that same forecast. Which neighbors now contribute to the estimate? The individual predictions have stayed fixed.</p>
+<p>Instead of logistic regression, each of 100 trees can report the fraction of training shifts in its leaf that ended in shutdown. Average those fractions. <button class="inlineLab" data-demo="bag">Check the bagged trees</button>, then <button class="inlineLab" data-demo="forest">check the random forest</button>. Both use the same resampled mornings. The forest considers only one randomly chosen sensor per split. How many shifts did each model assign to the 10–15% group?</p>
 <p><button class="inlineLab" data-demo="odds">Double the odds of shutdown</button>. Odds compare the chance of a shutdown with the chance of running normally. A probability of 20% gives odds of one to four. Doubling gives two to four, or a probability of one third.</p>
 <p class="formula"><math display="block"><msub><mi>p</mi><mtext>new</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>p</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>p</mi></mrow></mfrac></math></p>
 <p>Every larger probability still outranks every smaller one. A team that always inspects the top four gets the same list. A team that also requires a minimum probability may get more alarms.</p></section>
@@ -47,8 +48,25 @@
 <p>Give a shutdown the value 1 and a normal shift the value 0. For each shift, square the difference between its forecast and its outcome. The average is the <strong>binary Brier score</strong>. Smaller is better. A perfect forecast gives zero.</p>
 <p class="formula"><math display="block"><mi>B</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math></p>
 <p><button class="inlineLab" data-demo="original">Restore the original forecasts</button>. Compare their score with assigning every shift the shutdown rate from training. A constant forecast can match the overall frequency perfectly and still tell us nothing about which device to visit. The Brier score rewards both reliable probabilities and useful distinctions between risks. Changing bin boundaries cannot affect it because we score each shift separately.</p></section>
+<section id="cards"><h2>Can a perfectly calibrated forecast be useless?</h2>
+<p>Two production lines run ten shifts each. Line A has two shutdowns and line B has eight. A forecaster who always says 50% gets the overall frequency exactly right. Which line should get more spare parts?</p>
+<p><button class="inlineLab" data-card="same">Give both lines 50%</button>. Then <button class="inlineLab" data-card="match">forecast 20% and 80%</button>. Both choices match the observed rate at every probability they issue. Only the second separates low risk from high risk. Now <button class="inlineLab" data-card="reverse">swap the forecasts</button>. What survives the swap?</p></section></div>
+<p class="source">Data · Constructed example with 20 shifts. Orange dots are shutdowns. The teal mark shows the forecast count.</p>
+<div class="lab" id="breakdown"><div class="bar">
+<label for="lineA">Line A <output id="valueA"></output><input id="lineA" type="range" min="0" max="100" step="5" value="50"></label>
+<label for="lineB">Line B <output id="valueB"></output><input id="lineB" type="range" min="0" max="100" step="5" value="50"></label>
+<button id="equal">Reset</button><button class="expand"></button></div>
+<div class="gBody"><svg id="shifts" viewBox="0 0 460 200" role="img" aria-label="Two shutdowns on line A and eight on line B, compared with forecast counts"></svg>
+<div role="status"><h3 id="categoryCount"></h3><div id="terms"></div><strong id="binaryLoss"></strong></div></div></div>
+<div class="lesson-text"><section><h2>Where did the improvement come from?</h2>
+<p>Murphy’s decomposition groups shifts by the exact forecast they received. Two identical forecasts form one group, even on different lines. Each group contributes in proportion to its share of shifts.</p>
+<p class="formula"><math display="block"><mi>B</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>R</mi><mo>+</mo><mi>P</mi></math></p>
+<p><strong>Uncertainty</strong> <math><mi>U</mi></math> is the score for always forecasting the overall rate. Here every error has magnitude 0.5, so its square is 0.25.</p>
+<p><strong>Resolution</strong> <math><mi>R</mi></math> measures how far each group’s observed rate lies from the overall rate. Average the squared distances. With two distinct forecasts the rates are 0.2 and 0.8, each 0.3 from the overall rate. That earns a reduction of 0.09. Merge them into one forecast and the reduction vanishes.</p>
+<p><strong>Reliability penalty</strong> <math><mi>P</mi></math> measures the squared distance from each forecast to its group’s observed rate, again averaged over shifts. Matching the rates gives zero penalty and a score of 0.16. Swapping them keeps the resolution but adds a penalty of <math><msup><mn>0.6</mn><mn>2</mn></msup><mo>=</mo><mn>0.36</mn></math>, bringing the score to 0.52.</p>
+<p>With continuous scores, a unique forecast for every shift would give us groups of one. Each observed rate would be zero or one. Binning helps us see a pattern, but replacing every forecast with its bin mean would give us a different set of forecasts. The three terms would then describe <em>those</em> forecasts. The diagram above always scores the individual probabilities.</p></section>
 <section><h2>Would the improvement survive a new study?</h2>
-<p>A bad week can hurt both forecasts. Compare them on exactly the same shifts. Subtract the sensor model’s Brier score from the constant forecast’s score. A positive difference favors the sensors.</p>
+<p>For this comparison we use logistic regression and the constant training rate. A bad week can hurt both forecasts. Compare them on exactly the same shifts. Subtract the sensor model’s Brier score from the constant forecast’s score. A positive difference favors the sensors.</p>
 <p>We can repeat this study because we know how the fleet was simulated. Each repeat generates a new fleet with its own device differences, shared disturbances and drift. First apply the original model and training rate unchanged. Then estimate both anew from the new fleet’s first 70 days. Evaluate both strategies on the very same 24 later mornings.</p></section></div>
 <p class="source fleet">Each repeat uses 48 devices at three sites and 1,152 evaluation shifts. Each connected pair represents one simulated study.</p>
 <div class="lab" id="repeatFleet"><div class="bar"><button class="primary" id="one">One study</button><button id="many">Add 25</button><button id="clear">Reset</button><button class="expand"></button></div>
@@ -57,10 +75,12 @@
 <p>The teal spread shows how a fixed rule travels to other fleets. Orange includes learning from each fleet’s own history. Training on those same instruments may help, even as the fitted weights vary. The difference in spreads cannot isolate the effect of estimating the weights alone.</p>
 <p>With one real fleet, <a href="uncertainty.html#bootstrap">resampling individual records</a> would break the connection between shifts on the same instrument. Resampling whole devices would still separate machines exposed to the same site disturbance. <a href="fuji.html">Blocks of consecutive days</a> can preserve short stretches of shared history, but shuffling blocks across a trend changes which conditions come first. Here we simulate the full history to keep those relationships intact.</p></section>
 <section id="what-if"><small>What would change your mind?</small><h2>What if only inspected instruments had a log?</h2><p>Suppose technicians record outcomes only for the four highest risks each morning. Which rows of the reliability diagram would lose most of their evidence? An occasional random audit of skipped instruments could help us learn what the queue leaves out.</p>
-<p>Now suppose a machine starts producing readings unlike any in its history. We have few comparable shifts to check the score against. We can still measure how far the reading departs from normal operation. What would that tell us about the risk of a shutdown?</p>
+<p>Even a complete log can leave us short of evidence. Suppose one machine runs hotter than almost every other machine on the floor. Should we check its forecast against all the other machines, or first ask how often this particular machine runs hot?</p>
 <a href="anomaly.html">Does unusual mean harmful? →</a></section>
 <section id="sources"><h2>Data and references</h2>
 <p>Original simulations · <a href="src/js/fleet-model.js">Fleet and logistic model</a> and <a href="src/js/calibration-model.js">grouping and paired evaluation</a>. No field observations are used.</p>
+<p>A. H. Murphy (1973), <a href="https://journals.ametsoc.org/view/journals/apme/12/4/1520-0450_1973_012_0595_anvpot_2_0_co_2.xml" target="_blank" rel="noopener noreferrer">A New Vector Partition of the Probability Score</a>. We show the binary version for exact forecast categories.</p>
+<p>L. Breiman (2001), <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf" target="_blank" rel="noopener noreferrer">Random Forests</a>. See the <a href="classification.html#scores">fleet scoring procedure</a>.</p>
 <p>G. W. Brier (1950), <a href="https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml" target="_blank" rel="noopener noreferrer">Verification of Forecasts Expressed in Terms of Probability</a>. We use the single-event binary convention. Summing over both outcomes doubles this score.</p>
 <p>T. Dimitriadis, T. Gneiting and A. I. Jordan (2021), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7923594/" target="_blank" rel="noopener noreferrer">Stable reliability diagrams for probabilistic classifiers</a>. Our adjustable bins illustrate the instability the paper addresses.</p></section></div>
-</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/calibration.js"></script></body></html>
+</main><script type="module" src="src/js/lesson.js"></script><script type="module" src="src/js/calibration.js?v=9"></script></body></html>
