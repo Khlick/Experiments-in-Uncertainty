@@ -8,7 +8,10 @@ const read=file=>readFileSync(new URL(file,root),'utf8');
 const pages=readdirSync(root).filter(f=>f.endsWith('.html'));
 const paths=new Set(readdirSync(root));
 for(const dir of ['images','css','js','data']){
-  for(const file of readdirSync(new URL('src/'+dir+'/',root))) paths.add('src/'+dir+'/'+file);
+  const base='src/'+dir+'/';
+  for(const file of readdirSync(new URL(base,root),{recursive:true})){
+    paths.add(base+file.replaceAll('\\','/'));
+  }
 }
 test('lesson navigation and asset paths match the published file names including case',()=>{
   for(const part of parts) for(const chapter of part.chapters) for(const lesson of chapter.lessons){
@@ -25,9 +28,10 @@ test('lesson navigation and asset paths match the published file names including
 test('module imports resolve in the scripts directory',()=>{
   for(const file of paths){
     if(!file.endsWith('.js')) continue;
-    for(const [,name] of read(file).matchAll(/(?:from|import)\s*['"]\.\/([^'"]+)['"]/g)){
-      const [filename]=name.split(/[?#]/);
-      assert.ok(paths.has('src/js/'+filename),file+' → '+name);
+    for(const [,name] of read(file).matchAll(/(?:from|import)\s*(?:\(\s*)?['"](\.\.?\/[^'"]+)['"]/g)){
+      const resolved=new URL(name,new URL(file,root));
+      const path=decodeURIComponent(resolved.pathname.slice(root.pathname.length));
+      assert.ok(resolved.href.startsWith(root.href)&&paths.has(path),file+' → '+name);
     }
   }
 });
